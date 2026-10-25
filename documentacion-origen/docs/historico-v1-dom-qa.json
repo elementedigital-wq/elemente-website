@@ -1,0 +1,10 @@
+{
+  "environment": "jsdom (no real rendering or server)",
+  "passed": [
+    "Menu: open, close, Escape, focus restoration, inert background",
+    "Menu: keyboard focus loop",
+    "Portfolio: all six filters and pressed states",
+    "Contact: service preselection, CSRF acquisition, server failure, button recovery (mock transport)",
+    "Contact: offline fallback to official channels (mock transport)"
+  ]
+}

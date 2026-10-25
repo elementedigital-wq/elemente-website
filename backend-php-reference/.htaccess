@@ -1,0 +1,6 @@
+Options -Indexes
+<FilesMatch "^(composer\.(json|lock)|\.env|\.htaccess)$">
+Require all denied
+</FilesMatch>
+RewriteEngine On
+RewriteRule ^vendor/ - [F,L]

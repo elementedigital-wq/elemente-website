@@ -1,0 +1,17 @@
+{
+  "pages": 27,
+  "local_references_checked": 1628,
+  "image_instances": 167,
+  "errors": [],
+  "backend_byte_preserved": {
+    "api/contact.php": true,
+    "api/token.php": true,
+    "api/composer.json": true
+  },
+  "official_logos_byte_preserved": {
+    "claro": true,
+    "oscuro": true
+  },
+  "browser_tested": false,
+  "php_executed": false
+}

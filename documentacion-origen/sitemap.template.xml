@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Plantilla: ejecutar scripts/configurar_dominio.py con el dominio definitivo antes de publicar. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://DOMINIO-PENDIENTE.invalid/contacto.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/exploraciones/espacios-de-marca.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/exploraciones/experiencia-digital.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/exploraciones/packaging-en-contexto.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/exploraciones/retail-que-conecta.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/exploraciones/sistema-de-identidad.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/index.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/insights.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/insights/del-prototipo-al-mvp.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/insights/estrategia-antes-de-estetica.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/insights/ia-con-direccion-de-arte.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/insights/packaging-entre-diseno-y-produccion.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/insights/shopper-marketing-visual.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/insights/visualizacion-3d-para-decidir.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/metodologia.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/micrositios/brand-spaces.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/micrositios/packaging-studio.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/micrositios/retail-lab.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/nosotros.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/privacidad.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/ai-creative-studio.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/branding-identidad.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/consultoria-estrategica.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/creative-technology.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/desarrollo-web.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/diseno-comunicacion.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/diseno-web-apps.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/experiencia-eventos.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/packaging-empaques.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/shopper-marketing.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/servicios/visualizacion-3d-interactiva.html</loc></url>
+<url><loc>https://DOMINIO-PENDIENTE.invalid/universo-creativo.html</loc></url>
+</urlset>

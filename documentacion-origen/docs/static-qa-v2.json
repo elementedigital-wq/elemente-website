@@ -1,0 +1,11 @@
+{
+  "pages": 34,
+  "services": 11,
+  "divisions": 6,
+  "local_references_checked": 3157,
+  "original_routes_preserved": 27,
+  "official_branding_unchanged": true,
+  "errors": [],
+  "php_execution": "Not available; SMTP delivery not tested",
+  "canonical_and_sitemap": "Generate with scripts/configurar_dominio.py after final domain confirmation"
+}

@@ -1,0 +1,445 @@
+{
+  "services": [
+    {
+      "slug": "consultoria-estrategica",
+      "title": "Consultoría Estratégica de Marketing y Negocios",
+      "short": "Consultoría estratégica",
+      "tag": "ESTRATEGIA / NEGOCIO",
+      "statement": "La estrategia correcta cambia la manera de crecer.",
+      "summary": "Analizamos desafíos comerciales, posicionamiento y oportunidades para conectar los objetivos empresariales con decisiones de marketing más inteligentes.",
+      "value": "Claridad para decidir, foco para diferenciarse y una dirección estratégica que ordena cada punto de contacto.",
+      "skills": [
+        "Diagnóstico de marca y posicionamiento",
+        "Investigación de mercado y benchmarking",
+        "Propuestas de valor y diferenciación",
+        "Planificación estratégica comercial",
+        "Estrategias omnicanal y experiencia del cliente",
+        "Consultoría corporativa y B2B"
+      ],
+      "icon": "◎",
+      "visual": "strategy",
+      "num": "01"
+    },
+    {
+      "slug": "branding-identidad",
+      "title": "Branding e Identidad Corporativa",
+      "short": "Branding e identidad",
+      "tag": "IDENTIDAD / MARCA",
+      "statement": "Marcas que se reconocen. Identidades que permanecen.",
+      "summary": "Construimos sistemas de identidad que expresan la personalidad de cada marca y mantienen su coherencia en todos los puntos de contacto.",
+      "value": "Un lenguaje reconocible, consistente y preparado para crecer con la marca.",
+      "skills": [
+        "Creación y evolución de marcas",
+        "Logotipos, isotipos y arquitectura de marca",
+        "Manuales y sistemas visuales",
+        "Naming y conceptos de marca",
+        "Key visuals y papelería corporativa",
+        "Aplicaciones y familias de productos"
+      ],
+      "icon": "✳",
+      "visual": "branding",
+      "num": "02"
+    },
+    {
+      "slug": "diseno-comunicacion",
+      "title": "Diseño Gráfico y Comunicación Visual",
+      "short": "Diseño y comunicación",
+      "tag": "DISEÑO / COMUNICACIÓN",
+      "statement": "Ideas que comunican. Diseños que conectan.",
+      "summary": "Transformamos mensajes empresariales en soluciones gráficas claras, consistentes y adaptadas a los canales donde necesitan generar atención.",
+      "value": "Mensajes con jerarquía visual, coherencia de marca y aplicación precisa.",
+      "skills": [
+        "Campañas y piezas publicitarias",
+        "Diseño editorial y catálogos",
+        "Brochures e infografías",
+        "Ilustración y fotomontaje",
+        "Presentaciones corporativas",
+        "Artes finales y adaptaciones multiformato"
+      ],
+      "icon": "✦",
+      "visual": "graphic",
+      "num": "03"
+    },
+    {
+      "slug": "packaging-empaques",
+      "title": "Packaging y Diseño de Empaques",
+      "short": "Packaging y empaques",
+      "tag": "PACKAGING / ESTRUCTURA",
+      "statement": "El diseño que convierte un producto en una experiencia de marca.",
+      "summary": "Integramos diferenciación visual, comunicación comercial y criterios técnicos de producción para desarrollar empaques coherentes con el producto.",
+      "value": "Empaques pensados para destacar, informar y pasar del concepto a la producción.",
+      "skills": [
+        "Diseño estructural y gráfico",
+        "Etiquetas, doypacks y shrink sleeves",
+        "Cajas plegadizas y corrugadas",
+        "Troqueles y planos mecánicos",
+        "Preprensa y acabados gráficos",
+        "Visualización 3D y mockups"
+      ],
+      "icon": "⬡",
+      "visual": "packaging",
+      "num": "04"
+    },
+    {
+      "slug": "shopper-marketing",
+      "title": "Shopper Marketing Visual Creativo",
+      "short": "Shopper marketing",
+      "tag": "RETAIL / PUNTO DE VENTA",
+      "statement": "Diseñamos experiencias que destacan donde se decide la compra.",
+      "summary": "Transformamos espacios comerciales en experiencias visuales que mejoran la presentación, visibilidad y comunicación de marcas y productos.",
+      "value": "Soluciones visuales para convertir el punto de venta en un contacto de marca coherente y atractivo.",
+      "skills": [
+        "Visual merchandising y category management visual",
+        "Exhibidores, displays y material POP/POS",
+        "Cabeceras de góndola e islas",
+        "Vitrinas y branding retail",
+        "Planogramas y revestimientos",
+        "Soluciones para supermercados y farmacias"
+      ],
+      "icon": "▦",
+      "visual": "retail",
+      "num": "05"
+    },
+    {
+      "slug": "desarrollo-web",
+      "title": "Desarrollo Web, E-commerce y Experiencia Digital",
+      "short": "Experiencias digitales",
+      "tag": "WEB / EXPERIENCIA",
+      "statement": "Experiencias digitales diseñadas para conectar y convertir.",
+      "summary": "Creamos interfaces y plataformas digitales que integran diseño, experiencia de usuario y objetivos comerciales.",
+      "value": "Experiencias digitales intuitivas que hacen más claro el camino del visitante a la acción.",
+      "skills": [
+        "Sitios web corporativos y e-commerce",
+        "Diseño UX/UI y landing pages",
+        "WordPress y WooCommerce",
+        "SEO técnico y optimización CRO",
+        "Integración de formularios y CRM",
+        "Analítica e interfaces digitales"
+      ],
+      "icon": "⌘",
+      "visual": "digital",
+      "num": "06"
+    },
+    {
+      "slug": "experiencia-eventos",
+      "title": "Experiencia Visual de Marca en Eventos",
+      "short": "Experiencias en eventos",
+      "tag": "ESPACIOS / EVENTOS",
+      "statement": "Convertimos espacios en experiencias visuales de marca.",
+      "summary": "Conceptualizamos y diseñamos entornos visuales para ferias, congresos, exposiciones y experiencias corporativas; sin gestión operativa del evento.",
+      "value": "Presencia de marca coherente en escenarios, soportes y espacios de exhibición.",
+      "skills": [
+        "Identidad y key visuals de eventos",
+        "Diseño conceptual de stands",
+        "Backings, photocalls y señalética",
+        "Escenografías y corners de marca",
+        "Modelado 3D y renders",
+        "Planos y especificaciones visuales"
+      ],
+      "icon": "◈",
+      "visual": "events",
+      "num": "07"
+    }
+  ],
+  "explorations": [
+    {
+      "slug": "sistema-de-identidad",
+      "title": "Sistema visual de marca",
+      "tag": "BRANDING",
+      "visual": "branding",
+      "desc": "Exploración de arquitectura gráfica, aplicaciones editoriales y lenguaje de marca consistente.",
+      "service": "branding-identidad",
+      "bullets": [
+        "Sistema de retículas y jerarquía",
+        "Paleta y componentes gráficos",
+        "Aplicaciones conceptuales multiformato"
+      ],
+      "num": "01"
+    },
+    {
+      "slug": "packaging-en-contexto",
+      "title": "Packaging en contexto",
+      "tag": "PACKAGING",
+      "visual": "packaging",
+      "desc": "Investigación visual de envases, jerarquía en anaquel y estructuras listas para evaluar técnicamente.",
+      "service": "packaging-empaques",
+      "bullets": [
+        "Propuesta estructural y gráfica",
+        "Visualización de materiales",
+        "Presentación conceptual de línea"
+      ],
+      "num": "02"
+    },
+    {
+      "slug": "retail-que-conecta",
+      "title": "Retail que conecta",
+      "tag": "SHOPPER MARKETING",
+      "visual": "retail",
+      "desc": "Propuesta conceptual de exhibición y organización visual de productos dentro de espacios comerciales.",
+      "service": "shopper-marketing",
+      "bullets": [
+        "Módulo de exhibición",
+        "Señalética y comunicación comercial",
+        "Recorrido y jerarquía de categorías"
+      ],
+      "num": "03"
+    },
+    {
+      "slug": "experiencia-digital",
+      "title": "Experiencia digital",
+      "tag": "UX / WEB",
+      "visual": "digital",
+      "desc": "Exploración de una interfaz web con narrativa editorial, navegación accesible y foco en conversión.",
+      "service": "desarrollo-web",
+      "bullets": [
+        "Arquitectura de contenidos",
+        "Sistema UI responsive",
+        "Recorridos de conversión"
+      ],
+      "num": "04"
+    },
+    {
+      "slug": "espacios-de-marca",
+      "title": "Espacios de marca",
+      "tag": "EVENTOS",
+      "visual": "events",
+      "desc": "Conceptualización de una experiencia visual de exhibición con identidad y aplicaciones espaciales.",
+      "service": "experiencia-eventos",
+      "bullets": [
+        "Lenguaje visual del evento",
+        "Stand y escenografía conceptual",
+        "Renders y vistas de aplicación"
+      ],
+      "num": "05"
+    }
+  ],
+  "microsites": [
+    {
+      "slug": "packaging-studio",
+      "num": "01",
+      "eyebrow": "UNIVERSO ESPECIALIZADO / PACKAGING",
+      "title": "Diseñar el empaque es diseñar la primera experiencia.",
+      "desc": "Un recorrido por las capacidades de Elemente en diseño gráfico y estructural de empaques, preprensa y visualización 3D.",
+      "visual": "packaging",
+      "service": "packaging-empaques",
+      "blocks": [
+        [
+          "01 — CONCEPTO",
+          "Partimos del producto, su contexto comercial, categoría, diferenciación y jerarquía de comunicación."
+        ],
+        [
+          "02 — ESTRUCTURA",
+          "Exploramos formatos, medidas, troqueles, materiales y requerimientos para presentar opciones viables."
+        ],
+        [
+          "03 — SISTEMA GRÁFICO",
+          "Diseñamos la arquitectura visual del empaque y su consistencia en familias de productos."
+        ],
+        [
+          "04 — VISUALIZACIÓN",
+          "Representamos el empaque mediante mockups y visualizaciones que facilitan evaluación y aprobación."
+        ],
+        [
+          "05 — ARTE FINAL",
+          "Preparamos especificaciones y archivos para el proceso de producción acordado."
+        ]
+      ]
+    },
+    {
+      "slug": "retail-lab",
+      "num": "02",
+      "eyebrow": "UNIVERSO ESPECIALIZADO / RETAIL",
+      "title": "El punto de venta también cuenta historias.",
+      "desc": "Shopper marketing, exhibidores, material POP y espacios comerciales diseñados para comunicar con intención.",
+      "visual": "retail",
+      "service": "shopper-marketing",
+      "blocks": [
+        [
+          "01 — CONTEXTO",
+          "Entendemos el espacio, la categoría, el comprador y las necesidades de exhibición."
+        ],
+        [
+          "02 — VISIBILIDAD",
+          "Definimos jerarquías visuales, mensajes y recursos de identificación comercial."
+        ],
+        [
+          "03 — DISEÑO",
+          "Conceptualizamos exhibidores, cabeceras, displays, vitrinas y revestimientos."
+        ],
+        [
+          "04 — SIMULACIÓN",
+          "Visualizamos aplicaciones y distribución mediante composiciones, planos y renders."
+        ],
+        [
+          "05 — PRODUCCIÓN",
+          "Entregamos criterios visuales y especificaciones de diseño según el alcance del proyecto."
+        ]
+      ]
+    },
+    {
+      "slug": "brand-spaces",
+      "num": "03",
+      "eyebrow": "UNIVERSO ESPECIALIZADO / EVENTOS",
+      "title": "Una marca puede convertirse en espacio.",
+      "desc": "Diseño conceptual de stands, escenografías y experiencias visuales para entornos corporativos y de exhibición.",
+      "visual": "events",
+      "service": "experiencia-eventos",
+      "blocks": [
+        [
+          "01 — IDEA RECTORA",
+          "Definimos el concepto creativo que conecta marca, mensaje y experiencia."
+        ],
+        [
+          "02 — LENGUAJE GRÁFICO",
+          "Construimos el key visual y su adaptación a múltiples superficies."
+        ],
+        [
+          "03 — ESPACIO",
+          "Desarrollamos distribución visual, stand, exhibición y señalización conceptual."
+        ],
+        [
+          "04 — VISUALIZACIÓN",
+          "Creamos vistas y renders para comunicar la propuesta de manera precisa."
+        ],
+        [
+          "05 — ESPECIFICACIONES",
+          "Entregamos los planos gráficos y artes acordados; sin operación ni montaje del evento."
+        ]
+      ]
+    }
+  ],
+  "articles": [
+    {
+      "slug": "estrategia-antes-de-estetica",
+      "title": "Estrategia antes de estética: el punto de partida visual",
+      "tag": "ESTRATEGIA",
+      "intro": "Antes de elegir una tipografía o un color, conviene definir qué desafío empresarial debe resolver la comunicación.",
+      "body": [
+        [
+          "Diseñar con un objetivo",
+          "Una solución visual eficaz nace de una pregunta concreta: ¿qué necesita comprender, sentir o hacer el público? El diseño organiza las respuestas en mensajes y experiencias."
+        ],
+        [
+          "Un brief que ayuda a decidir",
+          "Objetivo, audiencia, contexto de uso y criterio de éxito permiten evaluar propuestas con argumentos, no únicamente con preferencias estéticas."
+        ],
+        [
+          "De la visión a la aplicación",
+          "Una misma dirección estratégica debe poder traducirse a branding, packaging, retail o web sin perder la coherencia de marca."
+        ]
+      ],
+      "visual": "strategy"
+    },
+    {
+      "slug": "packaging-entre-diseno-y-produccion",
+      "title": "Packaging: donde el diseño se encuentra con la producción",
+      "tag": "PACKAGING",
+      "intro": "Un empaque no se resuelve solamente en pantalla. Debe comunicar en el anaquel y responder a las características de su fabricación.",
+      "body": [
+        [
+          "Jerarquía en el punto de contacto",
+          "Marca, variante, beneficio e información obligatoria compiten por atención. Organizar estos elementos desde el inicio es fundamental."
+        ],
+        [
+          "Forma y material importan",
+          "Troqueles, sustratos, acabados y métodos de impresión condicionan tanto la experiencia visual como la viabilidad técnica."
+        ],
+        [
+          "Visualizar antes de fabricar",
+          "Los prototipos, mockups y planos de producción facilitan revisiones y permiten anticipar inconsistencias."
+        ]
+      ],
+      "visual": "packaging"
+    },
+    {
+      "slug": "shopper-marketing-visual",
+      "title": "Shopper marketing visual: diseñar para el momento de elegir",
+      "tag": "RETAIL",
+      "intro": "En un punto de venta, la comunicación visual convive con cientos de estímulos y necesita transmitir su mensaje con claridad.",
+      "body": [
+        [
+          "Contexto real de compra",
+          "La ubicación, distancia de lectura, recorrido del comprador y otras marcas condicionan las decisiones de diseño."
+        ],
+        [
+          "Sistemas más allá de una pieza",
+          "Exhibidores, cenefas, vitrinas y señalética deben trabajar juntos como un sistema visual coherente."
+        ],
+        [
+          "De concepto a implementación",
+          "Un diseño bien planteado facilita la posterior elaboración de especificaciones gráficas y validación técnica."
+        ]
+      ],
+      "visual": "retail"
+    }
+  ],
+  "methodology": [
+    [
+      "01",
+      "Descubrimiento",
+      "Comprendemos contexto, objetivos y necesidades."
+    ],
+    [
+      "02",
+      "Diagnóstico",
+      "Analizamos oportunidades, desafíos y restricciones."
+    ],
+    [
+      "03",
+      "Concepto",
+      "Definimos una dirección creativa y estratégica."
+    ],
+    [
+      "04",
+      "Diseño",
+      "Transformamos el concepto en soluciones visuales."
+    ],
+    [
+      "05",
+      "Validación",
+      "Revisamos coherencia, legibilidad y viabilidad."
+    ],
+    [
+      "06",
+      "Entrega",
+      "Preparamos archivos y especificaciones acordadas."
+    ],
+    [
+      "07",
+      "Aprendizaje",
+      "Identificamos oportunidades de mejora con los datos disponibles."
+    ]
+  ],
+  "differentiators": [
+    [
+      "Estrategia antes de estética",
+      "Cada solución responde a un desafío concreto."
+    ],
+    [
+      "Visión integral",
+      "Conectamos identidad, comunicación, empaque, retail y digital."
+    ],
+    [
+      "Pensamiento B2B",
+      "Priorizamos decisiones empresariales y claridad comercial."
+    ],
+    [
+      "Precisión técnica",
+      "Diseñamos pensando en aplicaciones y especificaciones reales."
+    ],
+    [
+      "Innovación visual",
+      "Integramos tecnología cuando mejora la solución."
+    ],
+    [
+      "Coherencia de marca",
+      "Construimos sistemas visuales consistentes."
+    ]
+  ],
+  "brand": {
+    "name": "Elemente",
+    "slogan": "Marketing Visual Inteligente",
+    "email": "elemente.digital@gmail.com",
+    "whatsapp": "593984301392"
+  }
+}

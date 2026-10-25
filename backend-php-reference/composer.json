@@ -1,0 +1,6 @@
+{
+  "name": "elemente/contact-api",
+  "description": "Dependencias del formulario del sitio Elemente",
+  "require": { "php": "^8.1", "phpmailer/phpmailer": "^6.9" },
+  "config": { "sort-packages": true }
+}
