@@ -44,6 +44,7 @@ tus otras sesiones. En *Mi perfil* también puedes ver y cerrar sesiones abierta
 | **Escritorio** | Visitas de los últimos 30 días, páginas más vistas, pendientes y accesos rápidos. |
 | **Constructor de inicio** | La portada sección por sección (estilo Elementor): añadir, ocultar, duplicar, reordenar (arrastrando) y eliminar secciones. **Haz clic en cualquier sección de la vista previa para editarla.** |
 | **Páginas** | Textos de Servicios, Universo, Estudio, Metodología, Insights, Contacto, Privacidad, 404 y plantillas de servicio/exploración/micrositio/artículo. Desde aquí también se crean **páginas nuevas** con el constructor. |
+| **Portafolio** | Proyectos reales: crear, publicar o dejar en borrador, destacar, ordenar. Cada caso incluye portada (imagen o video), cliente, año, categorías, servicios, desafío/solución, **galería de bloques** (imagen, galería, video, mockup, texto, cita, cifras), resultados, créditos y color de acento propio. *Textos y categorías* define los filtros del micrositio. |
 | **Contenido** | Servicios, divisiones, exploraciones, filtros del portafolio, micrositios, artículos, etapas de metodología y diferenciadores: crear, duplicar, ordenar y eliminar. |
 | **Comentarios** | Aprobar, retirar, marcar como spam, eliminar y responder públicamente. |
 | **Mensajes** | Solicitudes del formulario de contacto: responder por correo o WhatsApp, archivar, exportar CSV. |
@@ -58,7 +59,7 @@ tus otras sesiones. En *Mi perfil* también puedes ver y cerrar sesiones abierta
 Slider principal (WebGL) · Cinta de texto · Manifiesto · Divisiones de servicio · Galería horizontal ·
 Proceso · Paneles de micrositios · Tarjetas 3D · Últimos artículos · Llamada a la acción ·
 **Banner con imagen** · **Texto** · **Galería de imágenes** · **Cifras** · **Cita / testimonio** ·
-**Preguntas frecuentes** · **Características con iconos**.
+**Preguntas frecuentes** · **Características con iconos** · **Proyectos destacados**.
 
 ### Titulares con palabras destacadas
 Escribe entre asteriscos la parte que debe verse en cursiva y color de acento:
@@ -78,6 +79,41 @@ Los permisos se editan en *Usuarios y permisos → Permisos por rol*.
 - Los comentarios se activan en *Ajustes → Comentarios*. Con «Revisar antes de publicar» quedan pendientes hasta tu aprobación. Cada artículo puede desactivarlos individualmente.
 - Los mensajes del formulario de contacto se guardan en *Mensajes* (también funciona sin JavaScript). El visitante puede enviarlos además por WhatsApp.
 - Protección: campo trampa anti‑bots y límite de envíos por conexión.
+
+## 5b. Portafolio de proyectos (micrositio)
+Pestaña **Portafolio** del menú del sitio (`/portafolio.html`), con vista **cuadrícula o lista**, filtros por
+categoría, video al pasar el cursor por la tarjeta y una página de caso por proyecto (`/portafolio/<url>.html`).
+
+**Publicar un proyecto:** *Portafolio → Añadir proyecto*, completa los datos, activa **Publicado** y pulsa
+**Publicar** arriba. Con **Destacado** aparece primero y en la sección de la portada.
+
+**Bloques de la galería del caso** (añade los que quieras y ordénalos):
+
+| Bloque | Opciones |
+| --- | --- |
+| Imagen | Ancho amplio, a sangre (pantalla completa, con parallax) o contenido; pie de foto. |
+| Galería | 2–4 columnas con pies de foto. |
+| Video | MP4 subido a Medios (reproducción automática en silencio o con controles) o enlace de **YouTube/Vimeo**. |
+| Mockup | **Laptop**, **teléfono** o **tableta** (con imagen o video en pantalla), **caja/packaging 3D** (6 caras), **tarjeta que gira 360°**, **capas con profundidad** y **antes/después** con deslizador. |
+| Texto, cita, cifras | Bloques editoriales. |
+
+**Efectos de los mockups:** *Inclinar con el cursor*, *Giro automático 360°* (la caja y la tarjeta siempre se pueden
+girar arrastrando o con las flechas del teclado), *Animar al hacer scroll* (la laptop se abre al desplazarse) y *Flotar*.
+Los efectos se desactivan para quienes prefieren movimiento reducido.
+
+**Videos:** sube MP4 (H.264, sin audio, máx. 12 MB) en *Medios* o pega un enlace de YouTube/Vimeo. Los videos externos
+solo se cargan cuando el visitante acepta «Contenido externo» en la barra de cookies.
+
+Los 3 proyectos incluidos son **conceptuales de muestra**: reemplázalos por casos reales autorizados o desactívalos.
+
+## 5c. Barra de cookies
+*Ajustes → Barra de cookies*: activar/desactivar, estilo (tarjeta en la esquina o barra inferior), todos los textos
+y el enlace a la política. El visitante puede **aceptar todo**, quedarse con **solo necesarias** o **configurar**:
+- **Necesarias**: siempre activas (preferencias guardadas en su navegador).
+- **Estadísticas**: solo si las acepta se cuenta su visita (anónima, sin terceros). El escritorio del CMS muestra únicamente estas visitas.
+- **Contenido externo**: habilita videos de YouTube/Vimeo.
+
+El enlace «Preferencias de cookies» del pie de página permite cambiar la elección en cualquier momento.
 
 ## 6. Configuración técnica opcional (Cloudflare)
 En *Cloudflare → Workers → elemente-website → Settings → Variables and Secrets*:

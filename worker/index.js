@@ -75,6 +75,16 @@ async function publicApi(req, env, ctx, url) {
     cache.at = 0;
     return wantsJson ? json({ ok: true, pending: r.pending }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug)}.html?comentario=enviado#comentarios`, url), 303);
   }
+  /* Visitas: el navegador solo las envía si el visitante aceptó estadísticas */
+  if (url.pathname === '/api/track' && req.method === 'POST') {
+    const b = await readBody(req);
+    const ua = req.headers.get('User-Agent') || '';
+    const path = String(b.p || '/').slice(0, 200);
+    if (!/bot|crawl|spider|slurp|preview|lighthouse/i.test(ua) && /^\/[\w\-./]*$/.test(path) && !path.startsWith('/admin') && !path.startsWith('/api')) {
+      ctx.waitUntil(s.recordView(path.replace(/\/index\.html$/, '/')));
+    }
+    return new Response(null, { status: 204 });
+  }
   if (url.pathname === '/api/contact' && req.method === 'POST') {
     const b = await readBody(req);
     if (b.website) return wantsJson ? json({ ok: true }) : Response.redirect(new URL('/contacto.html?enviado=1', url), 303);
@@ -236,7 +246,9 @@ async function adminApi(req, env, url, session) {
 
 /* ---------- medios públicos ---------- */
 async function serveMedia(req, env, ctx, url) {
-  const cacheKey = new Request(url.toString(), req);
+  const range = req.headers.get('Range');
+  if (range) return serveRange(req, env, ctx, url, range);
+  const cacheKey = new Request(url.toString(), { method: 'GET' });
   const hit = await caches.default.match(cacheKey).catch(() => null);
   if (hit) return hit;
   const id = url.pathname.slice('/media/'.length);
@@ -246,6 +258,7 @@ async function serveMedia(req, env, ctx, url) {
   const res = new Response(m.data, {
     headers: {
       'Content-Type': m.type,
+      'Accept-Ranges': 'bytes',
       'Cache-Control': 'public, max-age=31536000, immutable',
       'X-Content-Type-Options': 'nosniff',
       'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
@@ -254,6 +267,25 @@ async function serveMedia(req, env, ctx, url) {
   });
   ctx.waitUntil(caches.default.put(cacheKey, res.clone()).catch(() => {}));
   return res;
+}
+
+/* Peticiones parciales (Range): necesarias para reproducir video en Safari/iOS */
+async function serveRange(req, env, ctx, url, range) {
+  const id = url.pathname.slice('/media/'.length);
+  if (!/^[\w.-]+$/.test(id)) return new Response('No encontrado', { status: 404 });
+  const m = await store(env).getMedia(id);
+  if (!m) return new Response('No encontrado', { status: 404 });
+  const size = m.size;
+  const match = range.match(/bytes=(\d*)-(\d*)/);
+  let start = match && match[1] ? Number(match[1]) : 0;
+  let end = match && match[2] ? Number(match[2]) : size - 1;
+  if (match && !match[1] && match[2]) { start = Math.max(0, size - Number(match[2])); end = size - 1; }
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  end = Math.min(end, size - 1);
+  return new Response(m.data.slice(start, end + 1), {
+    status: 206,
+    headers: { 'Content-Type': m.type, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes', 'Content-Length': String(end - start + 1), 'Cache-Control': 'public, max-age=31536000, immutable', 'X-Content-Type-Options': 'nosniff' },
+  });
 }
 
 /* ---------- páginas ---------- */
@@ -274,8 +306,6 @@ async function servePage(req, env, ctx, url) {
   let status = 200;
   if (!body) { body = renderRoute('404.html', content, opts); status = 404; }
   if (preview) body = body.replace('<body', '<body data-cms-draft').replace('</body>', '<div style="position:fixed;left:16px;bottom:16px;z-index:999;background:#00e5e3;color:#050d18;font:600 13px Inter,sans-serif;padding:10px 16px;border-radius:999px">Vista previa del borrador</div></body>');
-  const uaText = req.headers.get('User-Agent') || '';
-  if (status === 200 && !preview && req.method === 'GET' && !/bot|crawl|spider|slurp|preview|lighthouse/i.test(uaText)) ctx.waitUntil(s.recordView(`/${page === 'index.html' ? '' : page}`));
   return html(body, status, preview ? { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } : {});
 }
 

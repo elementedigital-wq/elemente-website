@@ -7,7 +7,8 @@ tipografía cinética, secciones que cambian de tema al desplazarse y micro‑in
 
 Incluye un **CMS completo** en `/admin/` (estilo WordPress + Elementor) para editar textos,
 imágenes, banners, colores, tipografías, botones, efectos, iconos, logo, secciones, menús, páginas,
-comentarios, usuarios y permisos. Guía de uso: [`docs/CMS_GUIA.md`](docs/CMS_GUIA.md).
+comentarios, usuarios y permisos, además de un **micrositio de portafolio** con casos de estudio (fotos, videos y
+mockups 3D interactivos) y una **barra de cookies** con consentimiento. Guía de uso: [`docs/CMS_GUIA.md`](docs/CMS_GUIA.md).
 
 ## Arquitectura
 
@@ -25,6 +26,7 @@ Visitante ──► Cloudflare Worker (worker/index.js)
 | `worker/store.js` | Durable Object `CmsStore` (SQLite): contenido, borrador/publicado, revisiones, usuarios, sesiones, medios, comentarios, mensajes, estadísticas, auditoría. |
 | `worker/crypto.js` | PBKDF2‑SHA256, tokens y códigos de recuperación (WebCrypto). |
 | `src/site/render.js` | **Renderer isomórfico**: lo usan el Worker, el build estático y la vista previa del CMS. |
+| `src/site/upgrade.js` | Migraciones del contenido guardado (añade novedades sin pisar lo editado). |
 | `src/content.json` | Contenido original (semilla del CMS en el primer despliegue y «restablecer diseño»). |
 | `public/admin/` | Panel del CMS (SPA sin dependencias: `js/core.js`, `fields.js`, `schema.js`, `preview.js`, `views.js`, `main.js`). |
 | `public/assets/` | CSS, JS del sitio, GSAP/Lenis locales, tipografías, imágenes. |
@@ -63,7 +65,7 @@ Secretos/variables opcionales (`RESEND_API_KEY`, `MAIL_FROM`, `ADMIN_RESET_KEY`,
 - Slider con pausa/reanudación, flechas de teclado, gestos táctiles y anuncio de cambios (`aria-live`).
 - Menú modal con foco atrapado, `Escape` e `inert` en el fondo.
 - Imágenes WebP responsivas (`srcset` 640/1280/1920), carga diferida y dimensiones explícitas.
-- Sin cookies para visitantes (solo la sesión del panel) ni analítica de terceros: las visitas se cuentan de forma agregada en el propio Worker. Tipografías incluidas y librerías alojadas en el dominio; las de Google Fonts solo se cargan si se eligen en el CMS.
+- Barra de consentimiento: las visitas solo se cuentan (de forma anónima, en el propio Worker) si el visitante acepta estadísticas, y los videos de YouTube/Vimeo solo se cargan si acepta contenido externo. Sin analítica de terceros. Tipografías incluidas y librerías alojadas en el dominio; las de Google Fonts solo se cargan si se eligen en el CMS.
 
 ## Pendientes del titular
 

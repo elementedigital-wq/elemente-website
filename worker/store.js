@@ -4,6 +4,7 @@
    bases de datos en Cloudflare: se aprovisiona solo al desplegar. */
 import { DurableObject } from 'cloudflare:workers';
 import DEFAULT_CONTENT from '../src/content.json';
+import { upgradeContent } from '../src/site/upgrade.js';
 import { hashPassword, newSalt, randomId, randomToken, sha256, safeEqual, recoveryCode, PBKDF2_ITER } from './crypto.js';
 
 /* Super usuario inicial. La contraseña solo existe como hash PBKDF2. */
@@ -76,6 +77,14 @@ export class CmsStore extends DurableObject {
       this.setKV('content:draft', { content: DEFAULT_CONTENT, version: 1, updated: now(), by: 'sistema' });
     }
     if (!this.getKV('roles')) this.setKV('roles', DEFAULT_ROLES);
+    /* Aplica las novedades de cada versión al contenido ya guardado */
+    for (const key of ['content:published', 'content:draft']) {
+      const rec = this.getKV(key);
+      if (rec && Number((rec.content.meta || {}).rev || 2) < Number(DEFAULT_CONTENT.meta.rev || 2)) {
+        upgradeContent(rec.content, DEFAULT_CONTENT);
+        this.setKV(key, rec);
+      }
+    }
   }
 
   log(user, action, detail = '') {
@@ -130,6 +139,7 @@ export class CmsStore extends DurableObject {
   }
   replaceDraft(content, user, action) {
     if (!content || typeof content !== 'object' || !content.settings || !content.home) return { error: 'El archivo no es un contenido válido de Elemente.' };
+    upgradeContent(content, DEFAULT_CONTENT);
     const d = this.getKV('content:draft');
     const next = { content, version: d.version + 1, updated: now(), by: user };
     this.setKV('content:draft', next);

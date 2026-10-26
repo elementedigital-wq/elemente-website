@@ -163,7 +163,7 @@ export function viewCollection(main, { key }) {
       if (q && !JSON.stringify(it).toLowerCase().includes(q)) return;
       grid.append(h('article.citem',
         def.thumbKey ? h('button.citem__thumb', { type: 'button', onclick: () => go(`/contenido/${key}/${i}`) }, it[def.thumbKey] ? h('img', { src: thumbUrl(it[def.thumbKey]), alt: '', loading: 'lazy' }) : icon(def.icon)) : h('span.citem__num', pad(i + 1)),
-        h('button.citem__body', { type: 'button', onclick: () => go(`/contenido/${key}/${i}`) }, h('strong', title || '(sin título)'), h('small', plain(it[def.subKey] || '').slice(0, 110)), key === 'customPages' && it.published === false ? h('span.tag.tag--warn', 'Borrador') : null),
+        h('button.citem__body', { type: 'button', onclick: () => go(`/contenido/${key}/${i}`) }, h('strong', title || '(sin título)'), h('small', plain(it[def.subKey] || '').slice(0, 110)), (key === 'customPages' || def.status) && it.published === false ? h('span.tag.tag--warn', 'Borrador') : null, def.status && it.featured ? h('span.tag.tag--approved', '★ Destacado') : null),
         h('div.citem__actions',
           def.route && it.slug !== undefined ? h('a.iconbtn', { href: `/${routeOf(() => def.route(it))}`, target: '_blank', rel: 'noopener', title: 'Ver publicado' }, icon('external')) : null,
           h('button.iconbtn', { type: 'button', title: 'Subir', disabled: i === 0, onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; changed(); paint(); } }, icon('up')),
@@ -255,7 +255,7 @@ export function viewSettings(main, { key }) {
   const def = SETTINGS[key];
   if (!def) return go('/ajustes/sitio');
   if (!can('settings')) return noAccess(main, 'settings');
-  const panel = h('div', renderGroups(def.groups, C().settings));
+  const panel = h('div', def.help ? h('p.note', def.help) : null, renderGroups(def.groups, C().settings));
   if (def.extraHome) panel.append(renderGroups([{ title: 'Portada (SEO)', fields: [{ key: 'seoTitle', label: 'Título de la portada', type: 'text' }, { key: 'seoDescription', label: 'Descripción de la portada', type: 'textarea', counter: 160 }, { key: 'h1', label: 'Encabezado principal (H1, oculto visualmente)', type: 'text' }] }], C().home));
   const ed = splitEditor(main, { title: def.label, sub: 'Ajustes', panel, route: routeOf(def.route) });
   return () => ed.destroy();

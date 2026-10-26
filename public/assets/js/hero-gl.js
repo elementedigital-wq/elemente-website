@@ -78,7 +78,7 @@
     var textures = [], sizes = [], loaded = 0, current = 0, target = 0;
     var state = { prog: 0, dir: 1 };
     var mouse = { x: 0, y: 0, tx: 0, ty: 0 };
-    var running = false, visible = true, raf = 0, start = performance.now();
+    var running = false, visible = true, raf = 0, start = performance.now(), isReady = false;
 
     function makeTex(img) {
       var t = gl.createTexture();
@@ -110,6 +110,7 @@
       if (!ok[0]) throw new Error('hero texture');
       // Una textura fallida reutiliza la primera para no romper la secuencia.
       for (var i = 0; i < sources.length; i++) if (!textures[i]) { textures[i] = textures[0]; sizes[i] = sizes[0]; }
+      isReady = true;
       resize();
       play();
       return api;
@@ -126,7 +127,7 @@
 
     function draw(now) {
       raf = 0;
-      if (!running || !visible) return;
+      if (!running || !visible || !isReady || !sizes[current] || !sizes[target]) return;
       mouse.x += (mouse.tx - mouse.x) * 0.06;
       mouse.y += (mouse.ty - mouse.y) * 0.06;
       gl.activeTexture(gl.TEXTURE0);
@@ -149,7 +150,7 @@
     var api = {
       ready: ready,
       resize: resize,
-      setVisible: function (on) { visible = on; if (on) play(); },
+      setVisible: function (on) { visible = on; if (on && isReady) play(); },
       setMouse: function (x, y) { mouse.tx = x; mouse.ty = y; },
       /* Cambia a la diapositiva i; usa GSAP si está disponible. */
       goTo: function (i, dir, duration) {
