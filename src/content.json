@@ -1,6 +1,7 @@
 {
  "meta": {
-  "schema": 2
+  "schema": 2,
+  "rev": 3
  },
  "settings": {
   "siteName": "Elemente",
@@ -61,6 +62,12 @@
     "label": "Universo",
     "href": "universo-creativo.html",
     "image": "branding",
+    "inHeader": true
+   },
+   {
+    "label": "Portafolio",
+    "href": "portafolio.html",
+    "image": "packaging",
     "inHeader": true
    },
    {
@@ -125,6 +132,25 @@
    "success": "¡Gracias! Recibimos tu mensaje y te responderemos pronto.",
    "privacyNote": "Tu mensaje se guarda de forma privada para que el equipo de Elemente pueda responderte. También puedes enviarlo por WhatsApp.",
    "orientationLabel": "Necesito orientación"
+  },
+  "cookies": {
+   "enabled": true,
+   "style": "card",
+   "title": "Tu privacidad importa",
+   "text": "Usamos almacenamiento local para recordar tus preferencias y, solo si lo aceptas, medir visitas de forma anónima y cargar contenido externo como videos de YouTube o Vimeo.",
+   "acceptLabel": "Aceptar todo",
+   "rejectLabel": "Solo necesarias",
+   "settingsLabel": "Configurar",
+   "saveLabel": "Guardar preferencias",
+   "policyLabel": "Política de privacidad",
+   "policyHref": "privacidad.html",
+   "reopenLabel": "Preferencias de cookies",
+   "necessaryTitle": "Necesarias",
+   "necessaryText": "Recuerdan tus preferencias y el funcionamiento básico del sitio. Siempre activas.",
+   "analyticsTitle": "Estadísticas",
+   "analyticsText": "Cuentan visitas de forma anónima y agregada para mejorar el sitio. Sin perfiles ni terceros.",
+   "mediaTitle": "Contenido externo",
+   "mediaText": "Permite reproducir videos incrustados de YouTube o Vimeo, que pueden usar sus propias cookies."
   }
  },
  "theme": {
@@ -312,6 +338,19 @@
     "count": 5,
     "endLabel": "Ver universo creativo",
     "endHref": "universo-creativo.html"
+   },
+   {
+    "id": "proyectos",
+    "type": "projects",
+    "enabled": true,
+    "theme": "dark",
+    "num": "",
+    "eyebrow": "Proyectos destacados",
+    "title": "Trabajo que *habla por sí solo.*",
+    "text": "Una selección de casos con su desafío, su solución y sus piezas clave.",
+    "count": 3,
+    "linkLabel": "Ver portafolio completo",
+    "linkHref": "portafolio.html"
    },
    {
     "id": "proceso",
@@ -570,8 +609,8 @@
      "text": "Para consultar, rectificar o eliminar tus datos, escribe a elemente.digital@gmail.com. La versión definitiva detallará los mecanismos y plazos aplicables."
     },
     {
-     "title": "6. Cookies y cambios",
-     "text": "Este sitio no utiliza cookies de analítica ni publicidad. Usa almacenamiento de sesión para recordar si ya viste la animación de entrada y registra visitas de forma anónima y agregada. La política puede actualizarse cuando se completen los requisitos legales."
+     "title": "6. Cookies y almacenamiento",
+     "text": "Este sitio no usa cookies publicitarias. Guarda en tu navegador tus preferencias de privacidad y si ya viste la animación de entrada. Solo si lo aceptas, registra visitas de forma anónima y agregada y permite cargar contenido externo (YouTube, Vimeo), que puede usar sus propias cookies. Puedes cambiar tu elección en cualquier momento desde «Preferencias de cookies» en el pie de página."
     }
    ]
   },
@@ -581,6 +620,82 @@
    "text": "Pero siempre hay una nueva perspectiva desde donde comenzar.",
    "primaryLabel": "Volver al inicio",
    "secondaryLabel": "Ver servicios"
+  },
+  "portafolio": {
+   "seoTitle": "Portafolio",
+   "seoDescription": "Proyectos de Elemente en branding, packaging, retail, experiencias digitales y espacios de marca.",
+   "kicker": "Portafolio de proyectos",
+   "title": "Proyectos que *dejan huella.*",
+   "lead": "Casos de identidad, packaging, retail, digital y espacios de marca: del desafío a la solución.",
+   "giant": "Portafolio",
+   "note": "Los proyectos de muestra son conceptuales; se reemplazan desde el CMS por casos reales autorizados.",
+   "showFilters": true,
+   "defaultView": "grid",
+   "allLabel": "Todos",
+   "gridLabel": "Cuadrícula",
+   "listLabel": "Lista",
+   "countLabel": "proyectos",
+   "emptyText": "Pronto publicaremos nuevos proyectos.",
+   "categories": [
+    {
+     "key": "branding",
+     "label": "Branding"
+    },
+    {
+     "key": "grafico",
+     "label": "Diseño gráfico"
+    },
+    {
+     "key": "packaging",
+     "label": "Packaging"
+    },
+    {
+     "key": "retail",
+     "label": "Retail"
+    },
+    {
+     "key": "digital",
+     "label": "Web y apps"
+    },
+    {
+     "key": "ux",
+     "label": "UX/UI"
+    },
+    {
+     "key": "3d",
+     "label": "3D"
+    },
+    {
+     "key": "eventos",
+     "label": "Eventos"
+    },
+    {
+     "key": "campanas",
+     "label": "Campañas"
+    }
+   ],
+   "marquee": [
+    "Branding",
+    "Packaging",
+    "Retail",
+    "Digital",
+    "Espacios",
+    "3D"
+   ]
+  },
+  "project": {
+   "clientLabel": "Cliente",
+   "yearLabel": "Año",
+   "servicesLabel": "Servicios",
+   "categoryLabel": "Categoría",
+   "liveLabel": "Ver proyecto en vivo",
+   "challengeTitle": "El *desafío.*",
+   "solutionTitle": "La *solución.*",
+   "resultsTitle": "Resultados",
+   "creditsTitle": "Créditos",
+   "nextLabel": "Siguiente proyecto",
+   "backLabel": "Todos los proyectos",
+   "ctaTitle": "Hagamos juntos tu *próximo gran proyecto.*"
   }
  },
  "customPages": [],
@@ -1772,5 +1887,256 @@
    "text": "Construimos sistemas visuales consistentes."
   }
  ],
- "icons": []
+ "icons": [],
+ "projects": [
+  {
+   "slug": "aurora-identidad",
+   "title": "Aurora",
+   "subtitle": "Sistema de identidad para una marca de bienestar",
+   "client": "Proyecto conceptual Elemente",
+   "year": "2026",
+   "location": "Ecuador",
+   "categories": "branding grafico",
+   "services": [
+    "branding-identidad",
+    "diseno-comunicacion"
+   ],
+   "summary": "Exploración de una identidad luminosa: isotipo, paleta, tipografía y aplicaciones editoriales pensadas para crecer en múltiples soportes.",
+   "cover": "branding",
+   "coverVideo": "",
+   "accent": "#00e5e3",
+   "featured": true,
+   "published": true,
+   "link": "",
+   "challenge": "Construir una marca reconocible en un mercado saturado de mensajes genéricos, con un sistema flexible para piezas impresas y digitales.",
+   "solution": "Un sistema visual basado en la luz y la mirada: retícula modular, paleta de contraste alto y un isotipo que funciona desde el favicon hasta el gran formato.",
+   "results": [
+    {
+     "value": "24",
+     "label": "aplicaciones diseñadas en el sistema"
+    },
+    {
+     "value": "3",
+     "label": "familias tipográficas evaluadas"
+    }
+   ],
+   "credits": [
+    {
+     "role": "Dirección creativa",
+     "name": "Elemente"
+    },
+    {
+     "role": "Diseño de identidad",
+     "name": "Elemente Studio"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "image",
+     "image": "branding",
+     "caption": "Aplicaciones editoriales del sistema.",
+     "size": "full"
+    },
+    {
+     "type": "mockup",
+     "style": "card360",
+     "image": "/assets/images/brand-eye.webp",
+     "image2": "/assets/branding/elemente-logo-original.jpg",
+     "effect": "spin",
+     "bg": "#071c30",
+     "caption": "Tarjeta de presentación · gira 360° (arrástrala)."
+    },
+    {
+     "type": "text",
+     "title": "Una mirada que *conecta.*",
+     "text": "El isotipo nace de la idea de observar antes de diseñar. Cada pieza del sistema hereda esa intención: claridad, contraste y espacio para respirar."
+    },
+    {
+     "type": "gallery",
+     "columns": 3,
+     "images": [
+      {
+       "image": "graphic",
+       "caption": "Piezas editoriales"
+      },
+      {
+       "image": "strategy",
+       "caption": "Dirección de arte"
+      },
+      {
+       "image": "ideas",
+       "caption": "Exploración 3D"
+      }
+     ]
+    },
+    {
+     "type": "quote",
+     "text": "Una identidad no se dibuja: se construye para durar.",
+     "author": "Elemente"
+    }
+   ],
+   "seoTitle": "",
+   "seoDescription": ""
+  },
+  {
+   "slug": "linea-botanica-packaging",
+   "title": "Línea Botánica",
+   "subtitle": "Packaging estructural y gráfico para una familia de productos",
+   "client": "Proyecto conceptual Elemente",
+   "year": "2026",
+   "location": "Ecuador",
+   "categories": "packaging 3d",
+   "services": [
+    "packaging-empaques",
+    "visualizacion-3d-interactiva"
+   ],
+   "summary": "Diseño estructural, sistema gráfico y visualización 3D de una línea de cuidado personal pensada para destacar en anaquel.",
+   "cover": "packaging",
+   "coverVideo": "",
+   "accent": "#2ee8a5",
+   "featured": true,
+   "published": true,
+   "link": "",
+   "challenge": "Diferenciar cuatro productos de una misma línea sin perder coherencia, respetando restricciones de troquel, materiales y preprensa.",
+   "solution": "Una arquitectura de color por producto sobre una estructura común, con troqueles optimizados y renders para aprobar antes de producir.",
+   "results": [
+    {
+     "value": "4",
+     "label": "productos en la familia"
+    },
+    {
+     "value": "1",
+     "label": "troquel base reutilizable"
+    }
+   ],
+   "credits": [
+    {
+     "role": "Diseño estructural",
+     "name": "Elemente"
+    },
+    {
+     "role": "Visualización 3D",
+     "name": "Elemente Lab"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "mockup",
+     "style": "box",
+     "image": "packaging",
+     "image2": "branding",
+     "left": "graphic",
+     "right": "structure",
+     "top": "ideas",
+     "effect": "spin",
+     "bg": "#0a241d",
+     "caption": "Caja 3D giratoria · arrastra para rotarla."
+    },
+    {
+     "type": "mockup",
+     "style": "compare",
+     "image": "structure",
+     "image2": "packaging",
+     "effect": "",
+     "bg": "",
+     "caption": "Del troquel al render final · desliza para comparar."
+    },
+    {
+     "type": "image",
+     "image": "retail-space",
+     "caption": "Simulación en punto de venta.",
+     "size": "wide"
+    },
+    {
+     "type": "text",
+     "title": "Diseñado para *producirse.*",
+     "text": "Cada decisión gráfica se validó contra las especificaciones de impresión: sangrados, tintas, barniz y orientación de fibra."
+    }
+   ],
+   "seoTitle": "",
+   "seoDescription": ""
+  },
+  {
+   "slug": "portal-horizonte-digital",
+   "title": "Portal Horizonte",
+   "subtitle": "Experiencia web y producto digital",
+   "client": "Proyecto conceptual Elemente",
+   "year": "2026",
+   "location": "Ecuador",
+   "categories": "digital ux",
+   "services": [
+    "desarrollo-web",
+    "diseno-web-apps"
+   ],
+   "summary": "Concepto de sitio web y app con narrativa editorial, microinteracciones y un diseño responsive pensado para convertir.",
+   "cover": "digital",
+   "coverVideo": "/assets/video/elemente-reel.mp4",
+   "accent": "#4d9fff",
+   "featured": true,
+   "published": true,
+   "link": "",
+   "challenge": "Traducir una propuesta de valor compleja en un recorrido digital simple, accesible y medible.",
+   "solution": "Arquitectura de contenidos clara, sistema de componentes, prototipo navegable y animaciones que guían sin distraer.",
+   "results": [
+    {
+     "value": "12",
+     "label": "plantillas del sistema de diseño"
+    },
+    {
+     "value": "100%",
+     "label": "responsive: escritorio, tableta y móvil"
+    }
+   ],
+   "credits": [
+    {
+     "role": "UX/UI",
+     "name": "Elemente Digital"
+    },
+    {
+     "role": "Desarrollo",
+     "name": "Elemente Lab"
+    }
+   ],
+   "blocks": [
+    {
+     "type": "mockup",
+     "style": "laptop",
+     "image": "digital",
+     "video": "",
+     "effect": "scroll",
+     "bg": "#04122b",
+     "caption": "La pantalla se endereza al hacer scroll."
+    },
+    {
+     "type": "video",
+     "src": "/assets/video/elemente-reel.mp4",
+     "poster": "/assets/video/elemente-reel-poster.webp",
+     "autoplay": true,
+     "size": "wide",
+     "caption": "Reel del proyecto."
+    },
+    {
+     "type": "mockup",
+     "style": "phone",
+     "image": "digital",
+     "video": "/assets/video/elemente-reel.mp4",
+     "effect": "tilt",
+     "bg": "#071c30",
+     "caption": "Versión móvil · mueve el cursor sobre el teléfono."
+    },
+    {
+     "type": "mockup",
+     "style": "layers",
+     "image": "vision",
+     "image2": "structure",
+     "image3": "ideas",
+     "effect": "tilt",
+     "bg": "#050d18",
+     "caption": "Capas en profundidad que reaccionan al cursor."
+    }
+   ],
+   "seoTitle": "",
+   "seoDescription": ""
+  }
+ ]
 }

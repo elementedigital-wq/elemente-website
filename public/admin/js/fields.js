@@ -65,44 +65,47 @@ export function dropzone(onFiles, { accept = 'image/*,video/mp4,application/pdf'
   return zone;
 }
 
-export function mediaPicker({ current, title = 'Elegir imagen' } = {}) {
+export const SITE_VIDEOS = ['/assets/video/elemente-reel.mp4'];
+const isVideoUrl = (v) => /youtu\.?be|vimeo\.com|\.(mp4|webm|mov)(\?|$)/i.test(String(v || ''));
+export function mediaPicker({ current, title, kind = 'image' } = {}) {
+  title = title || (kind === 'video' ? 'Elegir video' : 'Elegir imagen');
   return new Promise((resolve) => {
     let picked = null;
-    const tabs = [['lib', 'Biblioteca'], ['site', 'Imágenes del sitio'], ['up', 'Subir'], ['url', 'URL externa']];
+    const tabs = [['lib', 'Biblioteca'], ['site', kind === 'video' ? 'Videos del sitio' : 'Imágenes del sitio'], ['up', 'Subir'], ['url', kind === 'video' ? 'YouTube / Vimeo / URL' : 'URL externa']];
     const body = h('div.picker');
     const nav = h('div.tabs', tabs.map(([k, l]) => h('button.tab', { type: 'button', 'data-k': k, onclick: () => show(k) }, l)));
     const pane = h('div.picker__pane');
     body.append(nav, pane);
     const choose = (v) => { picked = v; m.close(); };
-    const tile = (v, label, meta) => h(`button.tile${v === current ? '.is-current' : ''}`, { type: 'button', onclick: () => choose(v), title: label }, h('img', { src: thumbUrl(v), alt: '', loading: 'lazy' }), h('span.tile__label', label), meta ? h('span.tile__meta', meta) : null);
+    const tile = (v, label, meta) => h(`button.tile${v === current ? '.is-current' : ''}`, { type: 'button', onclick: () => choose(v), title: label }, kind === 'video' ? h('video', { src: v, muted: true, preload: 'metadata', playsinline: true }) : h('img', { src: thumbUrl(v), alt: '', loading: 'lazy' }), h('span.tile__label', label), meta ? h('span.tile__meta', meta) : null);
     async function show(k) {
       nav.querySelectorAll('.tab').forEach((t) => t.classList.toggle('is-active', t.dataset.k === k));
       clear(pane);
       if (k === 'lib') {
         pane.append(h('p.muted', 'Cargando…'));
-        const items = (await loadMedia()).filter((it) => it.type.startsWith('image/'));
+        const items = (await loadMedia()).filter((it) => it.type.startsWith(kind === 'video' ? 'video/' : 'image/'));
         clear(pane);
-        if (!items.length) pane.append(h('div.empty', icon('image'), h('p', 'Aún no hay imágenes subidas.'), h('button.btn.btn--primary', { type: 'button', onclick: () => show('up') }, 'Subir la primera')));
-        else pane.append(h('div.tiles', items.map((it) => tile(`/media/${it.id}`, it.alt || it.name, `${it.width || '?'}×${it.height || '?'} · ${fmtSize(it.size)}`))));
+        if (!items.length) pane.append(h('div.empty', icon('image'), h('p', kind === 'video' ? 'Aún no hay videos subidos.' : 'Aún no hay imágenes subidas.'), h('button.btn.btn--primary', { type: 'button', onclick: () => show('up') }, 'Subir la primera')));
+        else pane.append(h('div.tiles', items.map((it) => tile(`/media/${it.id}`, it.alt || it.name, kind === 'video' ? fmtSize(it.size) : `${it.width || '?'}×${it.height || '?'} · ${fmtSize(it.size)}`))));
       }
-      if (k === 'site') pane.append(h('div.tiles', [...BUILTIN_IMAGES.map((v) => tile(v, v, 'Responsiva 640–1920')), ...BRAND_IMAGES.map((v) => tile(v, v.split('/').pop(), 'Identidad'))]));
+      if (k === 'site') pane.append(h('div.tiles', kind === 'video' ? SITE_VIDEOS.map((v) => tile(v, v.split('/').pop(), 'Video de muestra')) : [...BUILTIN_IMAGES.map((v) => tile(v, v, 'Responsiva 640–1920')), ...BRAND_IMAGES.map((v) => tile(v, v.split('/').pop(), 'Identidad'))]));
       if (k === 'up') {
         const opt = h('input', { type: 'checkbox', checked: true });
         const status = h('p.muted');
         pane.append(dropzone(async (files) => {
           const items = await uploadFiles(files, { optimize: opt.checked, onProgress: (i, n, name) => (status.textContent = `Subiendo ${i}/${n}: ${name}…`) });
           status.textContent = '';
-          if (items.length === 1 && items[0].type.startsWith('image/')) choose(`/media/${items[0].id}`);
+          if (items.length === 1 && items[0].type.startsWith(kind === 'video' ? 'video/' : 'image/')) choose(`/media/${items[0].id}`);
           else if (items.length) { toast(`${items.length} archivos subidos`); show('lib'); }
-        }, { accept: 'image/*' }), h('label.check', opt, h('span', 'Optimizar automáticamente (WebP, máx. 2400 px)')), status);
+        }, { accept: kind === 'video' ? 'video/mp4' : 'image/*', label: kind === 'video' ? 'Arrastra un video MP4 (máx. 12 MB) o haz clic para subir' : undefined }), kind === 'video' ? h('p.field__help', 'Consejo: exporta en MP4 (H.264), 1280–1920 px de ancho y sin audio para que se reproduzca automáticamente. Para videos largos usa YouTube o Vimeo.') : h('label.check', opt, h('span', 'Optimizar automáticamente (WebP, máx. 2400 px)')), status);
       }
       if (k === 'url') {
-        const inp = h('input.input', { placeholder: 'https://…/imagen.webp', value: /^https?:/.test(current || '') ? current : '' });
-        pane.append(h('label.field', h('span.field__label', 'Dirección de la imagen'), inp), h('button.btn.btn--primary', { type: 'button', onclick: () => { if (/^https?:\/\//.test(inp.value)) choose(inp.value.trim()); else toast('Escribe una URL que empiece por https://', 'warn'); } }, 'Usar esta imagen'));
+        const inp = h('input.input', { placeholder: kind === 'video' ? 'https://www.youtube.com/watch?v=… o https://vimeo.com/…' : 'https://…/imagen.webp', value: /^https?:/.test(current || '') ? current : '' });
+        pane.append(h('label.field', h('span.field__label', kind === 'video' ? 'Enlace del video' : 'Dirección de la imagen'), inp), kind === 'video' ? h('p.field__help', 'Los videos de YouTube y Vimeo se cargan solo cuando el visitante acepta contenido externo en la barra de cookies.') : null, h('button.btn.btn--primary', { type: 'button', onclick: () => { const v = inp.value.trim(); if (/^https?:\/\//.test(v) && (kind !== 'video' || isVideoUrl(v))) choose(v); else toast(kind === 'video' ? 'Pega un enlace de YouTube, Vimeo o un archivo .mp4' : 'Escribe una URL que empiece por https://', 'warn'); } }, kind === 'video' ? 'Usar este video' : 'Usar esta imagen'));
       }
     }
     const m = modal({ title, body, wide: true, onClose: () => resolve(picked) });
-    show(String(current || '').startsWith('/media/') || !current ? 'lib' : BUILTIN_IMAGES.includes(current) || BRAND_IMAGES.includes(current) ? 'site' : 'lib');
+    show(kind === 'video' ? (/^https?:/.test(current || '') ? 'url' : SITE_VIDEOS.includes(current) ? 'site' : 'lib') : String(current || '').startsWith('/media/') || !current ? 'lib' : BUILTIN_IMAGES.includes(current) || BRAND_IMAGES.includes(current) ? 'site' : 'lib');
   });
 }
 
@@ -197,7 +200,7 @@ function renderField(f, obj, opts) {
     case 'toggle': {
       const id = uid();
       const inp = h('input', { type: 'checkbox', id, checked: val !== false && val !== undefined ? !!val : f.defaultOn === true, onchange: () => set(inp.checked) });
-      if (val === undefined && f.key) inp.checked = f.key === 'published' || f.key === 'comments' || f.key === 'useGlobal' || f.key === 'enabled' || f.key === 'inHeader' || f.key.startsWith('show');
+      if (val === undefined && f.key) inp.checked = f.key === 'published' || f.key === 'comments' || f.key === 'useGlobal' || f.key === 'enabled' || f.key === 'inHeader' || f.key === 'autoplay' || f.key.startsWith('show');
       return h('div.field.field--toggle', h('label.switch', { for: id }, inp, h('span.switch__ui'), h('span.switch__text', f.label)), f.help ? h('p.field__help', f.help) : null);
     }
     case 'select': {
@@ -219,6 +222,22 @@ function renderField(f, obj, opts) {
       const rm = h('button.btn.btn--sm.btn--ghost', { type: 'button', onclick: () => { set(''); paint(); } }, 'Quitar');
       paint();
       return wrap(f, h('div.img-field', h('button.img-field__btn', { type: 'button', onclick: () => pick.click(), 'aria-label': 'Cambiar imagen' }, thumb), h('div.img-field__side', path, h('div.row', pick, rm))));
+    }
+    case 'video': {
+      const thumb = h('div.img-field__thumb');
+      const path = h('code.img-field__path');
+      const paint = () => {
+        clear(thumb);
+        const v = obj[f.key];
+        if (v && /\.(mp4|webm|mov)(\?|$)|^\/media\//i.test(v)) thumb.append(h('video', { src: v, muted: true, preload: 'metadata' }));
+        else thumb.append(icon(v ? 'external' : 'image'));
+        path.textContent = v || 'Sin video';
+        rm.hidden = !v;
+      };
+      const pick = h('button.btn.btn--sm', { type: 'button', onclick: async () => { const v = await mediaPicker({ current: obj[f.key], kind: 'video' }); if (v != null) { set(v); paint(); } } }, icon('image'), 'Elegir video');
+      const rm = h('button.btn.btn--sm.btn--ghost', { type: 'button', onclick: () => { set(''); paint(); } }, 'Quitar');
+      paint();
+      return wrap(f, h('div.img-field', h('button.img-field__btn', { type: 'button', onclick: () => pick.click(), 'aria-label': 'Cambiar video' }, thumb), h('div.img-field__side', path, h('div.row', pick, rm))));
     }
     case 'icon': {
       const prev = h('span.icon-prev');
@@ -247,11 +266,11 @@ function renderField(f, obj, opts) {
     }
     case 'tags': {
       const cur = new Set(String(val || '').split(/\s+/).filter(Boolean));
-      const box = h('div.chips', ((C.portfolio || {}).filters || []).map((t) => {
+      const box = h('div.chips', (f.source ? f.source(C) : ((C.portfolio || {}).filters || [])).map((t) => {
         const c = h('input', { type: 'checkbox', checked: cur.has(t.key), onchange: () => { c.checked ? cur.add(t.key) : cur.delete(t.key); set([...cur].join(' ')); } });
         return h('label.chip', c, h('span', t.label));
       }));
-      return wrap({ ...f, help: f.help || 'Los filtros se definen en Contenido → Portafolio.' }, box);
+      return wrap({ ...f, help: f.help || 'Los filtros se definen en Contenido → Portafolio y filtros.' }, box);
     }
     case 'strings': return wrap(f, stringList(f, obj, set));
     case 'list': return listField(f, obj, opts);
@@ -300,7 +319,7 @@ function listField(f, obj, opts) {
       const label = f.itemLabel ? f.itemLabel(item, i, C) : item.title || item.label || `Elemento ${i + 1}`;
       const thumb = f.itemThumb && item[f.itemThumb] ? h('img.list__thumb', { src: thumbUrl(item[f.itemThumb]), alt: '' }) : null;
       const isOpen = open.has(i);
-      const body = isOpen ? h('div.list__body', renderFields(f.fields, item, { ...opts, onChange: () => { head.querySelector('.list__label').textContent = f.itemLabel ? f.itemLabel(item, i, C) : item.title || item.label || `Elemento ${i + 1}`; } })) : null;
+      const body = isOpen ? h('div.list__body', renderFields(f.fields, item, { ...opts, onChange: (k) => { if (f.rerenderOn && f.rerenderOn.includes(k)) { paint(); return; } head.querySelector('.list__label').textContent = f.itemLabel ? f.itemLabel(item, i, C) : item.title || item.label || `Elemento ${i + 1}`; } })) : null;
       const head = h('div.list__head',
         h('button.list__toggle', { type: 'button', 'aria-expanded': String(isOpen), onclick: () => { isOpen ? open.delete(i) : open.add(i); paint(); } }, icon(isOpen ? 'down' : 'right'), thumb, h('span.list__label', label)),
         h('div.list__actions',

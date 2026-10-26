@@ -4,7 +4,7 @@
    y el editor del CMS (vista previa instantánea en el navegador).
    Sin dependencias ni APIs de Node. */
 
-export const VERSION = '3.1.0';
+export const VERSION = '3.2.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space'];
@@ -246,7 +246,7 @@ function footer(x) {
     <div class="footer__bottom">
       <span>© <span data-year>${new Date().getFullYear()}</span> ${esc(F.copyright)}</span>
       <span>${esc(S.location)} · <span data-clock data-tz="${esc(S.timezone || 'America/Guayaquil')}" data-label="${esc(S.clockLabel || '')}">${esc(S.clockLabel || '')}</span></span>
-      <button class="footer__top" type="button" data-scroll-top>${esc(F.backToTop || 'Volver arriba ↑')}</button>
+      <span class="footer__links">${(S.cookies || {}).enabled !== false && S.cookies ? `<button class="footer__top" type="button" data-cookie-open hidden>${esc(S.cookies.reopenLabel || 'Preferencias de cookies')}</button>` : ''}<button class="footer__top" type="button" data-scroll-top>${esc(F.backToTop || 'Volver arriba ↑')}</button></span>
     </div>
   </div>
   ${F.showMarquee !== false && marqueeTxt ? `<div class="footer__marquee" aria-hidden="true" data-marquee="-1"><div class="marquee__track"><span>${marqueeTxt}&nbsp;</span><span>${marqueeTxt}&nbsp;</span></div></div>` : ''}
@@ -261,7 +261,7 @@ const PRELOADER = (S) => `<div class="preloader" aria-hidden="true">
 </div>
 `;
 
-function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex }) {
+function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex, accent }) {
   const { C, S, r, page, opts } = x;
   const E = (C.theme || {}).effects || {};
   const seo = S.seo || {};
@@ -295,7 +295,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 <link rel="preload" href="${r}assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
 ${fontLinks(C)}${heroPreload && BUILTIN_IMAGES.includes(heroPreload) ? `<link rel="preload" as="image" href="${r}assets/images/${heroPreload}-1920.webp" imagesrcset="${r}assets/images/${heroPreload}-640.webp 640w, ${r}assets/images/${heroPreload}-1280.webp 1280w, ${r}assets/images/${heroPreload}-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">\n` : ''}<link rel="stylesheet" href="${r}assets/css/site.css?v=${VERSION}">
 ${themeStyle(C)}
-<script>window.__EL=${JSON.stringify(cfg).replace(/</g, '\\u003c')};(function(d,w){var h=d.documentElement,s,e=w.__EL.effects||{};h.className=h.className.replace('no-js','js');try{s=w.sessionStorage}catch(x){}if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches&&e.textReveal!==false){h.classList.add('js-anim');try{if(e.pageTransitions!==false&&s&&s.getItem('el-nav')==='1'){h.classList.add('is-entering');s.removeItem('el-nav')}if(${preloaderOn}&&s&&!s.getItem('el-seen'))h.classList.add('show-preloader')}catch(x){}w.setTimeout(function(){if(!h.classList.contains('is-ready'))h.classList.remove('js-anim','is-entering','show-preloader')},3500)}})(document,window)</script>
+${accent && cssColor(accent, '') ? `<style>:root{--mint:${cssColor(accent, '')}}</style>\n` : ''}<script>window.__EL=${JSON.stringify(cfg).replace(/</g, '\\u003c')};(function(d,w){var h=d.documentElement,s,e=w.__EL.effects||{};h.className=h.className.replace('no-js','js');try{s=w.sessionStorage}catch(x){}if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches&&e.textReveal!==false){h.classList.add('js-anim');try{if(e.pageTransitions!==false&&s&&s.getItem('el-nav')==='1'){h.classList.add('is-entering');s.removeItem('el-nav')}if(${preloaderOn}&&s&&!s.getItem('el-seen'))h.classList.add('show-preloader')}catch(x){}w.setTimeout(function(){if(!h.classList.contains('is-ready'))h.classList.remove('js-anim','is-entering','show-preloader')},3500)}})(document,window)</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: S.siteName, slogan: S.slogan, description: S.description, email: S.email, sameAs: (S.socials || []).map((s) => s.url).filter(Boolean), contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${String(S.whatsapp || '').replace(/\D/g, '')}`, availableLanguage: 'es' } }).replace(/</g, '\\u003c')}</script>
 </head>
 <body class="${cls}${E.grain === false ? ' no-grain' : ''}${E.cursor === false ? ' no-cursor' : ''}${(S.logo || {}).invertOnLight === false ? ' no-logo-invert' : ''}" data-page="${esc(page)}">
@@ -308,7 +308,7 @@ ${body}
 </main>
 ${footer(x)}
 ${E.whatsappFloat !== false ? `<a class="wa-float" href="${esc(x.wa())}" target="_blank" rel="noopener noreferrer" aria-label="Conversar con ${esc(S.siteName)} por WhatsApp" data-magnetic>${WA_ICON}</a>` : ''}
-<div class="cursor" aria-hidden="true"><div class="cursor__ring"><span class="cursor__label"></span></div><div class="cursor__dot"></div></div>
+${cookieBar(x)}<div class="cursor" aria-hidden="true"><div class="cursor__ring"><span class="cursor__label"></span></div><div class="cursor__dot"></div></div>
 ${E.grain === false ? '' : '<div class="grain" aria-hidden="true"></div>'}
 <script src="${r}assets/vendor/gsap.min.js" defer></script>
 <script src="${r}assets/vendor/ScrollTrigger.min.js" defer></script>
@@ -611,6 +611,7 @@ const SECTIONS = {
 </section>`;
   },
 };
+SECTIONS.projects = (x, s, i) => projectsSection(x, s, i);
 export const SECTION_TYPES = Object.keys(SECTIONS);
 
 function renderSections(x, sections) {
@@ -1040,12 +1041,222 @@ ${renderSections(x, p.sections)}`;
   return layout(x, { title: p.seoTitle || p.title, desc: p.seoDescription || p.lead || '', body, noindex: p.noindex });
 }
 
+/* PORTAFOLIO */
+const publishedProjects = (C, opts = {}) => (C.projects || []).filter((p) => p && p.slug && (opts.preview || p.published !== false));
+const catLabel = (C, key) => ((((C.pages || {}).portafolio || {}).categories || []).find((c) => c.key === key) || {}).label || key;
+const cats = (C, p) => String(p.categories || '').split(/\s+/).filter(Boolean);
+
+/* Video: archivo propio (mp4/webm) o YouTube/Vimeo (con consentimiento) */
+export function videoKind(src) {
+  src = String(src || '');
+  if (/youtu\.?be/.test(src)) return 'youtube';
+  if (/vimeo\.com/.test(src)) return 'vimeo';
+  if (/\.(mp4|webm|mov)(\?|$)/i.test(src) || /^\/media\/[\w.-]+$/.test(src)) return 'file';
+  return '';
+}
+function embedUrl(src) {
+  src = String(src || '');
+  let m = src.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);
+  if (m) return `https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0`;
+  m = src.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (m) return `https://player.vimeo.com/video/${m[1]}?autoplay=1&dnt=1`;
+  return '';
+}
+function videoEl(x, src, { poster = '', cls = '', autoplay = true, controls = false } = {}) {
+  const kind = videoKind(src);
+  if (kind === 'file') return `<video class="${cls}" src="${esc(imgSrc(x.r, src))}"${poster ? ` poster="${esc(imgSrc(x.r, poster))}"` : ''} muted loop playsinline preload="metadata"${autoplay ? ' data-autoplay' : ''}${controls ? ' controls' : ''}></video>`;
+  if (kind) {
+    const url = embedUrl(src);
+    return `<div class="embed ${cls}" data-embed="${esc(url)}">${poster ? img(x.r, poster, { alt: '', cls: 'embed__poster' }) : ''}<button type="button" class="embed__play" data-embed-play><span class="embed__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></svg></span><span class="embed__label">Reproducir video</span><small class="embed__note">Se cargará desde ${kind === 'youtube' ? 'YouTube' : 'Vimeo'}. Requiere aceptar contenido externo.</small></button></div>`;
+  }
+  return '';
+}
+const media = (x, src, opts = {}) => (videoKind(src) === 'file' ? videoEl(x, src, opts) : img(x.r, src, opts));
+
+/* Mockups con efectos: dispositivos, caja 3D, tarjeta 360°, capas y antes/después */
+function mockup(x, b) {
+  const style = b.style || 'laptop';
+  const fx = b.effect || '';
+  const bg = cssColor(b.bg, '');
+  const screen = b.video && videoKind(b.video) === 'file' ? videoEl(x, b.video, { poster: b.image, cls: 'mock__media' }) : img(x.r, b.image, { alt: b.alt || b.caption || '', cls: 'mock__media', sizes: '(max-width:900px) 90vw, 900px' });
+  const face = (v, side) => `<div class="mock__face mock__face--${side}">${v ? img(x.r, v, { alt: '', sizes: '400px' }) : ''}</div>`;
+  let inner = '';
+  if (style === 'laptop') inner = `<div class="mock__device mock__device--laptop" data-mock-target><div class="mock__lid"><div class="mock__screen">${screen}</div></div><div class="mock__base"></div></div>`;
+  else if (style === 'phone') inner = `<div class="mock__device mock__device--phone" data-mock-target><div class="mock__screen">${screen}</div><span class="mock__notch"></span></div>`;
+  else if (style === 'tablet') inner = `<div class="mock__device mock__device--tablet" data-mock-target><div class="mock__screen">${screen}</div></div>`;
+  else if (style === 'box') inner = `<div class="mock__box" data-rotate${fx === 'spin' ? ' data-spin' : ''} data-mock-target>${face(b.image, 'front')}${face(b.image2 || b.image, 'back')}${face(b.left || b.image2 || b.image, 'left')}${face(b.right || b.image2 || b.image, 'right')}${face(b.top || b.image, 'top')}${face(b.bottom || b.top || b.image, 'bottom')}</div>`;
+  else if (style === 'card360') inner = `<div class="mock__card" data-rotate data-axis="y"${fx === 'spin' ? ' data-spin' : ''} data-mock-target>${face(b.image, 'front')}${face(b.image2 || b.image, 'back')}</div>`;
+  else if (style === 'layers') inner = `<div class="mock__layers" data-mock-target>${[b.image, b.image2, b.image3].filter(Boolean).map((v, k) => `<div class="mock__layer" data-depth="${(k + 1) * 14}">${img(x.r, v, { alt: '', sizes: '(max-width:900px) 80vw, 700px' })}</div>`).join('')}</div>`;
+  else if (style === 'compare') inner = `<div class="mock__compare" data-compare style="--pos:50%"><div class="mock__compare-a">${img(x.r, b.image, { alt: 'Antes', sizes: '(max-width:900px) 100vw, 1100px' })}</div><div class="mock__compare-b">${img(x.r, b.image2 || b.image, { alt: 'Después', sizes: '(max-width:900px) 100vw, 1100px' })}</div><span class="mock__compare-handle" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></span><input class="mock__compare-input" type="range" min="0" max="100" value="50" aria-label="Comparar antes y después"></div>`;
+  return `<figure class="mock mock--${esc(style)}${fx ? ` mock--fx-${esc(fx)}` : ''}" data-mock="${esc(fx)}"${bg ? ` style="--mock-bg:${bg}"` : ''}>
+  <div class="mock__stage">${inner}</div>
+  ${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}
+</figure>`;
+}
+
+const BLOCKS = {
+  image: (x, b) => `<figure class="pj-figure pj-figure--${esc(b.size || 'wide')}" data-reveal="clip"><div class="pj-figure__img"${b.size === 'full' ? ' data-parallax="10"' : ''}>${img(x.r, b.image, { alt: b.alt || b.caption || '', sizes: '100vw' })}</div>${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`,
+  gallery: (x, b) => `<div class="wrap"><div class="gallery" style="--cols:${num(b.columns, 3, 2, 4)}">${(b.images || []).filter((g) => g.image).map((g) => `<figure class="gallery__item" data-reveal><div class="gallery__img">${media(x, g.image, { alt: g.caption || '', sizes: '(max-width:900px) 100vw, 33vw' })}</div>${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}</figure>`).join('')}</div></div>`,
+  video: (x, b) => `<figure class="pj-figure pj-figure--${esc(b.size || 'wide')} pj-video" data-reveal>${videoEl(x, b.src, { poster: b.poster, cls: 'pj-video__el', autoplay: b.autoplay !== false, controls: b.autoplay === false })}${b.caption ? `<figcaption>${esc(b.caption)}</figcaption>` : ''}</figure>`,
+  mockup: (x, b) => `<div class="wrap">${mockup(x, b)}</div>`,
+  text: (x, b) => `<div class="wrap pj-text"><h2 class="shead__title" data-split>${rich(b.title)}</h2><div class="pj-text__body">${String(b.text || '').split(/\n{2,}/).map((p) => `<p data-reveal>${para(p)}</p>`).join('')}</div></div>`,
+  quote: (x, b) => `<div class="wrap"><blockquote class="quote"><p class="statement" data-scrub-words>${esc(b.text)}</p>${b.author ? `<footer class="quote__by" data-reveal><strong>${esc(b.author)}</strong></footer>` : ''}</blockquote></div>`,
+  stats: (x, b) => `<div class="wrap"><div class="stats">${(b.items || []).filter((it) => it.value).map((it) => `<div class="stats__item" data-reveal><span class="stats__value">${esc(it.value)}</span><span class="stats__label">${esc(it.label)}</span></div>`).join('')}</div></div>`,
+};
+
+function projectCard(x, p, i, { big = false } = {}) {
+  const C = x.C;
+  const hoverVideo = videoKind(p.coverVideo) === 'file' ? `<video class="pfc__video" src="${esc(imgSrc(x.r, p.coverVideo))}" muted loop playsinline preload="none" data-hover-play></video>` : '';
+  return `<article class="pfc${big ? ' pfc--big' : ''}" data-category="${esc(p.categories || '')}" data-media="${esc(imgSrc(x.r, p.cover))}" data-reveal${p.accent ? ` style="--pfc-accent:${cssColor(p.accent, 'var(--mint)')}"` : ''}>
+  <a href="${x.r}portafolio/${esc(p.slug)}.html" data-cursor="Ver caso">
+    <div class="pfc__media"><div class="pfc__img">${img(x.r, p.cover, { alt: `${p.title} — ${p.subtitle || ''}`, sizes: big ? '(max-width:900px) 100vw, 66vw' : '(max-width:900px) 100vw, 33vw' })}</div>${hoverVideo}<span class="pfc__num">${pad(i + 1)}</span></div>
+    <div class="pfc__info">
+      <span class="pfc__idx">${pad(i + 1)}</span>
+      <h3 class="pfc__title">${esc(p.title)}</h3>
+      <span class="pfc__client">${esc(p.client)}</span>
+      <span class="pfc__cats">${cats(C, p).map((k) => `<span>${esc(catLabel(C, k))}</span>`).join('')}</span>
+      <span class="pfc__year">${esc(p.year)}</span>
+      <span class="pfc__go">${ARROW}</span>
+      ${p.subtitle ? `<p class="pfc__sub">${esc(p.subtitle)}</p>` : ''}
+    </div>
+  </a>
+</article>`;
+}
+
+function pagePortafolio(x) {
+  const C = x.C;
+  const P = (C.pages || {}).portafolio || {};
+  const list = publishedProjects(C, x.opts).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  const used = new Set(list.flatMap((p) => cats(C, p)));
+  const filters = (P.categories || []).filter((c) => used.has(c.key));
+  const view = P.defaultView === 'list' ? 'list' : 'grid';
+  const body = `<section class="pf-hero" data-theme="dark">
+  <div class="wrap pf-hero__inner">
+    <nav class="crumbs" aria-label="Ruta de navegación"><a href="${x.r}index.html">Inicio</a><span>/</span><span aria-current="page">${esc(plain(P.seoTitle || 'Portafolio'))}</span></nav>
+    ${eyebrow(P.kicker)}
+    <h1 class="phero__title" data-split="hero">${rich(P.title)}</h1>
+    <div class="pf-hero__foot">
+      ${P.lead ? `<p class="phero__lead" data-reveal>${esc(P.lead)}</p>` : ''}
+      <p class="pf-hero__count" data-reveal><strong>${pad(list.length)}</strong><span>${esc(P.countLabel || 'proyectos')}</span></p>
+    </div>
+  </div>
+  ${P.giant ? `<span class="pf-hero__giant" aria-hidden="true">${esc(P.giant)}</span>` : ''}
+</section>
+${marquee(P.marquee, 1, 'outline')}
+<section class="section section--flush-top pf" data-theme="dark">
+  <div class="wrap">
+    <div class="pf-bar">
+      ${P.showFilters !== false && filters.length ? `<div class="filters" role="group" aria-label="Filtrar proyectos" data-filters data-unit="${esc(P.countLabel || 'proyectos')}" hidden><button type="button" class="chip" data-filter="all" aria-pressed="true">${esc(P.allLabel || 'Todos')}</button>${filters.map((f) => `<button type="button" class="chip" data-filter="${esc(f.key)}" aria-pressed="false">${esc(f.label)}</button>`).join('')}<span class="filters__status" role="status" aria-live="polite">${list.length} ${esc(P.countLabel || 'proyectos')}</span></div>` : '<div></div>'}
+      <div class="pf-views" role="group" aria-label="Vista" data-pf-views hidden><button type="button" data-view="grid" aria-pressed="${view === 'grid'}">${esc(P.gridLabel || 'Cuadrícula')}</button><button type="button" data-view="list" aria-pressed="${view === 'list'}">${esc(P.listLabel || 'Lista')}</button></div>
+    </div>
+    ${list.length ? `<div class="pf-grid" data-view="${view}" data-filter-grid data-hover-media>${list.map((p, k) => projectCard(x, p, k, { big: k === 0 && p.featured })).join('\n')}</div>
+    <div class="hover-media" aria-hidden="true"><div class="hover-media__inner"><img alt="" width="640" height="427"></div></div>` : `<div class="pf-empty"><p>${esc(P.emptyText)}</p></div>`}
+    ${P.note ? `<p class="note pf-note" data-reveal>${esc(P.note)}</p>` : ''}
+  </div>
+</section>
+${ctaBand(x)}`;
+  return layout(x, { title: P.seoTitle || 'Portafolio', desc: P.seoDescription || P.lead, body, cls: 'is-portfolio' });
+}
+
+function pageProject(x, p, i) {
+  const C = x.C;
+  const P = (C.pages || {}).project || {};
+  const list = publishedProjects(C, x.opts);
+  const next = list[(i + 1) % list.length];
+  const { r } = x;
+  const services = (p.services || []).map((s) => x.svc(s)).filter(Boolean);
+  const heroMedia = videoKind(p.coverVideo) === 'file' ? videoEl(x, p.coverVideo, { poster: p.cover, cls: 'pj-hero__video' }) : img(r, p.cover, { alt: '', eager: true });
+  const body = `<section class="pj-hero" data-theme="dark">
+  <div class="pj-hero__media"><div class="pj-hero__img" data-parallax="14">${heroMedia}</div><div class="pj-hero__shade"></div></div>
+  <div class="wrap pj-hero__copy">
+    <nav class="crumbs" aria-label="Ruta de navegación"><a href="${r}index.html">Inicio</a><span>/</span><a href="${r}portafolio.html">${esc(plain(((C.pages || {}).portafolio || {}).seoTitle || 'Portafolio'))}</a><span>/</span><span aria-current="page">${esc(p.title)}</span></nav>
+    ${eyebrow(cats(C, p).map((k) => catLabel(C, k)).join(' · '), `${pad(i + 1)} / ${pad(list.length)}`)}
+    <h1 class="pj-hero__title" data-split="hero">${esc(p.title)}</h1>
+    ${p.subtitle ? `<p class="phero__lead" data-reveal>${esc(p.subtitle)}</p>` : ''}
+  </div>
+</section>
+<section class="section pj-meta" data-theme="dark">
+  <div class="wrap">
+    <dl class="pj-meta__grid">
+      ${p.client ? `<div data-reveal><dt>${esc(P.clientLabel)}</dt><dd>${esc(p.client)}</dd></div>` : ''}
+      ${p.year ? `<div data-reveal><dt>${esc(P.yearLabel)}</dt><dd>${esc(p.year)}${p.location ? ` · ${esc(p.location)}` : ''}</dd></div>` : ''}
+      ${services.length ? `<div data-reveal><dt>${esc(P.servicesLabel)}</dt><dd>${services.map((s) => `<a href="${r}servicios/${esc(s.slug)}.html">${esc(s.short)}</a>`).join('<br>')}</dd></div>` : ''}
+      ${cats(C, p).length ? `<div data-reveal><dt>${esc(P.categoryLabel)}</dt><dd>${cats(C, p).map((k) => esc(catLabel(C, k))).join(', ')}</dd></div>` : ''}
+    </dl>
+    ${p.summary ? `<p class="pj-meta__summary" data-scrub-words>${esc(p.summary)}</p>` : ''}
+    ${p.link ? `<div data-reveal>${btn(x, p.link, P.liveLabel || 'Ver proyecto')}</div>` : ''}
+  </div>
+</section>
+${p.challenge || p.solution ? `<section class="section" data-theme="light">
+  <div class="wrap pj-cs">
+    ${p.challenge ? `<div><h2 class="shead__title" data-split>${rich(P.challengeTitle)}</h2><p class="lead" data-reveal>${para(p.challenge)}</p></div>` : ''}
+    ${p.solution ? `<div><h2 class="shead__title" data-split>${rich(P.solutionTitle)}</h2><p class="lead" data-reveal>${para(p.solution)}</p></div>` : ''}
+  </div>
+</section>` : ''}
+<div class="pj-blocks" data-theme="dark">
+${(p.blocks || []).filter((b) => b && BLOCKS[b.type]).map((b) => `<section class="pj-block pj-block--${esc(b.type)}">${BLOCKS[b.type](x, b)}</section>`).join('\n')}
+</div>
+${(p.results || []).length ? `<section class="section section--tight" data-theme="dark"><div class="wrap">${eyebrow(P.resultsTitle)}<div class="stats">${p.results.filter((it) => it.value).map((it) => `<div class="stats__item" data-reveal><span class="stats__value">${esc(it.value)}</span><span class="stats__label">${esc(it.label)}</span></div>`).join('')}</div></div></section>` : ''}
+${(p.credits || []).length ? `<section class="section section--tight" data-theme="dark"><div class="wrap pj-credits">${eyebrow(P.creditsTitle)}<dl>${p.credits.filter((c) => c.role || c.name).map((c) => `<div data-reveal><dt>${esc(c.role)}</dt><dd>${esc(c.name)}</dd></div>`).join('')}</dl></div></section>` : ''}
+${ctaBand(x, { title: P.ctaTitle })}
+${list.length > 1 ? `<nav class="nextnav" aria-label="Más proyectos" data-theme="dark">
+  <a class="nextnav__prev" href="${r}portafolio.html">${ARROW_L}<span><small>${esc(P.backLabel)}</small>${esc(plain(((C.pages || {}).portafolio || {}).seoTitle || 'Portafolio'))}</span></a>
+  <a class="nextnav__next" href="${esc(next.slug)}.html" data-cursor="Siguiente">
+    <span class="nextnav__img">${img(r, next.cover, { alt: '', sizes: '100vw' })}</span>
+    <span class="nextnav__label"><small>${esc(P.nextLabel)} · ${pad(((i + 1) % list.length) + 1)}</small><span class="nextnav__title">${esc(next.title)}</span></span>${ARROW_R}
+  </a>
+</nav>` : ''}`;
+  return layout(x, { title: p.seoTitle || `${p.title}${p.subtitle ? ` — ${p.subtitle}` : ''}`, desc: p.seoDescription || p.summary, body, ogImage: p.cover, accent: p.accent, cls: 'is-project' });
+}
+
+function projectsSection(x, s, i) {
+  const list = publishedProjects(x.C, x.opts);
+  const featured = [...list.filter((p) => p.featured), ...list.filter((p) => !p.featured)].slice(0, num(s.count, 3, 1, 12));
+  if (!featured.length) return '';
+  return `<section class="section"${s.id ? ` id="${esc(s.id)}"` : ''} data-theme="${s.theme || 'dark'}"${sec(x, i)}>
+  <div class="wrap">
+    <div class="shead">
+      <div>${eyebrow(s.eyebrow, s.num)}<h2 class="shead__title" data-split>${rich(s.title)}</h2></div>
+      <div class="shead__side">${s.text ? `<p data-reveal>${esc(s.text)}</p>` : ''}${tlink(x, s.linkHref, s.linkLabel)}</div>
+    </div>
+    <div class="pf-grid pf-grid--home" data-view="grid">${featured.map((p, k) => projectCard(x, p, k, { big: k === 0 && featured.length > 2 })).join('\n')}</div>
+  </div>
+</section>`;
+}
+
+/* Barra de cookies: consentimiento para estadísticas y contenido externo */
+function cookieBar(x) {
+  const K = x.S.cookies;
+  if (!K || K.enabled === false || x.opts.preview) return '';
+  const row = (key, title, text, locked) => `<label class="ck-row"><span class="ck-row__txt"><strong>${esc(title)}</strong><small>${esc(text)}</small></span><span class="ck-switch"><input type="checkbox" data-consent="${key}"${locked ? ' checked disabled' : ''}><i></i></span></label>`;
+  return `<div class="cookies cookies--${K.style === 'bar' ? 'bar' : 'card'}" data-cookies role="dialog" aria-live="polite" aria-labelledby="ck-title" hidden>
+  <div class="cookies__inner">
+    <p class="cookies__title" id="ck-title">${esc(K.title)}</p>
+    <p class="cookies__text">${esc(K.text)} ${K.policyHref ? `<a href="${link(x.r, K.policyHref)}">${esc(K.policyLabel)}</a>` : ''}</p>
+    <div class="cookies__prefs" data-cookie-prefs hidden>
+      ${row('necessary', K.necessaryTitle, K.necessaryText, true)}
+      ${row('analytics', K.analyticsTitle, K.analyticsText)}
+      ${row('media', K.mediaTitle, K.mediaText)}
+    </div>
+    <div class="cookies__actions">
+      <button type="button" class="ck-btn ck-btn--ghost" data-cookie-reject>${esc(K.rejectLabel)}</button>
+      <button type="button" class="ck-btn ck-btn--ghost" data-cookie-toggle>${esc(K.settingsLabel)}</button>
+      <button type="button" class="ck-btn ck-btn--primary" data-cookie-save hidden>${esc(K.saveLabel)}</button>
+      <button type="button" class="ck-btn ck-btn--primary" data-cookie-accept>${esc(K.acceptLabel)}</button>
+    </div>
+  </div>
+</div>
+`;
+}
+
+
 /* ---------- API pública ---------- */
 const FIXED = {
+  'portafolio.html': pagePortafolio,
   'index.html': pageHome, 'servicios.html': pageServicios, 'universo-creativo.html': pageUniverso, 'nosotros.html': pageNosotros,
   'metodologia.html': pageMetodologia, 'insights.html': pageInsights, 'contacto.html': pageContacto, 'privacidad.html': pagePrivacidad, '404.html': pageNotFound,
 };
-export const RESERVED = Object.keys(FIXED).map((p) => p.replace('.html', '')).concat(['servicios', 'exploraciones', 'micrositios', 'insights', 'admin', 'api', 'media', 'assets']);
+export const RESERVED = Object.keys(FIXED).map((p) => p.replace('.html', '')).concat(['servicios', 'exploraciones', 'micrositios', 'insights', 'portafolio', 'admin', 'api', 'media', 'assets']);
 
 /* Normaliza "/servicios/x", "/servicios/x/", "/" → "servicios/x.html", "index.html" */
 export function normalizePath(pathname) {
@@ -1058,13 +1269,13 @@ export function normalizePath(pathname) {
 /* Devuelve el HTML de una ruta o null si no existe. opts: {preview, siteUrl, comments, query, base} */
 export function renderRoute(pathname, C, opts = {}) {
   const page = normalizePath(pathname);
-  const m = page.match(/^(servicios|exploraciones|micrositios|insights)\/([\w-]+)\.html$/);
+  const m = page.match(/^(servicios|exploraciones|micrositios|insights|portafolio)\/([\w-]+)\.html$/);
   if (FIXED[page]) return FIXED[page](makeCtx(C, page, opts));
   if (m) {
     const [, col, slug] = m;
-    const map = { servicios: ['services', pageService], exploraciones: ['explorations', pageExploration], micrositios: ['microsites', pageMicrosite], insights: ['articles', pageArticle] };
+    const map = { servicios: ['services', pageService], exploraciones: ['explorations', pageExploration], micrositios: ['microsites', pageMicrosite], insights: ['articles', pageArticle], portafolio: ['projects', pageProject] };
     const [key, fn] = map[col];
-    const list = C[key] || [];
+    const list = key === 'projects' ? publishedProjects(C, opts) : C[key] || [];
     const i = list.findIndex((it) => it.slug === slug);
     if (i < 0) return null;
     return fn(makeCtx(C, page, opts), list[i], i);
@@ -1081,6 +1292,7 @@ export function listRoutes(C) {
     ...(C.explorations || []).map((e) => `exploraciones/${e.slug}.html`),
     ...(C.microsites || []).map((m) => `micrositios/${m.slug}.html`),
     ...(C.articles || []).map((a) => `insights/${a.slug}.html`),
+    ...publishedProjects(C).map((p) => `portafolio/${p.slug}.html`),
     ...(C.customPages || []).filter((p) => p.published !== false).map((p) => `${p.slug}.html`),
   ];
 }

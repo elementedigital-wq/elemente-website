@@ -28,6 +28,7 @@ const NAV = () => [
   { label: 'Escritorio', icon: 'dashboard', href: '/escritorio' },
   { label: 'Constructor de inicio', icon: 'builder', href: '/constructor', perm: 'content' },
   { label: 'Páginas', icon: 'pages', href: '/paginas', perm: 'content' },
+  { label: 'Portafolio', icon: 'briefcase', perm: 'content', children: [['Proyectos', '/contenido/projects'], ['Añadir proyecto', '/contenido/projects/nuevo'], ['Textos y categorías', '/paginas/portafolio'], ['Plantilla del caso', '/paginas/project']] },
   { label: 'Contenido', icon: 'layers', perm: 'content', children: [['Servicios', '/contenido/services'], ['Divisiones', '/contenido/divisions'], ['Exploraciones', '/contenido/explorations'], ['Portafolio y filtros', '/contenido/portafolio'], ['Micrositios', '/contenido/microsites'], ['Artículos', '/contenido/articles'], ['Metodología', '/contenido/methodology'], ['Diferenciadores', '/contenido/differentiators'], ['Páginas nuevas', '/contenido/customPages']] },
   { label: 'Comentarios', icon: 'chat', href: '/comentarios', perm: 'comments', badge: () => state.counts.pendingComments },
   { label: 'Mensajes', icon: 'mail', href: '/mensajes', perm: 'messages', badge: () => state.counts.newMessages },
