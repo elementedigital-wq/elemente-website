@@ -1,0 +1,95 @@
+# Elemente CMS · Guía de uso
+
+Panel de administración del sitio: **https://TU-DOMINIO/admin/**
+(en el despliegue actual: `https://elemente-website.elemente-digital.workers.dev/admin/`).
+
+## 1. Acceso
+
+| Dato | Valor inicial |
+| --- | --- |
+| Usuario (super administrador) | `elemente.digital@gmail.com` |
+| Contraseña inicial | la entregada al crear el CMS |
+
+> **Primer acceso:** el panel te pedirá cambiar la contraseña inicial y generar tus **códigos de
+> recuperación**. Hazlo cuanto antes: la clave inicial se compartió por chat.
+
+- **Recordarme 30 días**: mantiene la sesión abierta en ese navegador. Sin marcarlo, la sesión dura 12 horas.
+- Tras 5 intentos fallidos la cuenta se bloquea 15 minutos.
+
+### ¿Olvidaste tu contraseña?
+En la pantalla de acceso pulsa **«¿Olvidaste tu contraseña?»**:
+
+1. **Código de recuperación** (recomendado): escribe tu correo, uno de los 8 códigos que generaste en
+   *Mi perfil* y la nueva contraseña. Cada código sirve una sola vez.
+2. **Enlace por correo**: disponible si se configura `RESEND_API_KEY` (ver §6). Recibirás un enlace válido 30 minutos.
+3. **Clave de emergencia**: si se configura el secreto `ADMIN_RESET_KEY` en Cloudflare, puede usarse como código.
+
+### Cambiar la contraseña
+*Mi perfil → Cambiar contraseña*. Mínimo 10 caracteres con letras y números. Al cambiarla se cierran
+tus otras sesiones. En *Mi perfil* también puedes ver y cerrar sesiones abiertas en otros dispositivos.
+
+## 2. Cómo funciona: borrador y publicación
+- Todo lo que cambias se **guarda solo** como borrador (indicador arriba: *Guardando… / Borrador guardado*).
+- El sitio público **no cambia** hasta que pulsas **Publicar** (botón turquesa con punto rojo cuando hay cambios).
+- Cada publicación crea una **revisión** que puedes restaurar en *Copias y revisiones*.
+- **Deshacer / rehacer**: flechas de la barra superior o `Ctrl + Z` / `Ctrl + Shift + Z`. `Ctrl + S` guarda al instante.
+- **Descartar cambios** devuelve el borrador a lo publicado.
+- **Vista previa en vivo** a la derecha de cada editor, con modos escritorio / tableta / móvil y la casilla
+  *Animaciones*. El icono ↗ abre el borrador completo en otra pestaña.
+
+## 3. Qué puedes editar
+
+| Menú | Qué controla |
+| --- | --- |
+| **Escritorio** | Visitas de los últimos 30 días, páginas más vistas, pendientes y accesos rápidos. |
+| **Constructor de inicio** | La portada sección por sección (estilo Elementor): añadir, ocultar, duplicar, reordenar (arrastrando) y eliminar secciones. **Haz clic en cualquier sección de la vista previa para editarla.** |
+| **Páginas** | Textos de Servicios, Universo, Estudio, Metodología, Insights, Contacto, Privacidad, 404 y plantillas de servicio/exploración/micrositio/artículo. Desde aquí también se crean **páginas nuevas** con el constructor. |
+| **Contenido** | Servicios, divisiones, exploraciones, filtros del portafolio, micrositios, artículos, etapas de metodología y diferenciadores: crear, duplicar, ordenar y eliminar. |
+| **Comentarios** | Aprobar, retirar, marcar como spam, eliminar y responder públicamente. |
+| **Mensajes** | Solicitudes del formulario de contacto: responder por correo o WhatsApp, archivar, exportar CSV. |
+| **Medios** | Subir imágenes (se optimizan a WebP, máx. 2400 px), editar texto alternativo, copiar ruta, eliminar. |
+| **Apariencia** | Colores (6 paletas o a medida), tipografías (incluidas o Google Fonts), tamaño/grosor de titulares, estilo y tamaño de botones, esquinas, efectos y animaciones (activar/desactivar cada uno), logo, isotipo, favicon, iconos (añadir SVG propios) y CSS personalizado. |
+| **Ajustes** | Identidad, contacto y redes, menú y cabecera, pie de página, llamada a la acción global, SEO, comentarios y formulario. |
+| **Usuarios y permisos** | Crear usuarios, asignar roles, suspender, restablecer contraseñas y editar la matriz de permisos por rol (crear roles nuevos). |
+| **Copias y revisiones** | Descargar/importar copia JSON, restaurar revisiones, volver al diseño original. |
+| **Actividad** | Registro de accesos y acciones (publicaciones, cambios de usuarios…). |
+
+### Secciones disponibles en el constructor
+Slider principal (WebGL) · Cinta de texto · Manifiesto · Divisiones de servicio · Galería horizontal ·
+Proceso · Paneles de micrositios · Tarjetas 3D · Últimos artículos · Llamada a la acción ·
+**Banner con imagen** · **Texto** · **Galería de imágenes** · **Cifras** · **Cita / testimonio** ·
+**Preguntas frecuentes** · **Características con iconos**.
+
+### Titulares con palabras destacadas
+Escribe entre asteriscos la parte que debe verse en cursiva y color de acento:
+`Soluciones que conectan *negocio y diseño.*` → el botón **Destacar** lo hace por ti con el texto seleccionado.
+
+## 4. Roles y permisos
+| Rol | Permisos por defecto |
+| --- | --- |
+| Super administrador | Todo, incluida la gestión de usuarios (no se puede limitar). |
+| Administrador | Todo excepto usuarios. |
+| Editor | Contenido, medios y comentarios (no puede publicar ni cambiar el diseño). |
+| Moderador | Comentarios y mensajes. |
+
+Los permisos se editan en *Usuarios y permisos → Permisos por rol*.
+
+## 5. Comentarios y formulario
+- Los comentarios se activan en *Ajustes → Comentarios*. Con «Revisar antes de publicar» quedan pendientes hasta tu aprobación. Cada artículo puede desactivarlos individualmente.
+- Los mensajes del formulario de contacto se guardan en *Mensajes* (también funciona sin JavaScript). El visitante puede enviarlos además por WhatsApp.
+- Protección: campo trampa anti‑bots y límite de envíos por conexión.
+
+## 6. Configuración técnica opcional (Cloudflare)
+En *Cloudflare → Workers → elemente-website → Settings → Variables and Secrets*:
+
+| Nombre | Tipo | Para qué |
+| --- | --- | --- |
+| `RESEND_API_KEY` | Secreto | Enviar enlaces de recuperación y avisos de mensajes/comentarios por correo (cuenta gratuita en resend.com). |
+| `MAIL_FROM` | Variable | Remitente, p. ej. `Elemente <hola@tudominio.com>` (dominio verificado en Resend). Por defecto `onboarding@resend.dev`. |
+| `ADMIN_RESET_KEY` | Secreto | Clave de emergencia (mín. 12 caracteres) que sirve como código de recuperación. |
+| `SITE_URL` | Variable | Dominio definitivo (`https://…`) para canonical y Open Graph. |
+
+## 7. Notas
+- El contenido del CMS vive en Cloudflare (Durable Object con SQLite). Se creó solo en el primer despliegue; no hay bases de datos que mantener.
+- Editar `src/content.json` en el repositorio **no** cambia el sitio publicado: el CMS es la fuente de verdad. Ese archivo es el «diseño original» que puedes recuperar en *Copias y revisiones*.
+- Si el almacenamiento fallara, el Worker sirve automáticamente la versión estática de `public/`.

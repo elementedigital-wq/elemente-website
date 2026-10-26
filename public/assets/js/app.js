@@ -11,6 +11,9 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const gsap = window.gsap;
+  const CFG = window.__EL || {};
+  const FX = CFG.effects || {};
+  const on = (k) => FX[k] !== false;
   const anim = html.classList.contains('js-anim') && !!gsap && !!window.ScrollTrigger && !!window.SplitText;
   let store; try { store = window.sessionStorage; } catch (e) { store = null; }
   let lenis = null;
@@ -22,8 +25,10 @@
   $$('[data-year]').forEach((n) => (n.textContent = String(new Date().getFullYear())));
   const clocks = $$('[data-clock]');
   if (clocks.length) {
-    const fmt = new Intl.DateTimeFormat('es-EC', { timeZone: 'America/Guayaquil', hour: '2-digit', minute: '2-digit', hour12: false });
-    const tick = () => clocks.forEach((c) => (c.textContent = `GYE ${fmt.format(new Date())}`));
+    let fmt;
+    try { fmt = new Intl.DateTimeFormat('es-EC', { timeZone: clocks[0].dataset.tz || 'America/Guayaquil', hour: '2-digit', minute: '2-digit', hour12: false }); }
+    catch (e) { fmt = new Intl.DateTimeFormat('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false }); }
+    const tick = () => clocks.forEach((c) => (c.textContent = `${c.dataset.label || ''} ${fmt.format(new Date())}`.trim()));
     tick(); setInterval(tick, 30000);
   }
   const scrollToTarget = (target, offset = -90) => {
@@ -182,9 +187,9 @@
     const pre = new URLSearchParams(location.search).get('servicio');
     if (pre && [...select.options].some((o) => o.value === pre)) select.value = pre;
     const status = (msg, kind = '') => { feedback.textContent = msg; feedback.className = `form__feedback${kind ? ` is-${kind}` : ''}`; };
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const via = (e.submitter && e.submitter.dataset.send) || 'email';
+      const via = (e.submitter && e.submitter.dataset.send) || 'api';
       if (!form.checkValidity()) { form.reportValidity(); status('Revisa los campos obligatorios marcados con *.', 'error'); return; }
       const f = new FormData(form);
       const service = select.value ? select.options[select.selectedIndex].text : 'Sin especificar';
@@ -202,11 +207,48 @@
         window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         status('Abrimos WhatsApp con tu mensaje listo para enviar.', 'success');
       } else {
-        location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Nuevo proyecto — ${f.get('name')}`)}&body=${encodeURIComponent(text)}`;
-        status('Abrimos tu aplicación de correo con el mensaje listo. Si no se abre, escríbenos a ' + form.dataset.email + '.', 'success');
+        const sendBtn = e.submitter || $('[data-send="api"]', form);
+        sendBtn && (sendBtn.disabled = true);
+        status('Enviando…');
+        try {
+          if (CFG.api === false) throw new Error('static');
+          const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(f.entries())) });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) throw new Error(data.error || 'error');
+          form.reset();
+          status(form.dataset.success || 'Gracias. Recibimos tu mensaje.', 'success');
+        } catch (err) {
+          if (err.message !== 'static' && err.message !== 'error' && !/fetch|network|Failed/i.test(err.message)) { status(err.message, 'error'); }
+          else {
+            location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Nuevo proyecto — ${f.get('name')}`)}&body=${encodeURIComponent(text)}`;
+            status('Abrimos tu aplicación de correo con el mensaje listo. Si no se abre, escríbenos a ' + form.dataset.email + '.', 'success');
+          }
+        } finally { sendBtn && (sendBtn.disabled = false); }
       }
     });
   }
+
+  /* ---------- comentarios ---------- */
+  $$('[data-comment-form]').forEach((cf) => {
+    const fb = $('.form__feedback', cf);
+    cf.addEventListener('submit', async (e) => {
+      if (CFG.api === false) return;
+      e.preventDefault();
+      if (!cf.checkValidity()) { cf.reportValidity(); return; }
+      const b = $('button[type=submit]', cf);
+      b.disabled = true;
+      fb.className = 'form__feedback'; fb.textContent = 'Enviando…';
+      try {
+        const res = await fetch('/api/comments', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(cf).entries())) });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'No pudimos enviar tu comentario. Intenta de nuevo.');
+        cf.reset();
+        fb.className = 'form__feedback is-success';
+        fb.textContent = data.pending ? 'Gracias. Tu comentario se publicará después de la revisión.' : 'Gracias por comentar.';
+      } catch (err) { fb.className = 'form__feedback is-error'; fb.textContent = err.message; }
+      finally { b.disabled = false; }
+    });
+  });
 
   /* ---------- 404: el ojo sigue al puntero ---------- */
   const iris = $('[data-eye-iris]');
@@ -235,11 +277,11 @@
     const toggle = $('[data-toggle]', hero);
     const stage = $('.hero__stage', hero);
     if (stage && !reduce) stage.setAttribute('aria-live', 'off');
-    const n = slides.length, DURATION = 7;
+    const n = slides.length, DURATION = Number(hero.dataset.autoplay) || 7, TRANSITION = Number(hero.dataset.transition) || 1.7;
     let index = 0, gl = null, autoplay = !reduce, timer = null, barTween = null, inView = true;
     const splits = [];
 
-    if (anim && window.HeroGL && canvas) {
+    if (anim && on('webgl') && window.HeroGL && canvas) {
       const size = innerWidth * Math.min(devicePixelRatio || 1, 1.5) > 1400 ? 1920 : 1280;
       const srcs = imgs.map((im) => im.getAttribute('src').replace(/-(640|1280|1920)\.webp$/, `-${size}.webp`));
       heroProgress = 0;
@@ -307,7 +349,7 @@
       setFocusable(slides[i], true);
       dots.forEach((dt, k) => { dt.classList.toggle('is-active', k === i); k === i ? dt.setAttribute('aria-current', 'true') : dt.removeAttribute('aria-current'); });
       rollCount(i);
-      if (gl && hero.classList.contains('is-gl')) gl.goTo(i, dir, 1.7);
+      if (gl && hero.classList.contains('is-gl')) gl.goTo(i, dir, TRANSITION);
       imgs.forEach((im, k) => im.classList.toggle('is-active', k === i));
       if (anim && !(gl && hero.classList.contains('is-gl'))) {
         gsap.fromTo(imgs[i], { clipPath: dir > 0 ? 'inset(0 0 0 100%)' : 'inset(0 100% 0 0)', zIndex: 2 }, { clipPath: 'inset(0 0% 0 0%)', duration: 1.4, ease: 'expo.inOut', onComplete: () => gsap.set(imgs[i], { clearProps: 'clipPath,zIndex' }) });
@@ -390,15 +432,17 @@
   /* ============================================================
      CAPA DE MOVIMIENTO
      ============================================================ */
-  lenis = new window.Lenis({ lerp: 0.095, smoothWheel: true, wheelMultiplier: 1 });
-  lenis.on('scroll', ScrollTrigger.update);
-  gsap.ticker.add((t) => lenis.raf(t * 1000));
-  gsap.ticker.lagSmoothing(0);
-  addEventListener('pageshow', (e) => { if (e.persisted) { lenis.start(); resetCurtain(); } });
+  if (on('smoothScroll') && window.Lenis) {
+    lenis = new window.Lenis({ lerp: 0.095, smoothWheel: true, wheelMultiplier: 1 });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((t) => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
+  }
+  addEventListener('pageshow', (e) => { if (e.persisted) { lenis && lenis.start(); resetCurtain(); } });
 
   /* ---------- cursor ---------- */
   const cursor = $('.cursor');
-  if (fine && cursor) {
+  if (fine && cursor && on('cursor')) {
     const dot = $('.cursor__dot', cursor), ring = $('.cursor__ring', cursor), label = $('.cursor__label', cursor);
     const dx = gsap.quickTo(dot, 'x', { duration: 0.12, ease: 'power3' }), dy = gsap.quickTo(dot, 'y', { duration: 0.12, ease: 'power3' });
     const rx = gsap.quickTo(ring, 'x', { duration: 0.55, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: 0.55, ease: 'power3' });
@@ -417,7 +461,7 @@
   }
 
   /* ---------- botones magnéticos ---------- */
-  if (fine) {
+  if (fine && on('magnetic')) {
     $$('[data-magnetic]').forEach((el) => {
       const k = parseFloat(el.dataset.magnetic) || 0.25;
       const xTo = gsap.quickTo(el, 'x', { duration: 0.8, ease: 'elastic.out(1,.4)' }), yTo = gsap.quickTo(el, 'y', { duration: 0.8, ease: 'elastic.out(1,.4)' });
@@ -435,7 +479,7 @@
   /* ---------- transiciones entre páginas ---------- */
   const curtain = $('.curtain'), panel = $('.curtain__panel'), clogo = $('.curtain__logo');
   function resetCurtain() { gsap.set(curtain, { visibility: 'hidden' }); gsap.set(panel, { yPercent: 100 }); gsap.set(clogo, { opacity: 0 }); }
-  d.addEventListener('click', (e) => {
+  if (on('pageTransitions') && !CFG.preview) d.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (a.target === '_blank' || a.hasAttribute('download')) return;
@@ -486,6 +530,7 @@
   /* ---------- tema por sección ---------- */
   const setTheme = (t) => body.classList.toggle('theme-light', t === 'light');
   function themes() {
+    if (!on('themeSwitch')) { body.classList.add('static-themes'); return; }
     $$('[data-theme]').forEach((sec) => {
       ScrollTrigger.create({ trigger: sec, start: 'top 55%', end: 'bottom 55%', onToggle: (self) => self.isActive && setTheme(sec.dataset.theme) });
     });
@@ -519,7 +564,7 @@
       tl.to(el, { clipPath: 'inset(0% 0 0 0)', duration: 1.5, ease: 'expo.inOut' });
       if (media) tl.from(media, { scale: 1.3, duration: 2, ease: 'expo.out' }, '<.2');
     });
-    $$('[data-parallax]').forEach((el) => {
+    if (on('parallax')) $$('[data-parallax]').forEach((el) => {
       const a = (parseFloat(el.dataset.parallax) || 10) / 2;
       gsap.fromTo(el, { yPercent: -a }, { yPercent: a, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } });
     });

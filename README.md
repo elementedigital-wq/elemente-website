@@ -5,48 +5,57 @@ slider WebGL a pantalla completa en la portada, transiciones entre páginas, scr
 tipografía cinética, secciones que cambian de tema al desplazarse y micro‑interacciones
 (cursor contextual, botones magnéticos, imágenes flotantes, scroll horizontal fijado).
 
-Todo es HTML estático servido por Cloudflare Workers (assets). No hay framework ni paso de
-compilación en el despliegue.
+Incluye un **CMS completo** en `/admin/` (estilo WordPress + Elementor) para editar textos,
+imágenes, banners, colores, tipografías, botones, efectos, iconos, logo, secciones, menús, páginas,
+comentarios, usuarios y permisos. Guía de uso: [`docs/CMS_GUIA.md`](docs/CMS_GUIA.md).
 
-## Estructura
+## Arquitectura
+
+```
+Visitante ──► Cloudflare Worker (worker/index.js)
+               ├─ páginas  → render.js + contenido publicado (Durable Object SQLite)
+               ├─ /api/*   → comentarios, contacto, acceso y API del CMS
+               ├─ /media/* → archivos subidos desde la biblioteca
+               └─ /assets/*, /admin/* → archivos estáticos de public/
+```
 
 | Ruta | Contenido |
 | --- | --- |
-| `public/` | Sitio publicado (34 páginas HTML generadas + `assets/`). |
-| `public/assets/css/site.css` | Sistema visual completo (tokens, componentes, responsive, movimiento reducido). |
-| `public/assets/js/app.js` | Interacciones: menú, slider, filtros, formulario, scroll, animaciones. |
-| `public/assets/js/hero-gl.js` | Motor WebGL del slider de portada (transición con ruido, desplazamiento y aberración cromática). |
-| `public/assets/vendor/` | GSAP 3.15 (+ ScrollTrigger, SplitText) y Lenis 1.3, alojados localmente. |
-| `src/content.json` | **Fuente de contenido**: servicios, divisiones, exploraciones, micrositios, artículos, metodología. |
-| `scripts/build.mjs` | Generador: lee `src/content.json` y escribe todas las páginas en `public/`. |
-| `docs/` | Auditoría del sitio anterior y propuesta de rediseño. |
-| `documentacion-origen/` | Documentación histórica de la versión 2 (no se publica). |
-| `backend-php-reference/` | PHP original del formulario (Workers no ejecuta PHP; solo referencia). |
+| `worker/index.js` | Worker: enrutado, sesiones, API REST, render en vivo con caché, respaldo estático. |
+| `worker/store.js` | Durable Object `CmsStore` (SQLite): contenido, borrador/publicado, revisiones, usuarios, sesiones, medios, comentarios, mensajes, estadísticas, auditoría. |
+| `worker/crypto.js` | PBKDF2‑SHA256, tokens y códigos de recuperación (WebCrypto). |
+| `src/site/render.js` | **Renderer isomórfico**: lo usan el Worker, el build estático y la vista previa del CMS. |
+| `src/content.json` | Contenido original (semilla del CMS en el primer despliegue y «restablecer diseño»). |
+| `public/admin/` | Panel del CMS (SPA sin dependencias: `js/core.js`, `fields.js`, `schema.js`, `preview.js`, `views.js`, `main.js`). |
+| `public/assets/` | CSS, JS del sitio, GSAP/Lenis locales, tipografías, imágenes. |
+| `public/*.html` | Versión estática generada (respaldo si el almacenamiento falla). |
+| `scripts/build.mjs` | Genera `public/*.html` y copia `render.js` al panel. |
 
-## Editar contenido
-
-1. Modifica `src/content.json` (o las plantillas en `scripts/build.mjs`).
-2. Regenera: `npm run build` (equivale a `node scripts/build.mjs`; requiere Node 18+).
-3. Revisa en local: `npm run dev` (Wrangler) o `npx serve public`.
-4. Haz commit de `src/`, `scripts/` **y** `public/`: Cloudflare publica `public/` tal cual.
-
-Con el dominio definitivo, genera canonical, `og:url`, `sitemap.xml` y la línea `Sitemap` de `robots.txt`:
+## Desarrollo
 
 ```bash
-SITE_URL=https://tu-dominio.com npm run build
+npm run build   # regenera public/*.html y public/admin/render.js
+npm run dev     # wrangler dev → http://localhost:8787 (sitio) y /admin/ (panel)
 ```
+
+Haz commit de `src/`, `worker/`, `scripts/` **y** `public/` (incluido `public/admin/render.js`).
 
 ## Despliegue (Cloudflare Workers)
 
-Proyecto `elemente-website` · rama `main` · build command vacío · deploy command `npx wrangler deploy`.
-`wrangler.jsonc` sirve `./public` y usa `404.html` para rutas inexistentes.
+Proyecto `elemente-website` · rama `main` · deploy command `npx wrangler deploy`.
+El primer despliegue crea el Durable Object `CmsStore` (migración `v1`, SQLite, disponible en el plan
+gratuito) y lo inicializa con `src/content.json` y el super usuario. No hay bases de datos que crear.
 
-## Formulario de contacto
+Secretos/variables opcionales (`RESEND_API_KEY`, `MAIL_FROM`, `ADMIN_RESET_KEY`, `SITE_URL`): ver la guía del CMS.
 
-Workers no ejecuta PHP. El formulario valida los campos y prepara el mensaje para enviarlo por
-**correo** (abre la aplicación de correo del visitante) o por **WhatsApp**; no almacena datos.
-Para recibir envíos directos se puede añadir más adelante un Worker con un servicio de correo
-transaccional y secretos configurados en Cloudflare.
+## Seguridad del CMS
+
+- Contraseñas con PBKDF2‑SHA256 (100 000 iteraciones); la clave inicial solo existe como hash.
+- Sesión en cookie `__Host-` HttpOnly, Secure, SameSite=Strict; cabecera `X-CMS` y verificación de origen en escrituras.
+- Bloqueo tras 5 intentos fallidos (15 min) y límite por IP; códigos de recuperación de un solo uso (hash).
+- Roles y permisos por área (contenido, diseño, ajustes, medios, publicar, comentarios, mensajes, copias, usuarios).
+- Todo el contenido se escapa al renderizar; SVG saneados por lista blanca; medios servidos con CSP `sandbox`.
+- Comentarios y formulario con campo trampa y límite de envíos.
 
 ## Accesibilidad y rendimiento
 
@@ -54,7 +63,7 @@ transaccional y secretos configurados en Cloudflare.
 - Slider con pausa/reanudación, flechas de teclado, gestos táctiles y anuncio de cambios (`aria-live`).
 - Menú modal con foco atrapado, `Escape` e `inert` en el fondo.
 - Imágenes WebP responsivas (`srcset` 640/1280/1920), carga diferida y dimensiones explícitas.
-- Sin cookies ni analítica de terceros. Tipografías y librerías alojadas en el propio dominio.
+- Sin cookies para visitantes (solo la sesión del panel) ni analítica de terceros: las visitas se cuentan de forma agregada en el propio Worker. Tipografías incluidas y librerías alojadas en el dominio; las de Google Fonts solo se cargan si se eligen en el CMS.
 
 ## Pendientes del titular
 
