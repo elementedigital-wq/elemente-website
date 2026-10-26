@@ -1,3 +1,2 @@
 User-agent: *
 Allow: /
-# Antes de publicar, ejecuta scripts/configurar_dominio.py para incorporar Sitemap y enlaces canónicos.

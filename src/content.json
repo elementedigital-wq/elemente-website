@@ -1,0 +1,1186 @@
+{
+ "brand": {
+  "name": "Elemente",
+  "slogan": "Marketing Visual Inteligente",
+  "email": "elemente.digital@gmail.com",
+  "whatsapp": "593984301392"
+ },
+ "differentiators": [
+  [
+   "Estrategia antes de estética",
+   "Cada solución responde a un desafío concreto."
+  ],
+  [
+   "Visión integral",
+   "Conectamos identidad, comunicación, empaque, retail y digital."
+  ],
+  [
+   "Pensamiento B2B",
+   "Priorizamos decisiones empresariales y claridad comercial."
+  ],
+  [
+   "Precisión técnica",
+   "Diseñamos pensando en aplicaciones y especificaciones reales."
+  ],
+  [
+   "Innovación visual",
+   "Integramos tecnología cuando mejora la solución."
+  ],
+  [
+   "Coherencia de marca",
+   "Construimos sistemas visuales consistentes."
+  ]
+ ],
+ "methodology": [
+  [
+   "01",
+   "Descubrimiento",
+   "Comprendemos contexto, objetivos y necesidades."
+  ],
+  [
+   "02",
+   "Diagnóstico",
+   "Analizamos oportunidades, desafíos y restricciones."
+  ],
+  [
+   "03",
+   "Concepto",
+   "Definimos una dirección creativa y estratégica."
+  ],
+  [
+   "04",
+   "Diseño",
+   "Transformamos el concepto en soluciones visuales."
+  ],
+  [
+   "05",
+   "Validación",
+   "Revisamos coherencia, legibilidad y viabilidad."
+  ],
+  [
+   "06",
+   "Entrega",
+   "Preparamos archivos y especificaciones acordadas."
+  ],
+  [
+   "07",
+   "Aprendizaje",
+   "Identificamos oportunidades de mejora con los datos disponibles."
+  ]
+ ],
+ "divisions": [
+  {
+   "title": "Strategy & Brand",
+   "desc": "Estrategia e identidad de marca",
+   "visual": "strategy",
+   "links": [
+    "consultoria-estrategica",
+    "branding-identidad"
+   ]
+  },
+  {
+   "title": "Creative & AI Studio",
+   "desc": "Creatividad, comunicación visual e inteligencia artificial",
+   "visual": "graphic",
+   "links": [
+    "diseno-comunicacion",
+    "ai-creative-studio"
+   ]
+  },
+  {
+   "title": "Packaging & Retail",
+   "desc": "Packaging, exhibición y experiencias de compra",
+   "visual": "packaging",
+   "links": [
+    "packaging-empaques",
+    "shopper-marketing"
+   ]
+  },
+  {
+   "title": "Web & Digital Products",
+   "desc": "Web, aplicaciones y experiencias digitales",
+   "visual": "digital",
+   "links": [
+    "desarrollo-web",
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "title": "Creative Technology",
+   "desc": "Tecnología creativa y experiencias interactivas",
+   "visual": "structure",
+   "links": [
+    "creative-technology",
+    "visualizacion-3d-interactiva"
+   ]
+  },
+  {
+   "title": "Brand Experiences",
+   "desc": "Experiencias visuales de marca",
+   "visual": "events",
+   "links": [
+    "experiencia-eventos"
+   ]
+  }
+ ],
+ "services": [
+  {
+   "num": 1,
+   "slug": "consultoria-estrategica",
+   "title": "Consultoría Estratégica y Desarrollo de Marca",
+   "short": "Estrategia de marca",
+   "lead": "Convertimos el diagnóstico de tu marca en decisiones claras de posicionamiento, comunicación y desarrollo conceptual.",
+   "visual": "strategy",
+   "desc": "Convertimos el diagnóstico de tu marca en decisiones claras de posicionamiento, comunicación y desarrollo conceptual.",
+   "intro": [
+    "Convertimos el diagnóstico de tu marca en decisiones claras de posicionamiento, comunicación y desarrollo conceptual.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Diagnóstico estratégico de marcas.",
+    "Consultoría de marketing visual.",
+    "Estrategias de posicionamiento.",
+    "Estrategia de comunicación visual.",
+    "Desarrollo conceptual de negocios.",
+    "Arquitectura de marca.",
+    "Propuesta de valor y diferenciación.",
+    "Conceptualización creativa de campañas.",
+    "Documentos maestros corporativos.",
+    "Estrategia visual para nuevos productos.",
+    "Conceptualización de marcas para startups.",
+    "Storytelling estratégico y comercial.",
+    "Planificación visual de lanzamientos."
+   ],
+   "deliverables": [
+    "Diagnóstico y mapa de oportunidades",
+    "Plataforma de posicionamiento y propuesta de valor",
+    "Documento maestro y ruta de comunicación"
+   ],
+   "steps": [
+    "Diagnóstico",
+    "Posicionamiento",
+    "Ruta de acción"
+   ],
+   "value": {
+    "title": "Diagnóstico y mapa de oportunidades",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Qué necesitamos para empezar?",
+     "Objetivos, contexto comercial y recursos actuales de la marca. Acordamos el alcance del diagnóstico antes de iniciar."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "branding-identidad",
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "num": 2,
+   "slug": "branding-identidad",
+   "title": "Branding, Identidad Corporativa y Brand Systems",
+   "short": "Branding e identidad",
+   "lead": "Construimos identidades reconocibles y sistemas visuales coherentes para acompañar el crecimiento de tu marca.",
+   "visual": "branding",
+   "desc": "Construimos identidades reconocibles y sistemas visuales coherentes para acompañar el crecimiento de tu marca.",
+   "intro": [
+    "Construimos identidades reconocibles y sistemas visuales coherentes para acompañar el crecimiento de tu marca.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Naming y conceptualización de marca.",
+    "Diseño y rediseño de identidad visual.",
+    "Logotipos e isotipos.",
+    "Sistemas completos de identidad.",
+    "Brand Decks.",
+    "Brand Guidelines.",
+    "Manuales de identidad corporativa.",
+    "Key Visuals.",
+    "Moodboards.",
+    "Sistemas de color y tipografía.",
+    "Sistemas de iconografía.",
+    "Design Systems.",
+    "Bibliotecas de recursos gráficos.",
+    "Aplicaciones de marca digitales e impresas.",
+    "Branding para startups y productos tecnológicos.",
+    "Identidad visual para aplicaciones digitales."
+   ],
+   "deliverables": [
+    "Sistema de identidad y variantes aprobadas",
+    "Brand Deck y guía de aplicación",
+    "Biblioteca de recursos de marca"
+   ],
+   "steps": [
+    "Exploración",
+    "Sistema visual",
+    "Aplicaciones"
+   ],
+   "value": {
+    "title": "Sistema de identidad y variantes aprobadas",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Podemos conservar parte de la identidad actual?",
+     "Sí. La auditoría permite decidir qué elementos conservar y cuáles evolucionar, sin perder reconocimiento."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "diseno-comunicacion",
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "num": 3,
+   "slug": "diseno-comunicacion",
+   "title": "Diseño Gráfico, Comunicación Visual y Editorial",
+   "short": "Diseño gráfico y editorial",
+   "lead": "Damos estructura y expresión a tus mensajes mediante dirección de arte, diseño publicitario y comunicación editorial.",
+   "visual": "graphic",
+   "desc": "Damos estructura y expresión a tus mensajes mediante dirección de arte, diseño publicitario y comunicación editorial.",
+   "intro": [
+    "Damos estructura y expresión a tus mensajes mediante dirección de arte, diseño publicitario y comunicación editorial.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Dirección de arte publicitaria.",
+    "Diseño de campañas gráficas.",
+    "Diseño publicitario digital e impreso.",
+    "Piezas visuales para redes sociales.",
+    "Diseño de revistas y publicaciones.",
+    "Diseño editorial corporativo.",
+    "Catálogos comerciales.",
+    "Brochures y folletos.",
+    "Infografías.",
+    "Diseño de presentaciones corporativas.",
+    "Presentaciones comerciales B2B.",
+    "Pitch Decks para inversionistas.",
+    "Memorias e informes visuales.",
+    "Visual storytelling.",
+    "Comunicación gráfica de productos.",
+    "Material gráfico para lanzamientos."
+   ],
+   "deliverables": [
+    "Concepto y dirección de arte",
+    "Piezas finales en formatos acordados",
+    "Sistema editorial y adaptaciones"
+   ],
+   "steps": [
+    "Jerarquía de mensajes",
+    "Dirección de arte",
+    "Adaptación"
+   ],
+   "value": {
+    "title": "Concepto y dirección de arte",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Incluye impresión?",
+     "La entrega se centra en diseño y archivos. Los requisitos de impresión se coordinan en el brief y cualquier producción se cotiza por separado."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "packaging-empaques",
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "num": 4,
+   "slug": "packaging-empaques",
+   "title": "Packaging, Diseño Estructural y Preprensa",
+   "short": "Packaging y preprensa",
+   "lead": "Conectamos diseño gráfico, estructura y criterios de preprensa para dar forma a la experiencia de tu producto.",
+   "visual": "packaging",
+   "desc": "Conectamos diseño gráfico, estructura y criterios de preprensa para dar forma a la experiencia de tu producto.",
+   "intro": [
+    "Conectamos diseño gráfico, estructura y criterios de preprensa para dar forma a la experiencia de tu producto.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Diseño gráfico de empaques.",
+    "Diseño estructural de packaging.",
+    "Cajas plegadizas y corrugadas.",
+    "Etiquetas y sleeves.",
+    "Doypacks y empaques flexibles.",
+    "Diseño de familias de empaques.",
+    "Desarrollo de troqueles.",
+    "Planos estructurales.",
+    "Prototipado de packaging.",
+    "Mockups 3D.",
+    "Simulación visual de armado de empaques.",
+    "Visualización de materiales y acabados.",
+    "Revisión técnica de archivos.",
+    "Auditorías de preprensa.",
+    "Preparación gráfica para impresión.",
+    "Consultoría visual para packaging industrial."
+   ],
+   "deliverables": [
+    "Diseño gráfico y planos estructurales acordados",
+    "Mockups de evaluación",
+    "Archivos preparados según especificaciones de impresión"
+   ],
+   "steps": [
+    "Requerimientos de producto",
+    "Estructura y diseño",
+    "Revisión técnica"
+   ],
+   "value": {
+    "title": "Diseño gráfico y planos estructurales acordados",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Un render valida la fabricación?",
+     "No. Los planos y materiales requieren revisión técnica y pruebas físicas con el fabricante antes de producir."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "shopper-marketing",
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "num": 5,
+   "slug": "shopper-marketing",
+   "title": "Shopper Marketing Visual Creativo",
+   "short": "Shopper Marketing",
+   "lead": "Diseñamos experiencias visuales de compra que hacen más comprensible y visible tu propuesta en el punto de venta.",
+   "visual": "retail",
+   "desc": "Diseñamos experiencias visuales de compra que hacen más comprensible y visible tu propuesta en el punto de venta.",
+   "intro": [
+    "Diseñamos experiencias visuales de compra que hacen más comprensible y visible tu propuesta en el punto de venta.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Estrategia visual para retail.",
+    "Conceptualización de experiencias de compra.",
+    "Visual Merchandising.",
+    "Diseño de material POP y POS.",
+    "Exhibidores de mostrador.",
+    "Displays PDQ.",
+    "Exhibidores de piso.",
+    "Islas promocionales.",
+    "Cabeceras de góndola.",
+    "Diseño de vitrinas.",
+    "Category Management Visual.",
+    "Planogramas.",
+    "Diseño de señalética comercial.",
+    "Branding visual para tiendas.",
+    "Diseño conceptual de espacios comerciales.",
+    "Visualización 3D de exhibiciones.",
+    "Mockups de puntos de venta.",
+    "Diseño visual para lanzamientos de productos en retail."
+   ],
+   "deliverables": [
+    "Concepto de exhibición y recorrido visual",
+    "Diseños de POP, señalética o exhibidores",
+    "Visualizaciones y especificaciones de aplicación"
+   ],
+   "steps": [
+    "Recorrido de compra",
+    "Concepto de exhibición",
+    "Aplicaciones"
+   ],
+   "value": {
+    "title": "Concepto de exhibición y recorrido visual",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Incluye fabricación e instalación?",
+     "El servicio se enfoca en estrategia y diseño visual. La fabricación e instalación no se incluyen de forma automática."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "desarrollo-web",
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "num": 6,
+   "slug": "desarrollo-web",
+   "title": "Desarrollo Web, E-commerce y Experiencia Digital",
+   "short": "Web y e-commerce",
+   "lead": "Creamos sitios, catálogos y experiencias de comercio digital que facilitan la navegación y la consulta comercial.",
+   "visual": "digital",
+   "desc": "Creamos sitios, catálogos y experiencias de comercio digital que facilitan la navegación y la consulta comercial.",
+   "intro": [
+    "Creamos sitios, catálogos y experiencias de comercio digital que facilitan la navegación y la consulta comercial.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Sitios web corporativos.",
+    "Sitios web multipágina.",
+    "Sitios institucionales.",
+    "Landing Pages.",
+    "Micrositios.",
+    "Portales informativos.",
+    "Catálogos digitales.",
+    "Sitios de productos por marca.",
+    "Catálogos con solicitudes por WhatsApp.",
+    "E-commerce.",
+    "Diseño UX/UI.",
+    "Rediseño web.",
+    "Experiencias responsive.",
+    "Interfaces interactivas.",
+    "Animaciones JavaScript.",
+    "Blogs corporativos.",
+    "SEO técnico y on-page.",
+    "Optimización de experiencia de usuario.",
+    "Optimización de conversión.",
+    "Integración de formularios.",
+    "Mantenimiento y mejora de sitios web."
+   ],
+   "deliverables": [
+    "Sitio y páginas acordadas",
+    "Código y recursos de publicación",
+    "Guía de configuración y mantenimiento"
+   ],
+   "steps": [
+    "Arquitectura de contenidos",
+    "Diseño y desarrollo",
+    "Pruebas y entrega"
+   ],
+   "value": {
+    "title": "Sitio y páginas acordadas",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Qué requiere la publicación?",
+     "Dominio, hosting y las credenciales de las integraciones contratadas. Esas dependencias se especifican en la propuesta."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "experiencia-eventos",
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "num": 7,
+   "slug": "experiencia-eventos",
+   "title": "Experiencia Visual de Marca en Eventos",
+   "short": "Experiencias en eventos",
+   "lead": "Traducimos la identidad de tu marca en espacios, escenografías gráficas y recursos visuales para eventos.",
+   "visual": "events",
+   "desc": "Traducimos la identidad de tu marca en espacios, escenografías gráficas y recursos visuales para eventos.",
+   "intro": [
+    "Traducimos la identidad de tu marca en espacios, escenografías gráficas y recursos visuales para eventos.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Identidad visual de eventos.",
+    "Branding para ferias y congresos.",
+    "Conceptualización visual de stands.",
+    "Diseño de escenografías gráficas.",
+    "Diseño de backings.",
+    "Señalética para eventos.",
+    "Diseño de módulos de exhibición.",
+    "Diseño de corners de marca.",
+    "Gráficos para pantallas.",
+    "Presentaciones visuales de conferencias.",
+    "Diseño de espacios visuales para lanzamientos.",
+    "Visualización 3D de stands.",
+    "Renders de espacios de eventos.",
+    "Conceptos visuales para experiencias inmersivas.",
+    "Diseños visuales para activaciones de marca."
+   ],
+   "deliverables": [
+    "Sistema visual del evento",
+    "Artes de backings, señalética y pantallas",
+    "Visualizaciones de stands o espacios"
+   ],
+   "steps": [
+    "Brief del evento",
+    "Concepto espacial",
+    "Artes y visualizaciones"
+   ],
+   "value": {
+    "title": "Sistema visual del evento",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Incluye organización del evento?",
+     "No incluye logística, montaje, cobertura, relaciones públicas, networking ni coordinación operativa."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "num": 8,
+   "slug": "diseno-web-apps",
+   "title": "Digital Product Studio — Diseño de Apps y Web Apps",
+   "short": "Apps y Web Apps",
+   "lead": "Transformamos una idea de producto en flujos, interfaces y prototipos que permiten evaluar su utilidad antes de escalar.",
+   "visual": "digital",
+   "desc": "Transformamos una idea de producto en flujos, interfaces y prototipos que permiten evaluar su utilidad antes de escalar.",
+   "intro": [
+    "Transformamos una idea de producto en flujos, interfaces y prototipos que permiten evaluar su utilidad antes de escalar.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Arquitectura de productos digitales.",
+    "Diseño de Web Apps.",
+    "Diseño de aplicaciones móviles.",
+    "UX Research.",
+    "UX/UI Design.",
+    "Wireframes.",
+    "Prototipos interactivos.",
+    "Interfaces de plataformas SaaS.",
+    "Dashboards administrativos.",
+    "Marketplaces.",
+    "Sistemas de perfiles de usuarios.",
+    "Experiencias digitales geolocalizadas.",
+    "Diseño de flujos transaccionales.",
+    "Diseño de PWA.",
+    "Prototipado de MVP.",
+    "Design Systems para aplicaciones.",
+    "Diseño de interfaces para servicios bajo demanda.",
+    "Validación de usabilidad.",
+    "Desarrollo de MVP funcionales según alcance contratado."
+   ],
+   "deliverables": [
+    "Mapa de flujos y arquitectura de información",
+    "Prototipo interactivo y sistema de interfaz",
+    "MVP funcional cuando forme parte del contrato"
+   ],
+   "steps": [
+    "Descubrimiento de usuarios",
+    "Flujos y prototipo",
+    "Validación y MVP"
+   ],
+   "value": {
+    "title": "Mapa de flujos y arquitectura de información",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿El prototipo es una aplicación terminada?",
+     "No. Un prototipo valida la experiencia. El desarrollo de un MVP funcional se define y contrata con un alcance específico."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "creative-technology",
+    "desarrollo-web"
+   ]
+  },
+  {
+   "num": 9,
+   "slug": "creative-technology",
+   "title": "Creative Technology Lab — Herramientas Creativas Digitales",
+   "short": "Creative Technology Lab",
+   "lead": "Desarrollamos herramientas especializadas para simplificar tareas de diseño, revisión gráfica y configuración visual.",
+   "visual": "structure",
+   "desc": "Desarrollamos herramientas especializadas para simplificar tareas de diseño, revisión gráfica y configuración visual.",
+   "intro": [
+    "Desarrollamos herramientas especializadas para simplificar tareas de diseño, revisión gráfica y configuración visual.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Prototipado de software creativo.",
+    "Desarrollo de plugins gráficos personalizados.",
+    "Extensiones para flujos de diseño.",
+    "Automatización de tareas creativas.",
+    "Herramientas de revisión de archivos.",
+    "Sistemas de Preflight.",
+    "Herramientas de validación gráfica.",
+    "Configuradores de productos.",
+    "Configuradores visuales 2D y 3D.",
+    "Generadores paramétricos.",
+    "Interfaces para diseño estructural.",
+    "Herramientas para procesos de packaging.",
+    "Integración de visualizadores gráficos.",
+    "Dashboards técnicos.",
+    "Soluciones digitales especializadas para la industria creativa."
+   ],
+   "deliverables": [
+    "Especificación funcional y prototipo",
+    "Herramienta o plugin dentro del alcance validado",
+    "Guía de uso y requisitos de compatibilidad"
+   ],
+   "steps": [
+    "Análisis del flujo",
+    "Prototipo técnico",
+    "Pruebas de compatibilidad"
+   ],
+   "value": {
+    "title": "Especificación funcional y prototipo",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Funcionará en cualquier software?",
+     "La compatibilidad se valida para aplicaciones, versiones y sistemas concretos. La viabilidad técnica se evalúa antes del desarrollo."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "ai-creative-studio",
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "num": 10,
+   "slug": "ai-creative-studio",
+   "title": "AI Creative Studio — Inteligencia Artificial Creativa",
+   "short": "AI Creative Studio",
+   "lead": "Exploramos nuevas posibilidades de imagen con inteligencia artificial, dirección de arte y criterio profesional.",
+   "visual": "ideas",
+   "desc": "Exploramos nuevas posibilidades de imagen con inteligencia artificial, dirección de arte y criterio profesional.",
+   "intro": [
+    "Exploramos nuevas posibilidades de imagen con inteligencia artificial, dirección de arte y criterio profesional.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Generación de imágenes publicitarias mediante IA.",
+    "Fotografía comercial sintética.",
+    "Fotografía conceptual de productos.",
+    "Generación de fondos publicitarios.",
+    "Retoque y mejora de imágenes con IA.",
+    "Composición visual avanzada.",
+    "Generación de Key Visuals.",
+    "Desarrollo de conceptos de campañas mediante IA.",
+    "Mockups hiperrealistas.",
+    "Visualización de productos.",
+    "Desarrollo de bibliotecas de prompts creativos.",
+    "Prototipado visual asistido por IA.",
+    "Producción de recursos gráficos para sitios y aplicaciones.",
+    "Adaptaciones visuales multiformato.",
+    "Prototipado de contenidos audiovisuales mediante IA.",
+    "Sistemas de consistencia visual de marca."
+   ],
+   "deliverables": [
+    "Selección de imágenes con dirección de arte",
+    "Adaptaciones a formatos contratados",
+    "Criterios de consistencia y biblioteca de prompts si se acuerda"
+   ],
+   "steps": [
+    "Brief y referencias",
+    "Exploración dirigida",
+    "Curaduría y retoque"
+   ],
+   "value": {
+    "title": "Selección de imágenes con dirección de arte",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Cómo se mantiene el criterio de marca?",
+     "Cada imagen pasa por selección, revisión y ajustes de dirección de arte. La IA acompaña el proceso creativo profesional."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "visualizacion-3d-interactiva",
+    "diseno-web-apps"
+   ]
+  },
+  {
+   "num": 11,
+   "slug": "visualizacion-3d-interactiva",
+   "title": "3D & Interactive Visual Experiences",
+   "short": "3D e interacción",
+   "lead": "Hacemos visibles productos y espacios mediante modelado, motion y experiencias interactivas que explican sus posibilidades.",
+   "visual": "stage",
+   "desc": "Hacemos visibles productos y espacios mediante modelado, motion y experiencias interactivas que explican sus posibilidades.",
+   "intro": [
+    "Hacemos visibles productos y espacios mediante modelado, motion y experiencias interactivas que explican sus posibilidades.",
+    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+   ],
+   "caps": [
+    "Modelado 3D comercial.",
+    "Renders de productos.",
+    "Visualización de packaging.",
+    "Modelado de exhibidores.",
+    "Visualización de stands.",
+    "Renders de espacios comerciales.",
+    "Visualización conceptual de interiores.",
+    "Simulaciones visuales de materiales.",
+    "Animaciones 3D de productos.",
+    "Motion Graphics aplicados a marca.",
+    "Visualizadores 3D interactivos.",
+    "Configuradores visuales.",
+    "Presentaciones de productos 360°.",
+    "Escenas digitales para campañas.",
+    "Prototipos de experiencias inmersivas.",
+    "Microinteracciones web avanzadas."
+   ],
+   "deliverables": [
+    "Modelos y renders según alcance",
+    "Secuencias de motion o vistas de producto",
+    "Visualizador interactivo cuando se contrate"
+   ],
+   "steps": [
+    "Referencias y modelado",
+    "Materiales e iluminación",
+    "Render o interacción"
+   ],
+   "value": {
+    "title": "Modelos y renders según alcance",
+    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+   },
+   "faq": [
+    [
+     "¿Incluye archivos 3D editables?",
+     "Los formatos, licencias y archivos de entrega se acuerdan expresamente según el uso, el render o la experiencia interactiva contratada."
+    ],
+    [
+     "¿Cómo se define el presupuesto y el plazo?",
+     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    ]
+   ],
+   "related": [
+    "consultoria-estrategica",
+    "diseno-web-apps"
+   ]
+  }
+ ],
+ "explorations": [
+  {
+   "slug": "sistema-de-identidad",
+   "title": "Sistema visual de marca",
+   "tag": "BRANDING",
+   "visual": "branding",
+   "desc": "Exploración de arquitectura gráfica, aplicaciones editoriales y lenguaje de marca consistente.",
+   "service": "branding-identidad",
+   "bullets": [
+    "Sistema de retículas y jerarquía",
+    "Paleta y componentes gráficos",
+    "Aplicaciones conceptuales multiformato"
+   ],
+   "num": "01",
+   "h2": "Del concepto a las posibilidades."
+  },
+  {
+   "slug": "packaging-en-contexto",
+   "title": "Packaging en contexto",
+   "tag": "PACKAGING",
+   "visual": "packaging",
+   "desc": "Investigación visual de envases, jerarquía en anaquel y estructuras listas para evaluar técnicamente.",
+   "service": "packaging-empaques",
+   "bullets": [
+    "Propuesta estructural y gráfica",
+    "Visualización de materiales",
+    "Presentación conceptual de línea"
+   ],
+   "num": "02",
+   "h2": "Del concepto a las posibilidades."
+  },
+  {
+   "slug": "retail-que-conecta",
+   "title": "Retail que conecta",
+   "tag": "SHOPPER MARKETING",
+   "visual": "retail",
+   "desc": "Propuesta conceptual de exhibición y organización visual de productos dentro de espacios comerciales.",
+   "service": "shopper-marketing",
+   "bullets": [
+    "Módulo de exhibición",
+    "Señalética y comunicación comercial",
+    "Recorrido y jerarquía de categorías"
+   ],
+   "num": "03",
+   "h2": "Del concepto a las posibilidades."
+  },
+  {
+   "slug": "experiencia-digital",
+   "title": "Experiencia digital",
+   "tag": "UX / WEB",
+   "visual": "digital",
+   "desc": "Exploración de una interfaz web con narrativa editorial, navegación accesible y foco en conversión.",
+   "service": "desarrollo-web",
+   "bullets": [
+    "Arquitectura de contenidos",
+    "Sistema UI responsive",
+    "Recorridos de conversión"
+   ],
+   "num": "04",
+   "h2": "Del concepto a las posibilidades."
+  },
+  {
+   "slug": "espacios-de-marca",
+   "title": "Espacios de marca",
+   "tag": "EVENTOS",
+   "visual": "events",
+   "desc": "Conceptualización de una experiencia visual de exhibición con identidad y aplicaciones espaciales.",
+   "service": "experiencia-eventos",
+   "bullets": [
+    "Lenguaje visual del evento",
+    "Stand y escenografía conceptual",
+    "Renders y vistas de aplicación"
+   ],
+   "num": "05",
+   "h2": "Del concepto a las posibilidades."
+  }
+ ],
+ "microsites": [
+  {
+   "slug": "packaging-studio",
+   "num": "01",
+   "eyebrow": "UNIVERSO ESPECIALIZADO / PACKAGING",
+   "title": "Diseñar el empaque es diseñar la primera experiencia.",
+   "desc": "Un recorrido por las capacidades de Elemente en diseño gráfico y estructural de empaques, preprensa y visualización 3D.",
+   "visual": "packaging",
+   "service": "packaging-empaques",
+   "blocks": [
+    [
+     "01 — CONCEPTO",
+     "Partimos del producto, su contexto comercial, categoría, diferenciación y jerarquía de comunicación."
+    ],
+    [
+     "02 — ESTRUCTURA",
+     "Exploramos formatos, medidas, troqueles, materiales y requerimientos para presentar opciones viables."
+    ],
+    [
+     "03 — SISTEMA GRÁFICO",
+     "Diseñamos la arquitectura visual del empaque y su consistencia en familias de productos."
+    ],
+    [
+     "04 — VISUALIZACIÓN",
+     "Representamos el empaque mediante mockups y visualizaciones que facilitan evaluación y aprobación."
+    ],
+    [
+     "05 — ARTE FINAL",
+     "Preparamos especificaciones y archivos para el proceso de producción acordado."
+    ]
+   ],
+   "h2": "El diseño que convierte un producto en una experiencia de marca.",
+   "intro": [
+    "Integramos diferenciación visual, comunicación comercial y criterios técnicos de producción para desarrollar empaques coherentes con el producto.",
+    "Empaques pensados para destacar, informar y pasar del concepto a la producción."
+   ],
+   "steps": [
+    [
+     "CONCEPTO",
+     "Partimos del producto, su contexto comercial, categoría, diferenciación y jerarquía de comunicación."
+    ],
+    [
+     "ESTRUCTURA",
+     "Exploramos formatos, medidas, troqueles, materiales y requerimientos para presentar opciones viables."
+    ],
+    [
+     "SISTEMA GRÁFICO",
+     "Diseñamos la arquitectura visual del empaque y su consistencia en familias de productos."
+    ],
+    [
+     "VISUALIZACIÓN",
+     "Representamos el empaque mediante mockups y visualizaciones que facilitan evaluación y aprobación."
+    ],
+    [
+     "ARTE FINAL",
+     "Preparamos especificaciones y archivos para el proceso de producción acordado."
+    ]
+   ],
+   "apps_title": "Packaging y empaques",
+   "apps": [
+    "Diseño estructural y gráfico",
+    "Etiquetas, doypacks y shrink sleeves",
+    "Cajas plegadizas y corrugadas",
+    "Troqueles y planos mecánicos",
+    "Preprensa y acabados gráficos",
+    "Visualización 3D y mockups"
+   ],
+   "space_visual": "structure"
+  },
+  {
+   "slug": "retail-lab",
+   "num": "02",
+   "eyebrow": "UNIVERSO ESPECIALIZADO / RETAIL",
+   "title": "El punto de venta también cuenta historias.",
+   "desc": "Shopper marketing, exhibidores, material POP y espacios comerciales diseñados para comunicar con intención.",
+   "visual": "retail",
+   "service": "shopper-marketing",
+   "blocks": [
+    [
+     "01 — CONTEXTO",
+     "Entendemos el espacio, la categoría, el comprador y las necesidades de exhibición."
+    ],
+    [
+     "02 — VISIBILIDAD",
+     "Definimos jerarquías visuales, mensajes y recursos de identificación comercial."
+    ],
+    [
+     "03 — DISEÑO",
+     "Conceptualizamos exhibidores, cabeceras, displays, vitrinas y revestimientos."
+    ],
+    [
+     "04 — SIMULACIÓN",
+     "Visualizamos aplicaciones y distribución mediante composiciones, planos y renders."
+    ],
+    [
+     "05 — PRODUCCIÓN",
+     "Entregamos criterios visuales y especificaciones de diseño según el alcance del proyecto."
+    ]
+   ],
+   "h2": "Diseñamos experiencias que destacan donde se decide la compra.",
+   "intro": [
+    "Transformamos espacios comerciales en experiencias visuales que mejoran la presentación, visibilidad y comunicación de marcas y productos.",
+    "Soluciones visuales para convertir el punto de venta en un contacto de marca coherente y atractivo."
+   ],
+   "steps": [
+    [
+     "CONTEXTO",
+     "Entendemos el espacio, la categoría, el comprador y las necesidades de exhibición."
+    ],
+    [
+     "VISIBILIDAD",
+     "Definimos jerarquías visuales, mensajes y recursos de identificación comercial."
+    ],
+    [
+     "DISEÑO",
+     "Conceptualizamos exhibidores, cabeceras, displays, vitrinas y revestimientos."
+    ],
+    [
+     "SIMULACIÓN",
+     "Visualizamos aplicaciones y distribución mediante composiciones, planos y renders."
+    ],
+    [
+     "PRODUCCIÓN",
+     "Entregamos criterios visuales y especificaciones de diseño según el alcance del proyecto."
+    ]
+   ],
+   "apps_title": "Shopper marketing",
+   "apps": [
+    "Visual merchandising y category management visual",
+    "Exhibidores, displays y material POP/POS",
+    "Cabeceras de góndola e islas",
+    "Vitrinas y branding retail",
+    "Planogramas y revestimientos",
+    "Soluciones para supermercados y farmacias"
+   ],
+   "space_visual": "retail-space"
+  },
+  {
+   "slug": "brand-spaces",
+   "num": "03",
+   "eyebrow": "UNIVERSO ESPECIALIZADO / EVENTOS",
+   "title": "Una marca puede convertirse en espacio.",
+   "desc": "Diseño conceptual de stands, escenografías y experiencias visuales para entornos corporativos y de exhibición.",
+   "visual": "events",
+   "service": "experiencia-eventos",
+   "blocks": [
+    [
+     "01 — IDEA RECTORA",
+     "Definimos el concepto creativo que conecta marca, mensaje y experiencia."
+    ],
+    [
+     "02 — LENGUAJE GRÁFICO",
+     "Construimos el key visual y su adaptación a múltiples superficies."
+    ],
+    [
+     "03 — ESPACIO",
+     "Desarrollamos distribución visual, stand, exhibición y señalización conceptual."
+    ],
+    [
+     "04 — VISUALIZACIÓN",
+     "Creamos vistas y renders para comunicar la propuesta de manera precisa."
+    ],
+    [
+     "05 — ESPECIFICACIONES",
+     "Entregamos los planos gráficos y artes acordados; sin operación ni montaje del evento."
+    ]
+   ],
+   "h2": "Convertimos espacios en experiencias visuales de marca.",
+   "intro": [
+    "Conceptualizamos y diseñamos entornos visuales para ferias, congresos, exposiciones y experiencias corporativas; sin gestión operativa del evento.",
+    "Presencia de marca coherente en escenarios, soportes y espacios de exhibición."
+   ],
+   "steps": [
+    [
+     "IDEA RECTORA",
+     "Definimos el concepto creativo que conecta marca, mensaje y experiencia."
+    ],
+    [
+     "LENGUAJE GRÁFICO",
+     "Construimos el key visual y su adaptación a múltiples superficies."
+    ],
+    [
+     "ESPACIO",
+     "Desarrollamos distribución visual, stand, exhibición y señalización conceptual."
+    ],
+    [
+     "VISUALIZACIÓN",
+     "Creamos vistas y renders para comunicar la propuesta de manera precisa."
+    ],
+    [
+     "ESPECIFICACIONES",
+     "Entregamos los planos gráficos y artes acordados; sin operación ni montaje del evento."
+    ]
+   ],
+   "apps_title": "Experiencias en eventos",
+   "apps": [
+    "Identidad y key visuals de eventos",
+    "Diseño conceptual de stands",
+    "Backings, photocalls y señalética",
+    "Escenografías y corners de marca",
+    "Modelado 3D y renders",
+    "Planos y especificaciones visuales"
+   ],
+   "space_visual": "stage"
+  }
+ ],
+ "articles": [
+  {
+   "slug": "estrategia-antes-de-estetica",
+   "title": "Estrategia antes de estética: el punto de partida visual",
+   "intro": "Antes de elegir una tipografía o un color, conviene definir qué desafío empresarial debe resolver la comunicación.",
+   "tag": "ESTRATEGIA / IDEAS",
+   "visual": "strategy",
+   "body": [
+    [
+     "Diseñar con un objetivo",
+     "Una solución visual eficaz nace de una pregunta concreta: ¿qué necesita comprender, sentir o hacer el público? El diseño organiza las respuestas en mensajes y experiencias."
+    ],
+    [
+     "Un brief que ayuda a decidir",
+     "Objetivo, audiencia, contexto de uso y criterio de éxito permiten evaluar propuestas con argumentos, no únicamente con preferencias estéticas."
+    ],
+    [
+     "De la visión a la aplicación",
+     "Una misma dirección estratégica debe poder traducirse a branding, packaging, retail o web sin perder la coherencia de marca."
+    ]
+   ],
+   "service": "consultoria-estrategica"
+  },
+  {
+   "slug": "packaging-entre-diseno-y-produccion",
+   "title": "Packaging: donde el diseño se encuentra con la producción",
+   "intro": "Un empaque no se resuelve solamente en pantalla. Debe comunicar en el anaquel y responder a las características de su fabricación.",
+   "tag": "PACKAGING / IDEAS",
+   "visual": "packaging",
+   "body": [
+    [
+     "Jerarquía en el punto de contacto",
+     "Marca, variante, beneficio e información obligatoria compiten por atención. Organizar estos elementos desde el inicio es fundamental."
+    ],
+    [
+     "Forma y material importan",
+     "Troqueles, sustratos, acabados y métodos de impresión condicionan tanto la experiencia visual como la viabilidad técnica."
+    ],
+    [
+     "Visualizar antes de fabricar",
+     "Los prototipos, mockups y planos de producción facilitan revisiones y permiten anticipar inconsistencias."
+    ]
+   ],
+   "service": "packaging-empaques"
+  },
+  {
+   "slug": "shopper-marketing-visual",
+   "title": "Shopper marketing visual: diseñar para el momento de elegir",
+   "intro": "En un punto de venta, la comunicación visual convive con cientos de estímulos y necesita transmitir su mensaje con claridad.",
+   "tag": "RETAIL / IDEAS",
+   "visual": "retail",
+   "body": [
+    [
+     "Contexto real de compra",
+     "La ubicación, distancia de lectura, recorrido del comprador y otras marcas condicionan las decisiones de diseño."
+    ],
+    [
+     "Sistemas más allá de una pieza",
+     "Exhibidores, cenefas, vitrinas y señalética deben trabajar juntos como un sistema visual coherente."
+    ],
+    [
+     "De concepto a implementación",
+     "Un diseño bien planteado facilita la posterior elaboración de especificaciones gráficas y validación técnica."
+    ]
+   ],
+   "service": "shopper-marketing"
+  },
+  {
+   "slug": "del-prototipo-al-mvp",
+   "title": "Del prototipo al MVP: decidir antes de desarrollar",
+   "intro": "Un prototipo ayuda a evaluar recorridos y jerarquías. Un MVP permite probar una parte funcional del producto con usuarios. Son entregables distintos y deben responder a preguntas distintas.",
+   "tag": "Diseño y tecnología",
+   "visual": "digital",
+   "body": [
+    [
+     "Plantear la pregunta correcta.",
+     "Define primero la tarea principal del usuario. Dibuja el recorrido, comprueba dónde encuentra obstáculos y prioriza las funciones que permiten completar esa tarea. Una interfaz atractiva necesita además reglas claras, estados de error y una navegación comprensible."
+    ],
+    [
+     "Del concepto a la aplicación.",
+     "El alcance debe indicar qué se valida, qué se construye y qué depende de servicios externos. Autenticación, pagos, datos y geolocalización necesitan pruebas específicas antes de presentar un producto como listo para operar."
+    ]
+   ],
+   "service": "diseno-web-apps"
+  },
+  {
+   "slug": "ia-con-direccion-de-arte",
+   "title": "IA creativa: la coherencia empieza en la dirección de arte",
+   "intro": "Generar una imagen es solo una parte de la producción visual. Una marca necesita intención, consistencia, legibilidad y control sobre las aplicaciones finales.",
+   "tag": "Diseño y tecnología",
+   "visual": "ideas",
+   "body": [
+    [
+     "Plantear la pregunta correcta.",
+     "Un brief preciso define el mensaje, el producto, el contexto y los elementos de identidad. La selección de referencias y la curaduría permiten evaluar qué imágenes aportan a ese objetivo y cuáles deben descartarse."
+    ],
+    [
+     "Del concepto a la aplicación.",
+     "Antes de publicar, revisa proporciones, detalles del producto, texto, derechos de uso y coherencia entre formatos. El criterio profesional dirige las herramientas y establece qué resultado merece representar a la marca."
+    ]
+   ],
+   "service": "ai-creative-studio"
+  },
+  {
+   "slug": "visualizacion-3d-para-decidir",
+   "title": "Visualización 3D: una herramienta para evaluar decisiones",
+   "intro": "Un render puede ayudar a comparar materiales, acabados y jerarquías visuales antes de producir una pieza física. Su utilidad depende de las preguntas que se quieren resolver.",
+   "tag": "Diseño y tecnología",
+   "visual": "structure",
+   "body": [
+    [
+     "Plantear la pregunta correcta.",
+     "Distingue una imagen conceptual de una representación técnica. Las proporciones, el material y la iluminación deben responder al uso previsto: presentación comercial, evaluación de alternativas o visualización interactiva."
+    ],
+    [
+     "Del concepto a la aplicación.",
+     "La visualización no reemplaza las pruebas de fabricación. Un empaque o exhibidor necesita validar dimensiones, tolerancias, resistencia y armado con el proveedor. La escena digital facilita la conversación, pero no certifica el producto."
+    ]
+   ],
+   "service": "visualizacion-3d-interactiva"
+  }
+ ]
+}

@@ -1,28 +1,62 @@
-# Elemente — Marketing Visual Inteligente
+# Elemente — Marketing Visual Inteligente · Website v3
 
-Sitio corporativo multipágina — reemplazo completo desde el ZIP `Elemente_Website_V2_Actualizado(1).zip` proporcionado por el titular.
+Sitio corporativo de Elemente rediseñado como una experiencia editorial y cinematográfica:
+slider WebGL a pantalla completa en la portada, transiciones entre páginas, scroll suave,
+tipografía cinética, secciones que cambian de tema al desplazarse y micro‑interacciones
+(cursor contextual, botones magnéticos, imágenes flotantes, scroll horizontal fijado).
 
-## Arquitectura de Cloudflare Workers
-- `public/`: **sitio completo**, servido con `wrangler deploy` (HTML, CSS, JS, tipografías, recursos gráficos).
-- `wrangler.jsonc`: configura `assets.directory` a `./public`.
-- `backend-php-reference/`: archivos PHP originales fuera de la raíz publicada (NO se ejecutan en Workers).
-- `documentacion-origen/`: instrucciones, scripts y registros del ZIP de origen, no expuestos como archivos públicos.
+Todo es HTML estático servido por Cloudflare Workers (assets). No hay framework ni paso de
+compilación en el despliegue.
 
-## Publicación en GitHub (REEMPLAZA y ELIMINA archivos de la versión anterior)
-1. Descargar y **descomprimir** este paquete.
-2. Abrir PowerShell en la carpeta extraída.
-3. Ejecutar en Windows: `powershell -ExecutionPolicy Bypass -File .\reemplazar-en-github.ps1` (en macOS/Linux/Git Bash: `bash reemplazar-en-github.sh`).
-4. Autenticarse en GitHub si lo solicita. El script clona `elementedigital-wq/elemente-website`, elimina del árbol versionado los archivos anteriores, copia este proyecto, hace `git commit` y `git push origin main`.
-5. Comprobar en GitHub los nuevos archivos y en Cloudflare Workers el nuevo deployment.
+## Estructura
 
-No ejecutar scripts que no hayas revisado. El script mantiene la historia Git anterior (no hace force push): elimina la versión antigua **del árbol actual** y publica la nueva en un commit normal.
+| Ruta | Contenido |
+| --- | --- |
+| `public/` | Sitio publicado (34 páginas HTML generadas + `assets/`). |
+| `public/assets/css/site.css` | Sistema visual completo (tokens, componentes, responsive, movimiento reducido). |
+| `public/assets/js/app.js` | Interacciones: menú, slider, filtros, formulario, scroll, animaciones. |
+| `public/assets/js/hero-gl.js` | Motor WebGL del slider de portada (transición con ruido, desplazamiento y aberración cromática). |
+| `public/assets/vendor/` | GSAP 3.15 (+ ScrollTrigger, SplitText) y Lenis 1.3, alojados localmente. |
+| `src/content.json` | **Fuente de contenido**: servicios, divisiones, exploraciones, micrositios, artículos, metodología. |
+| `scripts/build.mjs` | Generador: lee `src/content.json` y escribe todas las páginas en `public/`. |
+| `docs/` | Auditoría del sitio anterior y propuesta de rediseño. |
+| `documentacion-origen/` | Documentación histórica de la versión 2 (no se publica). |
+| `backend-php-reference/` | PHP original del formulario (Workers no ejecuta PHP; solo referencia). |
 
-## Cloudflare
-Proyecto: `elemente-website` · rama: `main` · raíz del proyecto: `/` · Build command: vacío · Deploy command: `npx wrangler deploy`.
+## Editar contenido
 
-## Limitaciones / pendientes
-- Workers no ejecuta PHP. El formulario del proyecto original depende de `/api/token.php` y `/api/contact.php`; en Cloudflare Workers no enviará correo hasta reemplazarlo por un endpoint compatible y configurar secretos. WhatsApp y enlace de email funcionan de forma independiente.
-- Aprobar los datos legales de privacidad, confirmar dominio e implementar canonical y sitemap antes de indexación.
-- Probar render responsive y despliegue efectivo en Cloudflare; este paquete no certifica una publicación remota.
+1. Modifica `src/content.json` (o las plantillas en `scripts/build.mjs`).
+2. Regenera: `npm run build` (equivale a `node scripts/build.mjs`; requiere Node 18+).
+3. Revisa en local: `npm run dev` (Wrangler) o `npx serve public`.
+4. Haz commit de `src/`, `scripts/` **y** `public/`: Cloudflare publica `public/` tal cual.
 
-Fuente exacta: `Elemente_Website_V2_Actualizado(1).zip`. Los recursos visuales originales se incluyen sin rediseñarlos.
+Con el dominio definitivo, genera canonical, `og:url`, `sitemap.xml` y la línea `Sitemap` de `robots.txt`:
+
+```bash
+SITE_URL=https://tu-dominio.com npm run build
+```
+
+## Despliegue (Cloudflare Workers)
+
+Proyecto `elemente-website` · rama `main` · build command vacío · deploy command `npx wrangler deploy`.
+`wrangler.jsonc` sirve `./public` y usa `404.html` para rutas inexistentes.
+
+## Formulario de contacto
+
+Workers no ejecuta PHP. El formulario valida los campos y prepara el mensaje para enviarlo por
+**correo** (abre la aplicación de correo del visitante) o por **WhatsApp**; no almacena datos.
+Para recibir envíos directos se puede añadir más adelante un Worker con un servicio de correo
+transaccional y secretos configurados en Cloudflare.
+
+## Accesibilidad y rendimiento
+
+- Contenido legible sin JavaScript; las animaciones solo se activan si el usuario no pide movimiento reducido.
+- Slider con pausa/reanudación, flechas de teclado, gestos táctiles y anuncio de cambios (`aria-live`).
+- Menú modal con foco atrapado, `Escape` e `inert` en el fondo.
+- Imágenes WebP responsivas (`srcset` 640/1280/1920), carga diferida y dimensiones explícitas.
+- Sin cookies ni analítica de terceros. Tipografías y librerías alojadas en el propio dominio.
+
+## Pendientes del titular
+
+Dominio definitivo, datos legales de la política de privacidad, autorización de casos reales para
+convertir las exploraciones conceptuales en portafolio, y licencia/vectores oficiales del logotipo.
