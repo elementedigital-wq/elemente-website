@@ -1,0 +1,424 @@
+/* Elemente CMS — almacenamiento (Durable Object con SQLite).
+   Un único objeto "main" guarda contenido, revisiones, usuarios, sesiones,
+   medios, comentarios, mensajes, estadísticas y auditoría. No requiere crear
+   bases de datos en Cloudflare: se aprovisiona solo al desplegar. */
+import { DurableObject } from 'cloudflare:workers';
+import DEFAULT_CONTENT from '../src/content.json';
+import { hashPassword, newSalt, randomId, randomToken, sha256, safeEqual, recoveryCode, PBKDF2_ITER } from './crypto.js';
+
+/* Super usuario inicial. La contraseña solo existe como hash PBKDF2. */
+const SEED_ADMIN = {
+  email: 'elemente.digital@gmail.com',
+  name: 'Elemente',
+  salt: '2aeW4r4jkHyPeF64QGYcmQ==',
+  hash: 'HGiE4J+kKrIEwb1ILz2VgA7EJpEjl3YNFE+OQE5mSaE=',
+};
+
+export const PERMISSIONS = {
+  content: 'Editar contenido (páginas, servicios, artículos, constructor)',
+  design: 'Apariencia (colores, tipografía, botones, efectos, CSS)',
+  settings: 'Ajustes del sitio (menús, contacto, SEO, pie de página)',
+  media: 'Biblioteca de medios',
+  publish: 'Publicar cambios en el sitio',
+  comments: 'Moderar comentarios',
+  messages: 'Ver mensajes del formulario',
+  backups: 'Copias de seguridad y revisiones',
+};
+const DEFAULT_ROLES = {
+  superadmin: { label: 'Super administrador', perms: Object.keys(PERMISSIONS), locked: true },
+  admin: { label: 'Administrador', perms: Object.keys(PERMISSIONS) },
+  editor: { label: 'Editor', perms: ['content', 'media', 'comments'] },
+  moderador: { label: 'Moderador', perms: ['comments', 'messages'] },
+};
+
+const DAY = 86400000;
+const MAX_CONTENT = 2_000_000;
+const CHUNK = 1_000_000;
+const now = () => Date.now();
+const clean = (s, max = 500) => String(s ?? '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim().slice(0, max);
+const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(s || ''));
+
+export class CmsStore extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    ctx.blockConcurrencyWhile(async () => this.migrate());
+  }
+
+  /* ---------- infraestructura ---------- */
+  q(query, ...b) { return this.sql.exec(query, ...b).toArray(); }
+  one(query, ...b) { return this.sql.exec(query, ...b).toArray()[0] || null; }
+  getKV(k) { const r = this.one('SELECT v FROM kv WHERE k=?', k); return r ? JSON.parse(r.v) : null; }
+  setKV(k, v) { this.sql.exec('INSERT INTO kv (k,v,updated) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, updated=excluded.updated', k, JSON.stringify(v), now()); }
+
+  async migrate() {
+    this.sql.exec(`
+      CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL, updated INTEGER);
+      CREATE TABLE IF NOT EXISTS revisions (id INTEGER PRIMARY KEY AUTOINCREMENT, created INTEGER, author TEXT, note TEXT, version INTEGER, content TEXT);
+      CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, email TEXT UNIQUE, name TEXT, role TEXT, hash TEXT, salt TEXT, iter INTEGER, created INTEGER, last_login INTEGER, must_change INTEGER DEFAULT 0, recovery TEXT, active INTEGER DEFAULT 1);
+      CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user_id TEXT, created INTEGER, expires INTEGER, ip TEXT, ua TEXT, last_seen INTEGER);
+      CREATE TABLE IF NOT EXISTS attempts (key TEXT PRIMARY KEY, count INTEGER, first INTEGER, locked_until INTEGER);
+      CREATE TABLE IF NOT EXISTS resets (token_hash TEXT PRIMARY KEY, user_id TEXT, expires INTEGER);
+      CREATE TABLE IF NOT EXISTS media (id TEXT PRIMARY KEY, name TEXT, type TEXT, size INTEGER, width INTEGER, height INTEGER, alt TEXT, created INTEGER, chunks INTEGER, author TEXT);
+      CREATE TABLE IF NOT EXISTS media_chunks (id TEXT, idx INTEGER, data BLOB, PRIMARY KEY (id, idx));
+      CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, slug TEXT, name TEXT, email TEXT, body TEXT, status TEXT, created INTEGER, ip TEXT, parent TEXT, admin INTEGER DEFAULT 0);
+      CREATE INDEX IF NOT EXISTS comments_slug ON comments(slug, status);
+      CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, created INTEGER, name TEXT, email TEXT, company TEXT, phone TEXT, service TEXT, body TEXT, status TEXT, ip TEXT);
+      CREATE TABLE IF NOT EXISTS views (day TEXT, path TEXT, count INTEGER, PRIMARY KEY (day, path));
+      CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, user TEXT, action TEXT, detail TEXT);
+    `);
+    if (!this.one('SELECT id FROM users LIMIT 1')) {
+      this.sql.exec('INSERT INTO users (id,email,name,role,hash,salt,iter,created,must_change,active) VALUES (?,?,?,?,?,?,?,?,1,1)',
+        randomId(), SEED_ADMIN.email, SEED_ADMIN.name, 'superadmin', SEED_ADMIN.hash, SEED_ADMIN.salt, PBKDF2_ITER, now());
+    }
+    if (!this.getKV('content:published')) {
+      this.setKV('content:published', { content: DEFAULT_CONTENT, version: 1, updated: now(), by: 'sistema' });
+      this.setKV('content:draft', { content: DEFAULT_CONTENT, version: 1, updated: now(), by: 'sistema' });
+    }
+    if (!this.getKV('roles')) this.setKV('roles', DEFAULT_ROLES);
+  }
+
+  log(user, action, detail = '') {
+    this.sql.exec('INSERT INTO audit (ts,user,action,detail) VALUES (?,?,?,?)', now(), user || 'sistema', action, clean(detail, 300));
+    this.sql.exec('DELETE FROM audit WHERE id NOT IN (SELECT id FROM audit ORDER BY id DESC LIMIT 500)');
+  }
+
+  /* Límite de frecuencia: true si se permite la acción */
+  hit(key, max, windowMs) {
+    const t = now();
+    const r = this.one('SELECT * FROM attempts WHERE key=?', key);
+    if (!r || t - r.first > windowMs) { this.sql.exec('INSERT OR REPLACE INTO attempts (key,count,first,locked_until) VALUES (?,?,?,0)', key, 1, t); return true; }
+    if (r.count >= max) return false;
+    this.sql.exec('UPDATE attempts SET count=count+1 WHERE key=?', key);
+    return true;
+  }
+
+  /* ---------- contenido ---------- */
+  getPublished() { return this.getKV('content:published'); }
+  getDraft() {
+    const d = this.getKV('content:draft');
+    const p = this.getKV('content:published');
+    return { ...d, publishedVersion: p.version, publishedAt: p.updated, dirty: d.version !== p.version || JSON.stringify(d.content) !== JSON.stringify(p.content) };
+  }
+  saveDraft(content, baseVersion, user) {
+    const json = JSON.stringify(content);
+    if (json.length > MAX_CONTENT) return { error: 'El contenido supera el tamaño máximo permitido.' };
+    if (!content || typeof content !== 'object' || !content.settings || !content.home) return { error: 'Contenido no válido.' };
+    const d = this.getKV('content:draft');
+    if (baseVersion && d.version !== baseVersion) return { conflict: true, draft: d };
+    const next = { content, version: d.version + 1, updated: now(), by: user };
+    this.setKV('content:draft', next);
+    return { ok: true, version: next.version, updated: next.updated };
+  }
+  publish(user, note) {
+    const d = this.getKV('content:draft');
+    const p = this.getKV('content:published');
+    const version = Math.max(d.version, p.version) + 1;
+    const rec = { content: d.content, version, updated: now(), by: user };
+    this.setKV('content:published', rec);
+    this.setKV('content:draft', rec);
+    this.sql.exec('INSERT INTO revisions (created,author,note,version,content) VALUES (?,?,?,?,?)', now(), user, clean(note || 'Publicación', 200), version, JSON.stringify(d.content));
+    this.sql.exec('DELETE FROM revisions WHERE id NOT IN (SELECT id FROM revisions ORDER BY id DESC LIMIT 40)');
+    this.log(user, 'publicar', note);
+    return { ok: true, version, updated: rec.updated };
+  }
+  discardDraft(user) {
+    const p = this.getKV('content:published');
+    this.setKV('content:draft', { ...p });
+    this.log(user, 'descartar borrador');
+    return { ok: true, version: p.version };
+  }
+  replaceDraft(content, user, action) {
+    if (!content || typeof content !== 'object' || !content.settings || !content.home) return { error: 'El archivo no es un contenido válido de Elemente.' };
+    const d = this.getKV('content:draft');
+    const next = { content, version: d.version + 1, updated: now(), by: user };
+    this.setKV('content:draft', next);
+    this.log(user, action);
+    return { ok: true, version: next.version };
+  }
+  resetDraftToDefaults(user) { return this.replaceDraft(DEFAULT_CONTENT, user, 'restablecer contenido por defecto'); }
+  listRevisions() { return this.q('SELECT id,created,author,note,version,length(content) AS size FROM revisions ORDER BY id DESC'); }
+  getRevision(id) { const r = this.one('SELECT * FROM revisions WHERE id=?', Number(id)); return r ? { ...r, content: JSON.parse(r.content) } : null; }
+  restoreRevision(id, user) {
+    const r = this.getRevision(id);
+    if (!r) return { error: 'Revisión no encontrada.' };
+    return this.replaceDraft(r.content, user, `restaurar revisión v${r.version}`);
+  }
+
+  /* ---------- usuarios y sesiones ---------- */
+  publicUser(u) { return u && { id: u.id, email: u.email, name: u.name, role: u.role, created: u.created, lastLogin: u.last_login, mustChange: !!u.must_change, active: !!u.active, hasRecovery: !!(u.recovery && JSON.parse(u.recovery).length) }; }
+  getRoles() { return this.getKV('roles') || DEFAULT_ROLES; }
+  permsFor(role) { const r = this.getRoles()[role]; return role === 'superadmin' ? [...Object.keys(PERMISSIONS), 'users'] : (r ? r.perms : []); }
+
+  async login(email, password, remember, ip, ua) {
+    email = clean(email, 160).toLowerCase();
+    const lockKey = `login:${email}`;
+    const ipKey = `loginip:${ip}`;
+    const lock = this.one('SELECT * FROM attempts WHERE key=?', lockKey);
+    if (lock && lock.locked_until > now()) return { error: `Demasiados intentos. Vuelve a intentarlo en ${Math.ceil((lock.locked_until - now()) / 60000)} min.`, locked: true };
+    if (!this.hit(ipKey, 30, 15 * 60000)) return { error: 'Demasiados intentos desde esta conexión. Espera unos minutos.', locked: true };
+    const u = this.one('SELECT * FROM users WHERE lower(email)=? AND active=1', email);
+    const hash = u ? await hashPassword(password, u.salt, u.iter || PBKDF2_ITER) : await hashPassword(password, newSalt());
+    if (!u || !safeEqual(hash, u.hash)) {
+      const r = this.one('SELECT * FROM attempts WHERE key=?', lockKey);
+      const t = now();
+      if (!r || t - r.first > 15 * 60000) this.sql.exec('INSERT OR REPLACE INTO attempts (key,count,first,locked_until) VALUES (?,1,?,0)', lockKey, t);
+      else this.sql.exec('UPDATE attempts SET count=count+1, locked_until=CASE WHEN count+1>=5 THEN ? ELSE 0 END WHERE key=?', t + 15 * 60000, lockKey);
+      if (u) this.log(u.email, 'intento de acceso fallido', ip);
+      return { error: 'Correo o contraseña incorrectos.' };
+    }
+    this.sql.exec('DELETE FROM attempts WHERE key=?', lockKey);
+    const token = randomToken();
+    const ttl = remember ? 30 * DAY : 12 * 3600000;
+    this.sql.exec('INSERT INTO sessions (token_hash,user_id,created,expires,ip,ua,last_seen) VALUES (?,?,?,?,?,?,?)', await sha256(token), u.id, now(), now() + ttl, clean(ip, 64), clean(ua, 200), now());
+    this.sql.exec('UPDATE users SET last_login=? WHERE id=?', now(), u.id);
+    this.sql.exec('DELETE FROM sessions WHERE expires<?', now());
+    this.log(u.email, 'inicio de sesión', ip);
+    return { ok: true, token, maxAge: Math.floor(ttl / 1000), user: this.publicUser(u) };
+  }
+  async session(token) {
+    if (!token) return null;
+    const th = await sha256(token);
+    const s = this.one('SELECT * FROM sessions WHERE token_hash=?', th);
+    if (!s || s.expires < now()) return null;
+    const u = this.one('SELECT * FROM users WHERE id=? AND active=1', s.user_id);
+    if (!u) return null;
+    if (now() - (s.last_seen || 0) > 60000) this.sql.exec('UPDATE sessions SET last_seen=? WHERE token_hash=?', now(), th);
+    return { user: this.publicUser(u), perms: this.permsFor(u.role), tokenHash: th };
+  }
+  async logout(token) { if (token) this.sql.exec('DELETE FROM sessions WHERE token_hash=?', await sha256(token)); return { ok: true }; }
+  listSessions(uid) { return this.q('SELECT token_hash AS id, created, expires, ip, ua, last_seen FROM sessions WHERE user_id=? AND expires>? ORDER BY last_seen DESC', uid, now()); }
+  revokeOtherSessions(uid, keepHash, user) { this.sql.exec('DELETE FROM sessions WHERE user_id=? AND token_hash<>?', uid, keepHash); this.log(user, 'cerrar otras sesiones'); return { ok: true }; }
+
+  validPassword(pw) {
+    pw = String(pw || '');
+    if (pw.length < 10) return 'La contraseña debe tener al menos 10 caracteres.';
+    if (!/[a-zA-Z]/.test(pw) || !/[0-9]/.test(pw)) return 'Usa letras y números (y mejor si añades símbolos).';
+    return null;
+  }
+  async setPassword(uid, pw) {
+    const salt = newSalt();
+    this.sql.exec('UPDATE users SET hash=?, salt=?, iter=?, must_change=0 WHERE id=?', await hashPassword(pw, salt), salt, PBKDF2_ITER, uid);
+  }
+  async changePassword(uid, current, next, keepHash) {
+    const u = this.one('SELECT * FROM users WHERE id=?', uid);
+    if (!u) return { error: 'Usuario no encontrado.' };
+    if (!safeEqual(await hashPassword(current, u.salt, u.iter || PBKDF2_ITER), u.hash)) return { error: 'La contraseña actual no es correcta.' };
+    const bad = this.validPassword(next);
+    if (bad) return { error: bad };
+    await this.setPassword(uid, next);
+    this.sql.exec('DELETE FROM sessions WHERE user_id=? AND token_hash<>?', uid, keepHash || '');
+    this.log(u.email, 'cambio de contraseña');
+    return { ok: true };
+  }
+  async createRecoveryCodes(uid) {
+    const u = this.one('SELECT * FROM users WHERE id=?', uid);
+    const codes = Array.from({ length: 8 }, recoveryCode);
+    const hashes = await Promise.all(codes.map((c) => sha256(c.replace(/-/g, ''))));
+    this.sql.exec('UPDATE users SET recovery=? WHERE id=?', JSON.stringify(hashes), uid);
+    this.log(u.email, 'nuevos códigos de recuperación');
+    return { ok: true, codes };
+  }
+  /* Recuperación con código (o clave de emergencia ADMIN_RESET_KEY) */
+  async recover(email, code, password, resetKey, ip) {
+    if (!this.hit(`recover:${ip}`, 8, 30 * 60000)) return { error: 'Demasiados intentos. Espera 30 minutos.' };
+    email = clean(email, 160).toLowerCase();
+    const u = this.one('SELECT * FROM users WHERE lower(email)=? AND active=1', email);
+    const norm = clean(code, 80).toUpperCase().replace(/[^A-Z0-9]/g, '');
+    let ok = false;
+    if (u && resetKey && resetKey.length >= 12 && safeEqual(clean(code, 200), resetKey)) ok = true;
+    if (u && !ok && u.recovery) {
+      const list = JSON.parse(u.recovery);
+      const h = await sha256(norm);
+      const idx = list.findIndex((x) => safeEqual(x, h));
+      if (idx >= 0) { ok = true; list.splice(idx, 1); this.sql.exec('UPDATE users SET recovery=? WHERE id=?', JSON.stringify(list), u.id); }
+    }
+    if (!ok) return { error: 'El correo o el código de recuperación no son válidos.' };
+    const bad = this.validPassword(password);
+    if (bad) return { error: bad };
+    await this.setPassword(u.id, password);
+    this.sql.exec('DELETE FROM sessions WHERE user_id=?', u.id);
+    this.log(u.email, 'contraseña restablecida con código', ip);
+    return { ok: true };
+  }
+  /* Enlace por correo: devuelve el token (el Worker envía el email) */
+  async createResetToken(email, ip) {
+    if (!this.hit(`forgot:${ip}`, 5, 30 * 60000)) return { limited: true };
+    const u = this.one('SELECT * FROM users WHERE lower(email)=? AND active=1', clean(email, 160).toLowerCase());
+    if (!u) return { ok: true };
+    const token = randomToken();
+    this.sql.exec('DELETE FROM resets WHERE user_id=? OR expires<?', u.id, now());
+    this.sql.exec('INSERT INTO resets (token_hash,user_id,expires) VALUES (?,?,?)', await sha256(token), u.id, now() + 30 * 60000);
+    this.log(u.email, 'solicitud de restablecimiento', ip);
+    return { ok: true, token, email: u.email, name: u.name };
+  }
+  async resetWithToken(token, password) {
+    const th = await sha256(String(token || ''));
+    const r = this.one('SELECT * FROM resets WHERE token_hash=? AND expires>?', th, now());
+    if (!r) return { error: 'El enlace no es válido o ha caducado. Solicita uno nuevo.' };
+    const bad = this.validPassword(password);
+    if (bad) return { error: bad };
+    await this.setPassword(r.user_id, password);
+    this.sql.exec('DELETE FROM resets WHERE user_id=?', r.user_id);
+    this.sql.exec('DELETE FROM sessions WHERE user_id=?', r.user_id);
+    this.log(r.user_id, 'contraseña restablecida por correo');
+    return { ok: true };
+  }
+  updateProfile(uid, { name, email }, user) {
+    const u = this.one('SELECT * FROM users WHERE id=?', uid);
+    email = clean(email || u.email, 160).toLowerCase();
+    if (!isEmail(email)) return { error: 'Correo no válido.' };
+    if (this.one('SELECT id FROM users WHERE lower(email)=? AND id<>?', email, uid)) return { error: 'Ese correo ya está en uso.' };
+    this.sql.exec('UPDATE users SET name=?, email=? WHERE id=?', clean(name || u.name, 80), email, uid);
+    this.log(user, 'perfil actualizado');
+    return { ok: true, user: this.publicUser(this.one('SELECT * FROM users WHERE id=?', uid)) };
+  }
+  listUsers() { return this.q('SELECT * FROM users ORDER BY created').map((u) => this.publicUser(u)); }
+  async createUser({ email, name, role, password }, user) {
+    email = clean(email, 160).toLowerCase();
+    if (!isEmail(email)) return { error: 'Correo no válido.' };
+    if (!this.getRoles()[role]) return { error: 'Rol no válido.' };
+    if (this.one('SELECT id FROM users WHERE lower(email)=?', email)) return { error: 'Ya existe un usuario con ese correo.' };
+    const bad = this.validPassword(password);
+    if (bad) return { error: bad };
+    const salt = newSalt();
+    this.sql.exec('INSERT INTO users (id,email,name,role,hash,salt,iter,created,must_change,active) VALUES (?,?,?,?,?,?,?,?,1,1)', randomId(), email, clean(name, 80), role, await hashPassword(password, salt), salt, PBKDF2_ITER, now());
+    this.log(user, 'usuario creado', email);
+    return { ok: true };
+  }
+  async updateUser(id, { role, active, name, password }, actorId, user) {
+    const u = this.one('SELECT * FROM users WHERE id=?', id);
+    if (!u) return { error: 'Usuario no encontrado.' };
+    const supers = this.one("SELECT count(*) AS n FROM users WHERE role='superadmin' AND active=1").n;
+    if (u.role === 'superadmin' && supers <= 1 && ((role && role !== 'superadmin') || active === false)) return { error: 'Debe existir al menos un super administrador activo.' };
+    if (role && !this.getRoles()[role]) return { error: 'Rol no válido.' };
+    if (role) this.sql.exec('UPDATE users SET role=? WHERE id=?', role, id);
+    if (typeof active === 'boolean') { this.sql.exec('UPDATE users SET active=? WHERE id=?', active ? 1 : 0, id); if (!active) this.sql.exec('DELETE FROM sessions WHERE user_id=?', id); }
+    if (name !== undefined) this.sql.exec('UPDATE users SET name=? WHERE id=?', clean(name, 80), id);
+    if (password) {
+      const bad = this.validPassword(password);
+      if (bad) return { error: bad };
+      await this.setPassword(id, password);
+      this.sql.exec('UPDATE users SET must_change=1 WHERE id=?', id);
+      this.sql.exec('DELETE FROM sessions WHERE user_id=?', id);
+    }
+    this.log(user, 'usuario actualizado', u.email);
+    return { ok: true };
+  }
+  deleteUser(id, actorId, user) {
+    if (id === actorId) return { error: 'No puedes eliminar tu propio usuario.' };
+    const u = this.one('SELECT * FROM users WHERE id=?', id);
+    if (!u) return { error: 'Usuario no encontrado.' };
+    if (u.role === 'superadmin' && this.one("SELECT count(*) AS n FROM users WHERE role='superadmin'").n <= 1) return { error: 'No puedes eliminar el último super administrador.' };
+    this.sql.exec('DELETE FROM users WHERE id=?', id);
+    this.sql.exec('DELETE FROM sessions WHERE user_id=?', id);
+    this.log(user, 'usuario eliminado', u.email);
+    return { ok: true };
+  }
+  setRoles(roles, user) {
+    const out = { superadmin: DEFAULT_ROLES.superadmin };
+    for (const [key, r] of Object.entries(roles || {})) {
+      if (key === 'superadmin') continue;
+      const k = clean(key, 30).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      if (!k) continue;
+      out[k] = { label: clean(r.label || k, 40), perms: (r.perms || []).filter((p) => PERMISSIONS[p]) };
+    }
+    const used = this.q('SELECT DISTINCT role FROM users').map((r) => r.role);
+    const missing = used.filter((r) => !out[r]);
+    if (missing.length) return { error: `No puedes eliminar roles asignados a usuarios: ${missing.join(', ')}` };
+    this.setKV('roles', out);
+    this.log(user, 'permisos actualizados');
+    return { ok: true, roles: out };
+  }
+
+  /* ---------- medios ---------- */
+  putMedia({ name, type, width, height, alt }, data, user) {
+    const bytes = new Uint8Array(data);
+    const id = `${randomId(8)}${{ 'image/webp': '.webp', 'image/png': '.png', 'image/jpeg': '.jpg', 'image/gif': '.gif', 'image/svg+xml': '.svg', 'image/avif': '.avif', 'application/pdf': '.pdf', 'video/mp4': '.mp4' }[type] || ''}`;
+    const chunks = Math.ceil(bytes.length / CHUNK) || 1;
+    for (let i = 0; i < chunks; i++) this.sql.exec('INSERT INTO media_chunks (id,idx,data) VALUES (?,?,?)', id, i, bytes.slice(i * CHUNK, (i + 1) * CHUNK));
+    this.sql.exec('INSERT INTO media (id,name,type,size,width,height,alt,created,chunks,author) VALUES (?,?,?,?,?,?,?,?,?,?)', id, clean(name, 120), type, bytes.length, Number(width) || 0, Number(height) || 0, clean(alt, 200), now(), chunks, user);
+    this.log(user, 'medio subido', name);
+    return { ok: true, item: this.one('SELECT id,name,type,size,width,height,alt,created FROM media WHERE id=?', id) };
+  }
+  getMedia(id) {
+    const m = this.one('SELECT * FROM media WHERE id=?', id);
+    if (!m) return null;
+    const parts = this.q('SELECT data FROM media_chunks WHERE id=? ORDER BY idx', id).map((r) => new Uint8Array(r.data));
+    const out = new Uint8Array(m.size);
+    let o = 0;
+    for (const p of parts) { out.set(p, o); o += p.length; }
+    return { type: m.type, size: m.size, name: m.name, data: out.buffer };
+  }
+  listMedia() { return this.q('SELECT id,name,type,size,width,height,alt,created FROM media ORDER BY created DESC'); }
+  updateMedia(id, { alt, name }) { this.sql.exec('UPDATE media SET alt=COALESCE(?,alt), name=COALESCE(?,name) WHERE id=?', alt === undefined ? null : clean(alt, 200), name === undefined ? null : clean(name, 120), id); return { ok: true }; }
+  deleteMedia(id, user) { this.sql.exec('DELETE FROM media WHERE id=?', id); this.sql.exec('DELETE FROM media_chunks WHERE id=?', id); this.log(user, 'medio eliminado', id); return { ok: true }; }
+
+  /* ---------- comentarios ---------- */
+  addComment({ slug, name, email, body }, ip, moderation) {
+    if (!this.hit(`comment:${ip}`, 5, 10 * 60000)) return { error: 'Has enviado varios comentarios seguidos. Espera unos minutos.' };
+    slug = clean(slug, 120); name = clean(name, 80); body = clean(body, 2000); email = clean(email, 160);
+    if (!slug || !name || body.length < 2) return { error: 'Escribe tu nombre y un comentario.' };
+    if (email && !isEmail(email)) return { error: 'El correo no es válido.' };
+    const links = (body.match(/https?:\/\//g) || []).length;
+    const status = links > 2 ? 'spam' : moderation ? 'pending' : 'approved';
+    this.sql.exec('INSERT INTO comments (id,slug,name,email,body,status,created,ip,admin) VALUES (?,?,?,?,?,?,?,?,0)', randomId(), slug, name, email, body, status, now(), clean(ip, 64));
+    return { ok: true, pending: status !== 'approved' };
+  }
+  approvedComments(slug) {
+    return this.q("SELECT id,name,body,created,parent,admin FROM comments WHERE slug=? AND status='approved' ORDER BY created", slug);
+  }
+  listComments(status) {
+    return status && status !== 'all'
+      ? this.q('SELECT * FROM comments WHERE status=? ORDER BY created DESC LIMIT 500', status)
+      : this.q('SELECT * FROM comments ORDER BY created DESC LIMIT 500');
+  }
+  setCommentStatus(id, status, user) { if (!['approved', 'pending', 'spam'].includes(status)) return { error: 'Estado no válido.' }; this.sql.exec('UPDATE comments SET status=? WHERE id=?', status, id); this.log(user, `comentario ${status}`, id); return { ok: true }; }
+  deleteComment(id, user) { this.sql.exec('DELETE FROM comments WHERE id=? OR parent=?', id, id); this.log(user, 'comentario eliminado', id); return { ok: true }; }
+  replyComment(id, body, author, user) {
+    const c = this.one('SELECT * FROM comments WHERE id=?', id);
+    if (!c) return { error: 'Comentario no encontrado.' };
+    this.sql.exec("UPDATE comments SET status='approved' WHERE id=?", id);
+    this.sql.exec("INSERT INTO comments (id,slug,name,email,body,status,created,ip,parent,admin) VALUES (?,?,?,?,?,'approved',?,?,?,1)", randomId(), c.slug, clean(author, 80), '', clean(body, 2000), now(), '', id);
+    this.log(user, 'respuesta a comentario', id);
+    return { ok: true };
+  }
+
+  /* ---------- mensajes del formulario ---------- */
+  addMessage(m, ip) {
+    if (!this.hit(`contact:${ip}`, 5, 10 * 60000)) return { error: 'Has enviado varios mensajes seguidos. Espera unos minutos o escríbenos por WhatsApp.' };
+    const name = clean(m.name, 120), email = clean(m.email, 160), body = clean(m.message, 3000);
+    if (!name || !isEmail(email) || body.length < 3) return { error: 'Completa nombre, correo válido y mensaje.' };
+    const id = randomId();
+    this.sql.exec("INSERT INTO messages (id,created,name,email,company,phone,service,body,status,ip) VALUES (?,?,?,?,?,?,?,?,'new',?)", id, now(), name, email, clean(m.company, 120), clean(m.phone, 40), clean(m.service, 120), body, clean(ip, 64));
+    return { ok: true, id };
+  }
+  listMessages() { return this.q('SELECT * FROM messages ORDER BY created DESC LIMIT 1000'); }
+  setMessageStatus(id, status) { if (!['new', 'read', 'replied', 'archived'].includes(status)) return { error: 'Estado no válido.' }; this.sql.exec('UPDATE messages SET status=? WHERE id=?', status, id); return { ok: true }; }
+  deleteMessage(id, user) { this.sql.exec('DELETE FROM messages WHERE id=?', id); this.log(user, 'mensaje eliminado', id); return { ok: true }; }
+
+  /* ---------- estadísticas y panel ---------- */
+  recordView(path) {
+    const day = new Date().toISOString().slice(0, 10);
+    this.sql.exec('INSERT INTO views (day,path,count) VALUES (?,?,1) ON CONFLICT(day,path) DO UPDATE SET count=count+1', day, clean(path, 200));
+  }
+  stats(days = 30) {
+    days = Math.min(365, Math.max(1, Number(days) || 30));
+    const since = new Date(now() - (days - 1) * DAY).toISOString().slice(0, 10);
+    return {
+      byDay: this.q('SELECT day, sum(count) AS views FROM views WHERE day>=? GROUP BY day ORDER BY day', since),
+      topPages: this.q('SELECT path, sum(count) AS views FROM views WHERE day>=? GROUP BY path ORDER BY views DESC LIMIT 10', since),
+      total: (this.one('SELECT sum(count) AS n FROM views WHERE day>=?', since) || {}).n || 0,
+    };
+  }
+  counts() {
+    return {
+      pendingComments: this.one("SELECT count(*) AS n FROM comments WHERE status='pending'").n,
+      newMessages: this.one("SELECT count(*) AS n FROM messages WHERE status='new'").n,
+      media: this.one('SELECT count(*) AS n FROM media').n,
+      users: this.one('SELECT count(*) AS n FROM users').n,
+      revisions: this.one('SELECT count(*) AS n FROM revisions').n,
+    };
+  }
+  listAudit() { return this.q('SELECT * FROM audit ORDER BY id DESC LIMIT 100'); }
+}

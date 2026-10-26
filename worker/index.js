@@ -1,0 +1,318 @@
+/* Elemente — Worker principal.
+   · Sirve el sitio renderizado con el contenido publicado del CMS.
+   · /api/*   API pública (comentarios, contacto) y privada (CMS).
+   · /media/* archivos subidos desde la biblioteca de medios.
+   · /admin/  panel (archivos estáticos en public/admin).
+   Si el almacenamiento falla, sirve las páginas estáticas de public/. */
+import { renderRoute, normalizePath, sanitizeSvg } from '../src/site/render.js';
+import { CmsStore, PERMISSIONS } from './store.js';
+
+export { CmsStore };
+
+const COOKIE = '__Host-el_session';
+const CACHE_MS = 10000;
+const MEDIA_TYPES = ['image/webp', 'image/png', 'image/jpeg', 'image/gif', 'image/svg+xml', 'image/avif', 'application/pdf', 'video/mp4'];
+const MAX_UPLOAD = 12 * 1024 * 1024;
+const SECURITY = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+};
+
+let cache = { at: 0, data: null };
+const store = (env) => env.CMS.get(env.CMS.idFromName('main'));
+
+const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY, ...headers } });
+const html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate', ...SECURITY, ...headers } });
+const fail = (error, status = 400) => json({ ok: false, error }, status);
+
+function cookie(req, name) {
+  const m = (req.headers.get('Cookie') || '').match(new RegExp(`(?:^|;\\s*)${name.replace(/[$]/g, '\\$&')}=([^;]+)`));
+  return m ? decodeURIComponent(m[1]) : null;
+}
+const setCookie = (value, maxAge) => `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
+const ip = (req) => req.headers.get('CF-Connecting-IP') || req.headers.get('X-Forwarded-For') || '0.0.0.0';
+
+async function publishedContent(env) {
+  if (cache.data && Date.now() - cache.at < CACHE_MS) return cache.data;
+  const rec = await store(env).getPublished();
+  cache = { at: Date.now(), data: rec.content };
+  return rec.content;
+}
+
+async function readBody(req) {
+  const type = req.headers.get('Content-Type') || '';
+  if (type.includes('application/json')) return req.json().catch(() => ({}));
+  if (type.includes('form')) return Object.fromEntries((await req.formData()).entries());
+  return {};
+}
+
+async function sendMail(env, to, subject, text) {
+  if (!env.RESEND_API_KEY) return false;
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM || 'Elemente CMS <onboarding@resend.dev>', to: [to], subject, text }),
+  }).catch(() => null);
+  return !!(res && res.ok);
+}
+
+/* ---------- API pública ---------- */
+async function publicApi(req, env, ctx, url) {
+  const s = store(env);
+  const wantsJson = (req.headers.get('Accept') || '').includes('application/json');
+  if (url.pathname === '/api/comments' && req.method === 'POST') {
+    const b = await readBody(req);
+    if (b.website) return wantsJson ? json({ ok: true, pending: true }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug || '')}.html?comentario=enviado#comentarios`, url), 303);
+    const C = await publishedContent(env);
+    const CS = C.settings.comments || {};
+    const article = (C.articles || []).find((a) => a.slug === b.slug);
+    if (!CS.enabled || !article || article.comments === false) return fail('Los comentarios no están disponibles en este artículo.', 403);
+    const r = await s.addComment(b, ip(req), CS.moderation !== false);
+    if (r.error) return wantsJson ? fail(r.error, 429) : html(`<p>${r.error}</p>`, 429);
+    if (r.pending) ctx.waitUntil(sendMail(env, C.settings.email, `Nuevo comentario en “${article.title}”`, `${b.name} escribió:\n\n${b.body}\n\nModéralo en ${url.origin}/admin/#/comentarios`));
+    cache.at = 0;
+    return wantsJson ? json({ ok: true, pending: r.pending }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug)}.html?comentario=enviado#comentarios`, url), 303);
+  }
+  if (url.pathname === '/api/contact' && req.method === 'POST') {
+    const b = await readBody(req);
+    if (b.website) return wantsJson ? json({ ok: true }) : Response.redirect(new URL('/contacto.html?enviado=1', url), 303);
+    const r = await s.addMessage(b, ip(req));
+    if (r.error) return wantsJson ? fail(r.error, 429) : html(`<p>${r.error}</p>`, 429);
+    const C = await publishedContent(env);
+    ctx.waitUntil(sendMail(env, C.settings.email, `Nuevo mensaje de ${b.name}`, `Nombre: ${b.name}\nEmpresa: ${b.company || '-'}\nCorreo: ${b.email}\nTeléfono: ${b.phone || '-'}\nServicio: ${b.service || '-'}\n\n${b.message}\n\nVer en ${url.origin}/admin/#/mensajes`));
+    return wantsJson ? json({ ok: true }) : Response.redirect(new URL('/contacto.html?enviado=1', url), 303);
+  }
+  return null;
+}
+
+/* ---------- autenticación ---------- */
+async function authApi(req, env, url) {
+  const s = store(env);
+  const p = url.pathname;
+  if (p === '/api/auth/login' && req.method === 'POST') {
+    const b = await readBody(req);
+    const r = await s.login(b.email, b.password, !!b.remember, ip(req), req.headers.get('User-Agent') || '');
+    if (r.error) return fail(r.error, r.locked ? 429 : 401);
+    return json({ ok: true, user: r.user }, 200, { 'Set-Cookie': setCookie(r.token, b.remember ? r.maxAge : r.maxAge) });
+  }
+  if (p === '/api/auth/logout' && req.method === 'POST') {
+    await s.logout(cookie(req, COOKIE));
+    return json({ ok: true }, 200, { 'Set-Cookie': setCookie('', 0) });
+  }
+  if (p === '/api/auth/forgot' && req.method === 'POST') {
+    const b = await readBody(req);
+    const r = await s.createResetToken(b.email, ip(req));
+    let mailed = false;
+    if (r.token) mailed = await sendMail(env, r.email, 'Restablece tu contraseña · Elemente CMS', `Hola ${r.name || ''}:\n\nPara crear una nueva contraseña abre este enlace (válido 30 minutos):\n${url.origin}/admin/#/restablecer?token=${r.token}\n\nSi no lo solicitaste, ignora este correo.`);
+    return json({ ok: true, emailEnabled: !!env.RESEND_API_KEY, mailed: r.token ? mailed : undefined });
+  }
+  if (p === '/api/auth/reset' && req.method === 'POST') {
+    const b = await readBody(req);
+    const r = await s.resetWithToken(b.token, b.password);
+    return r.error ? fail(r.error) : json(r);
+  }
+  if (p === '/api/auth/recover' && req.method === 'POST') {
+    const b = await readBody(req);
+    const r = await s.recover(b.email, b.code, b.password, env.ADMIN_RESET_KEY || '', ip(req));
+    return r.error ? fail(r.error) : json(r);
+  }
+  if (p === '/api/auth/config' && req.method === 'GET') return json({ emailEnabled: !!env.RESEND_API_KEY });
+  return null;
+}
+
+/* ---------- API del panel ---------- */
+const PERM_BY_KEY = { theme: 'design', settings: 'settings', icons: 'design' };
+async function adminApi(req, env, url, session) {
+  const s = store(env);
+  const { user, perms } = session;
+  const who = user.email;
+  const can = (perm) => perms.includes(perm);
+  const need = (perm) => (can(perm) ? null : fail('No tienes permiso para esta acción.', 403));
+  const p = url.pathname.replace('/api/admin', '');
+  const m = req.method;
+  let r;
+
+  if (p === '/bootstrap' && m === 'GET') {
+    const [draft, counts, roles] = await Promise.all([s.getDraft(), s.counts(), s.getRoles()]);
+    return json({ ok: true, user, perms, roles, permissions: PERMISSIONS, draft, counts, emailEnabled: !!env.RESEND_API_KEY, resetKeyEnabled: !!env.ADMIN_RESET_KEY });
+  }
+  if (p === '/content/draft' && m === 'GET') return json({ ok: true, draft: await s.getDraft() });
+  if (p === '/content/published' && m === 'GET') return json({ ok: true, published: await s.getPublished() });
+  if (p === '/content/draft' && m === 'PUT') {
+    const b = await readBody(req);
+    const current = (await s.getDraft()).content;
+    /* Permisos por área: tema → apariencia; ajustes → ajustes; resto → contenido */
+    for (const key of new Set([...Object.keys(current), ...Object.keys(b.content || {})])) {
+      if (JSON.stringify(current[key]) !== JSON.stringify((b.content || {})[key])) {
+        const perm = PERM_BY_KEY[key] || 'content';
+        if (!can(perm)) return fail(`No tienes permiso para modificar “${key}”.`, 403);
+      }
+    }
+    r = await s.saveDraft(b.content, b.baseVersion, who);
+    if (r.conflict) return json({ ok: false, conflict: true, draft: r.draft, error: 'Otro usuario guardó cambios. Se cargó la versión más reciente.' }, 409);
+    return r.error ? fail(r.error) : json(r);
+  }
+  if (p === '/publish' && m === 'POST') { if ((r = need('publish'))) return r; const b = await readBody(req); r = await s.publish(who, b.note); cache.at = 0; return json(r); }
+  if (p === '/discard' && m === 'POST') { if ((r = need('content'))) return r; return json(await s.discardDraft(who)); }
+  if (p === '/revisions' && m === 'GET') { if ((r = need('backups'))) return r; return json({ ok: true, items: await s.listRevisions() }); }
+  let mm;
+  if ((mm = p.match(/^\/revisions\/(\d+)$/)) && m === 'GET') { if ((r = need('backups'))) return r; return json({ ok: true, item: await s.getRevision(mm[1]) }); }
+  if ((mm = p.match(/^\/revisions\/(\d+)\/restore$/)) && m === 'POST') { if ((r = need('backups'))) return r; r = await s.restoreRevision(mm[1], who); return r.error ? fail(r.error) : json(r); }
+  if (p === '/import' && m === 'POST') { if ((r = need('backups'))) return r; const b = await readBody(req); r = await s.replaceDraft(b.content, who, 'importar copia'); return r.error ? fail(r.error) : json(r); }
+  if (p === '/reset-defaults' && m === 'POST') { if ((r = need('backups'))) return r; return json(await s.resetDraftToDefaults(who)); }
+
+  /* medios */
+  if (p === '/media' && m === 'GET') return json({ ok: true, items: await s.listMedia() });
+  if (p === '/media' && m === 'POST') {
+    if ((r = need('media'))) return r;
+    const form = await req.formData();
+    const file = form.get('file');
+    if (!file || typeof file === 'string') return fail('No se recibió ningún archivo.');
+    if (!MEDIA_TYPES.includes(file.type)) return fail('Formato no admitido. Usa WebP, PNG, JPG, GIF, SVG, AVIF, PDF o MP4.');
+    if (file.size > MAX_UPLOAD) return fail('El archivo supera 12 MB. Optimízalo antes de subirlo.');
+    let data = await file.arrayBuffer();
+    if (file.type === 'image/svg+xml') {
+      const text = new TextDecoder().decode(data);
+      const vb = (text.match(/viewBox\s*=\s*["']([\d\s.,-]+)["']/i) || [])[1] || '0 0 24 24';
+      data = new TextEncoder().encode(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${sanitizeSvg(text)}</svg>`).buffer;
+    }
+    r = await s.putMedia({ name: file.name, type: file.type, width: form.get('width'), height: form.get('height'), alt: form.get('alt') || '' }, data, who);
+    return json(r);
+  }
+  if ((mm = p.match(/^\/media\/([\w.-]+)$/))) {
+    if ((r = need('media'))) return r;
+    if (m === 'PATCH') return json(await s.updateMedia(mm[1], await readBody(req)));
+    if (m === 'DELETE') return json(await s.deleteMedia(mm[1], who));
+  }
+
+  /* comentarios */
+  if (p === '/comments' && m === 'GET') { if ((r = need('comments'))) return r; return json({ ok: true, items: await s.listComments(url.searchParams.get('status')) }); }
+  if ((mm = p.match(/^\/comments\/(\w+)$/))) {
+    if ((r = need('comments'))) return r;
+    cache.at = 0;
+    if (m === 'PATCH') { r = await s.setCommentStatus(mm[1], (await readBody(req)).status, who); return r.error ? fail(r.error) : json(r); }
+    if (m === 'DELETE') return json(await s.deleteComment(mm[1], who));
+  }
+  if ((mm = p.match(/^\/comments\/(\w+)\/reply$/)) && m === 'POST') {
+    if ((r = need('comments'))) return r;
+    const b = await readBody(req);
+    const C = await publishedContent(env);
+    r = await s.replyComment(mm[1], b.body, b.author || C.settings.siteName, who);
+    return r.error ? fail(r.error) : json(r);
+  }
+
+  /* mensajes */
+  if (p === '/messages' && m === 'GET') { if ((r = need('messages'))) return r; return json({ ok: true, items: await s.listMessages() }); }
+  if ((mm = p.match(/^\/messages\/(\w+)$/))) {
+    if ((r = need('messages'))) return r;
+    if (m === 'PATCH') { r = await s.setMessageStatus(mm[1], (await readBody(req)).status); return r.error ? fail(r.error) : json(r); }
+    if (m === 'DELETE') return json(await s.deleteMessage(mm[1], who));
+  }
+
+  if (p === '/stats' && m === 'GET') return json({ ok: true, ...(await s.stats(url.searchParams.get('days'))), counts: await s.counts() });
+  if (p === '/audit' && m === 'GET') { if ((r = need('users'))) return r; return json({ ok: true, items: await s.listAudit() }); }
+
+  /* usuarios y permisos */
+  if (p === '/users' && m === 'GET') { if ((r = need('users'))) return r; return json({ ok: true, items: await s.listUsers(), roles: await s.getRoles(), permissions: PERMISSIONS }); }
+  if (p === '/users' && m === 'POST') { if ((r = need('users'))) return r; r = await s.createUser(await readBody(req), who); return r.error ? fail(r.error) : json(r); }
+  if ((mm = p.match(/^\/users\/(\w+)$/))) {
+    if ((r = need('users'))) return r;
+    if (m === 'PATCH') { r = await s.updateUser(mm[1], await readBody(req), user.id, who); return r.error ? fail(r.error) : json(r); }
+    if (m === 'DELETE') { r = await s.deleteUser(mm[1], user.id, who); return r.error ? fail(r.error) : json(r); }
+  }
+  if (p === '/roles' && m === 'PUT') { if ((r = need('users'))) return r; r = await s.setRoles((await readBody(req)).roles, who); return r.error ? fail(r.error) : json(r); }
+
+  /* perfil */
+  if (p === '/profile' && m === 'PATCH') { r = await s.updateProfile(user.id, await readBody(req), who); return r.error ? fail(r.error) : json(r); }
+  if (p === '/password' && m === 'POST') { const b = await readBody(req); r = await s.changePassword(user.id, b.current, b.password, session.tokenHash); return r.error ? fail(r.error) : json(r); }
+  if (p === '/recovery-codes' && m === 'POST') return json(await s.createRecoveryCodes(user.id));
+  if (p === '/sessions' && m === 'GET') { const items = await s.listSessions(user.id); return json({ ok: true, items: items.map((x) => ({ ...x, current: x.id === session.tokenHash, id: undefined })) }); }
+  if (p === '/sessions/revoke-others' && m === 'POST') return json(await s.revokeOtherSessions(user.id, session.tokenHash, who));
+
+  return fail('Ruta no encontrada.', 404);
+}
+
+/* ---------- medios públicos ---------- */
+async function serveMedia(req, env, ctx, url) {
+  const cacheKey = new Request(url.toString(), req);
+  const hit = await caches.default.match(cacheKey).catch(() => null);
+  if (hit) return hit;
+  const id = url.pathname.slice('/media/'.length);
+  if (!/^[\w.-]+$/.test(id)) return new Response('No encontrado', { status: 404 });
+  const m = await store(env).getMedia(id);
+  if (!m) return new Response('No encontrado', { status: 404 });
+  const res = new Response(m.data, {
+    headers: {
+      'Content-Type': m.type,
+      'Cache-Control': 'public, max-age=31536000, immutable',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; sandbox",
+      'Content-Disposition': `inline; filename="${m.name.replace(/[^\w.-]/g, '_')}"`,
+    },
+  });
+  ctx.waitUntil(caches.default.put(cacheKey, res.clone()).catch(() => {}));
+  return res;
+}
+
+/* ---------- páginas ---------- */
+async function servePage(req, env, ctx, url) {
+  const s = store(env);
+  let content;
+  let preview = false;
+  if (url.searchParams.get('preview') === 'draft') {
+    const sess = await s.session(cookie(req, COOKIE));
+    if (sess) { content = (await s.getDraft()).content; preview = true; }
+  }
+  if (!content) content = await publishedContent(env);
+  const page = normalizePath(url.pathname);
+  const opts = { siteUrl: env.SITE_URL || '', query: Object.fromEntries(url.searchParams) };
+  const art = page.match(/^insights\/([\w-]+)\.html$/);
+  if (art) opts.comments = { [art[1]]: await s.approvedComments(art[1]) };
+  let body = renderRoute(page, content, opts);
+  let status = 200;
+  if (!body) { body = renderRoute('404.html', content, opts); status = 404; }
+  if (preview) body = body.replace('<body', '<body data-cms-draft').replace('</body>', '<div style="position:fixed;left:16px;bottom:16px;z-index:999;background:#00e5e3;color:#050d18;font:600 13px Inter,sans-serif;padding:10px 16px;border-radius:999px">Vista previa del borrador</div></body>');
+  const uaText = req.headers.get('User-Agent') || '';
+  if (status === 200 && !preview && req.method === 'GET' && !/bot|crawl|spider|slurp|preview|lighthouse/i.test(uaText)) ctx.waitUntil(s.recordView(`/${page === 'index.html' ? '' : page}`));
+  return html(body, status, preview ? { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } : {});
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    const p = url.pathname;
+    try {
+      if (p.startsWith('/api/')) {
+        if (req.method !== 'GET' && req.method !== 'HEAD') {
+          const origin = req.headers.get('Origin');
+          if (origin && origin !== url.origin) return fail('Origen no permitido.', 403);
+        }
+        const pub = await publicApi(req, env, ctx, url);
+        if (pub) return pub;
+        const auth = await authApi(req, env, url);
+        if (auth) return auth;
+        if (p.startsWith('/api/admin/')) {
+          if (req.method !== 'GET' && req.headers.get('X-CMS') !== '1') return fail('Solicitud no válida.', 403);
+          const session = await store(env).session(cookie(req, COOKIE));
+          if (!session) return fail('Tu sesión ha caducado. Inicia sesión de nuevo.', 401);
+          if (p === '/api/admin/me') return json({ ok: true, user: session.user, perms: session.perms });
+          return await adminApi(req, env, url, session);
+        }
+        return fail('Ruta no encontrada.', 404);
+      }
+      if (p.startsWith('/media/')) return await serveMedia(req, env, ctx, url);
+      if (p === '/admin') return Response.redirect(new URL('/admin/', url), 301);
+      if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Método no permitido', { status: 405 });
+      /* Archivos estáticos con extensión distinta de .html → assets */
+      if (/\.(?!html$)[a-z0-9]+$/i.test(p)) return env.ASSETS.fetch(req);
+      return await servePage(req, env, ctx, url);
+    } catch (err) {
+      console.error('Error del Worker:', err && err.stack ? err.stack : err);
+      if (p.startsWith('/api/')) return fail('Error interno. Inténtalo de nuevo.', 500);
+      return env.ASSETS.fetch(req);
+    }
+    return env.ASSETS.fetch(req);
+  },
+};

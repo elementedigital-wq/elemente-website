@@ -1,9 +1,19 @@
 {
   "name": "elemente-website",
+  "main": "worker/index.js",
   "compatibility_date": "2026-10-25",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
-  }
+    "html_handling": "auto-trailing-slash",
+    // El Worker renderiza las páginas con el contenido del CMS; los recursos estáticos y el panel los sirve Cloudflare directamente.
+    "run_worker_first": ["/*", "!/assets/*", "!/admin/*"]
+  },
+  // Almacenamiento del CMS: Durable Object con SQLite (se crea solo al desplegar, sin configurar bases de datos).
+  "durable_objects": {
+    "bindings": [{ "name": "CMS", "class_name": "CmsStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CmsStore"] }],
+  "observability": { "enabled": true }
 }

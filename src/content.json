@@ -1,73 +1,651 @@
 {
- "brand": {
-  "name": "Elemente",
-  "slogan": "Marketing Visual Inteligente",
-  "email": "elemente.digital@gmail.com",
-  "whatsapp": "593984301392"
+ "meta": {
+  "schema": 2
  },
- "differentiators": [
-  [
-   "Estrategia antes de estética",
-   "Cada solución responde a un desafío concreto."
+ "settings": {
+  "siteName": "Elemente",
+  "slogan": "Marketing Visual Inteligente",
+  "description": "Estudio de estrategia visual, diseño creativo, experiencias digitales y tecnología aplicada a las marcas.",
+  "email": "elemente.digital@gmail.com",
+  "whatsapp": "593984301392",
+  "phoneDisplay": "+593 98 430 1392",
+  "whatsappMessage": "Hola, Elemente. Me gustaría recibir asesoría sobre un proyecto de marketing visual para mi empresa.",
+  "location": "Ecuador",
+  "timezone": "America/Guayaquil",
+  "clockLabel": "GYE",
+  "socials": [
+   {
+    "label": "Facebook",
+    "url": "https://www.facebook.com/share/1ELhCWuN2U/"
+   },
+   {
+    "label": "TikTok",
+    "url": "https://www.tiktok.com/@elemente.mk"
+   }
   ],
-  [
-   "Visión integral",
-   "Conectamos identidad, comunicación, empaque, retail y digital."
+  "seo": {
+   "titleSuffix": "Elemente — Marketing Visual Inteligente",
+   "ogImage": "vision",
+   "indexing": true
+  },
+  "logo": {
+   "main": "/assets/branding/elemente-oscuro-480.webp",
+   "retina": "/assets/branding/elemente-oscuro-960.webp",
+   "alt": "Elemente · Marketing Visual Inteligente",
+   "width": 190,
+   "isotipo": "/assets/branding/isotipo-192.webp",
+   "favicon": "/assets/branding/isotipo-32.png",
+   "invertOnLight": true
+  },
+  "header": {
+   "showCta": true,
+   "ctaLabel": "Hablemos",
+   "ctaHref": "contacto.html",
+   "menuLabel": "Menú",
+   "closeLabel": "Cerrar"
+  },
+  "nav": [
+   {
+    "label": "Estudio",
+    "href": "nosotros.html",
+    "image": "ideas",
+    "inHeader": true
+   },
+   {
+    "label": "Servicios",
+    "href": "servicios.html",
+    "image": "vision",
+    "inHeader": true
+   },
+   {
+    "label": "Universo",
+    "href": "universo-creativo.html",
+    "image": "branding",
+    "inHeader": true
+   },
+   {
+    "label": "Metodología",
+    "href": "metodologia.html",
+    "image": "process",
+    "inHeader": true
+   },
+   {
+    "label": "Insights",
+    "href": "insights.html",
+    "image": "strategy",
+    "inHeader": true
+   },
+   {
+    "label": "Contacto",
+    "href": "contacto.html",
+    "image": "stage",
+    "inHeader": false
+   }
   ],
-  [
-   "Pensamiento B2B",
-   "Priorizamos decisiones empresariales y claridad comercial."
-  ],
-  [
-   "Precisión técnica",
-   "Diseñamos pensando en aplicaciones y especificaciones reales."
-  ],
-  [
-   "Innovación visual",
-   "Integramos tecnología cuando mejora la solución."
-  ],
-  [
-   "Coherencia de marca",
-   "Construimos sistemas visuales consistentes."
+  "menu": {
+   "showServices": true,
+   "servicesTitle": "11 especialidades",
+   "showMicrosites": true,
+   "micrositesTitle": "Micrositios"
+  },
+  "footer": {
+   "kicker": "Tu siguiente paso",
+   "bigLine1": "Hablemos de",
+   "bigLine2": "tu proyecto",
+   "bigHref": "contacto.html",
+   "description": "Estudio de estrategia visual, diseño creativo, experiencias digitales y tecnología aplicada a las marcas.",
+   "col1": "Explorar",
+   "col2": "Universos",
+   "col3": "Contacto",
+   "copyright": "Elemente · Marketing Visual Inteligente",
+   "marquee": "Marketing Visual Inteligente ✳ Estrategia × Creatividad × Tecnología ✳",
+   "backToTop": "Volver arriba ↑",
+   "showMarquee": true
+  },
+  "cta": {
+   "kicker": "Iniciemos la conversación",
+   "title": "Tu próximo gran proyecto *comienza con una conversación.*",
+   "text": "Conversemos sobre los desafíos de tu marca y el valor que una solución visual bien pensada puede aportar.",
+   "buttonLabel": "Iniciar proyecto",
+   "href": "contacto.html"
+  },
+  "comments": {
+   "enabled": true,
+   "moderation": true,
+   "title": "Conversación",
+   "intro": "Comparte tu punto de vista. Los comentarios se publican después de una revisión.",
+   "buttonLabel": "Publicar comentario",
+   "emptyText": "Aún no hay comentarios. Sé el primero en comentar."
+  },
+  "contactForm": {
+   "title": "Cuéntanos tu proyecto.",
+   "hint": "Los campos marcados con * son obligatorios.",
+   "sendLabel": "Enviar mensaje",
+   "waLabel": "Enviar por WhatsApp",
+   "success": "¡Gracias! Recibimos tu mensaje y te responderemos pronto.",
+   "privacyNote": "Tu mensaje se guarda de forma privada para que el equipo de Elemente pueda responderte. También puedes enviarlo por WhatsApp.",
+   "orientationLabel": "Necesito orientación"
+  }
+ },
+ "theme": {
+  "colors": {
+   "bgDark": "#050d18",
+   "bgDark2": "#071c30",
+   "bgLight": "#eef2f6",
+   "surfaceLight": "#ffffff",
+   "accent": "#00e5e3",
+   "accentLight": "#004e8c",
+   "textOnDark": "#eaf3f8",
+   "mutedOnDark": "#94abbd",
+   "textOnLight": "#071c30",
+   "mutedOnLight": "#4b6377",
+   "buttonText": "#050d18"
+  },
+  "fonts": {
+   "display": "Inter Tight",
+   "body": "Inter",
+   "accent": "Instrument Serif",
+   "accentItalic": true
+  },
+  "typeScale": 1,
+  "headingWeight": 500,
+  "headingTracking": -0.038,
+  "radius": {
+   "button": 999,
+   "card": 14,
+   "large": 28
+  },
+  "buttons": {
+   "style": "pill",
+   "uppercase": false,
+   "showIcon": true,
+   "size": 58
+  },
+  "effects": {
+   "preloader": true,
+   "cursor": true,
+   "grain": true,
+   "smoothScroll": true,
+   "pageTransitions": true,
+   "webgl": true,
+   "magnetic": true,
+   "themeSwitch": true,
+   "parallax": true,
+   "textReveal": true,
+   "whatsappFloat": true,
+   "lens": true,
+   "marquees": true
+  },
+  "customCss": ""
+ },
+ "home": {
+  "seoTitle": "Estrategia visual, diseño y tecnología creativa",
+  "seoDescription": "Diseñamos identidades, experiencias visuales, plataformas digitales y soluciones creativas inteligentes para marcas que buscan diferenciarse.",
+  "h1": "Elemente — Estrategia visual, diseño y tecnología creativa",
+  "sections": [
+   {
+    "id": "hero",
+    "type": "hero",
+    "enabled": true,
+    "autoplay": 7,
+    "transition": 1.7,
+    "showBadge": true,
+    "badgeText": "Desliza para descubrir · Elemente ·",
+    "showCounter": true,
+    "slides": [
+     {
+      "image": "vision",
+      "label": "Visión",
+      "title": "Convertimos creatividad, estrategia y tecnología en *experiencias de marca.*",
+      "text": "Conectamos lo que tu marca es con todo lo que puede llegar a ser.",
+      "ctaHref": "servicios.html",
+      "ctaLabel": "Explorar soluciones",
+      "linkHref": "universo-creativo.html",
+      "linkLabel": "Nuestro universo"
+     },
+     {
+      "image": "strategy",
+      "label": "Estrategia",
+      "title": "La estrategia correcta cambia la *manera de crecer.*",
+      "text": "Diagnóstico, posicionamiento y dirección para decidir con claridad.",
+      "ctaHref": "servicios/consultoria-estrategica.html",
+      "ctaLabel": "Estrategia de marca",
+      "linkHref": "servicios/branding-identidad.html",
+      "linkLabel": "Branding e identidad"
+     },
+     {
+      "image": "packaging",
+      "label": "Packaging",
+      "title": "Diseñar el empaque es diseñar la *primera experiencia.*",
+      "text": "Diseño gráfico y estructural, preprensa y visualización 3D.",
+      "ctaHref": "micrositios/packaging-studio.html",
+      "ctaLabel": "Packaging Studio",
+      "linkHref": "servicios/packaging-empaques.html",
+      "linkLabel": "Ver servicio"
+     },
+     {
+      "image": "retail",
+      "label": "Retail",
+      "title": "El punto de venta también *cuenta historias.*",
+      "text": "Shopper marketing, exhibidores y espacios comerciales que comunican con intención.",
+      "ctaHref": "micrositios/retail-lab.html",
+      "ctaLabel": "Retail Lab",
+      "linkHref": "servicios/shopper-marketing.html",
+      "linkLabel": "Ver servicio"
+     },
+     {
+      "image": "events",
+      "label": "Espacios",
+      "title": "Una marca puede *convertirse en espacio.*",
+      "text": "Stands, escenografías y experiencias visuales para entornos de exhibición.",
+      "ctaHref": "micrositios/brand-spaces.html",
+      "ctaLabel": "Brand Spaces",
+      "linkHref": "servicios/experiencia-eventos.html",
+      "linkLabel": "Ver servicio"
+     },
+     {
+      "image": "digital",
+      "label": "Digital",
+      "title": "Interfaces que convierten ideas en *productos digitales.*",
+      "text": "Web, e-commerce, apps y prototipos con foco en la experiencia.",
+      "ctaHref": "servicios/desarrollo-web.html",
+      "ctaLabel": "Web y e-commerce",
+      "linkHref": "servicios/diseno-web-apps.html",
+      "linkLabel": "Apps y Web Apps"
+     }
+    ]
+   },
+   {
+    "id": "marquee-1",
+    "type": "marquee",
+    "enabled": true,
+    "variant": "hero",
+    "direction": 1,
+    "words": [
+     "Estrategia",
+     "Branding",
+     "Packaging",
+     "Retail",
+     "Digital",
+     "Inteligencia artificial",
+     "Creative technology",
+     "Espacios de marca"
+    ]
+   },
+   {
+    "id": "manifiesto",
+    "type": "manifesto",
+    "enabled": true,
+    "theme": "light",
+    "num": "01",
+    "eyebrow": "Nuestro pensamiento",
+    "title": "Pensamiento estratégico. *Expresión extraordinaria.*",
+    "text": "En Elemente entendemos que cada desafío de comunicación representa una oportunidad para construir una solución visual más estratégica. Combinamos análisis, creatividad y criterio técnico para desarrollar experiencias de marca coherentes, funcionales y pensadas para su aplicación real.",
+    "image": "/assets/images/brand-eye.webp",
+    "imageAlt": "Mirada iluminada en azul y turquesa del sistema gráfico de Elemente",
+    "caption": "Una mirada que conecta ideas.",
+    "pillarsCount": 3,
+    "buttonLabel": "Conoce Elemente",
+    "buttonHref": "nosotros.html"
+   },
+   {
+    "id": "servicios",
+    "type": "divisions",
+    "enabled": true,
+    "theme": "dark",
+    "num": "02",
+    "eyebrow": "Qué hacemos",
+    "title": "Soluciones que conectan *negocio y diseño.*",
+    "text": "Seis divisiones y once especialidades para acompañar a las marcas desde el planteamiento estratégico hasta cada aplicación visual.",
+    "linkLabel": "Todos los servicios",
+    "linkHref": "servicios.html"
+   },
+   {
+    "id": "universo",
+    "type": "explorations",
+    "enabled": true,
+    "theme": "dark",
+    "num": "03",
+    "eyebrow": "Universo creativo",
+    "title": "De la idea a su *aplicación real.*",
+    "note": "Exploraciones originales que muestran nuestras capacidades. No representan clientes ni proyectos ejecutados.",
+    "count": 5,
+    "endLabel": "Ver universo creativo",
+    "endHref": "universo-creativo.html"
+   },
+   {
+    "id": "proceso",
+    "type": "steps",
+    "enabled": true,
+    "theme": "light",
+    "num": "04",
+    "eyebrow": "Cómo trabajamos",
+    "title": "De la estrategia a la *experiencia visual.*",
+    "buttonLabel": "Nuestra metodología",
+    "buttonHref": "metodologia.html"
+   },
+   {
+    "id": "universos",
+    "type": "microsites",
+    "enabled": true,
+    "theme": "dark",
+    "num": "05",
+    "eyebrow": "Universos especializados",
+    "title": "Una misma visión. *Diferentes contextos.*",
+    "linkLabel": "Entrar al universo"
+   },
+   {
+    "id": "marquee-2",
+    "type": "marquee",
+    "enabled": true,
+    "variant": "outline",
+    "direction": -1,
+    "words": [
+     "Apps y Web Apps",
+     "Creative Technology Lab",
+     "AI Creative Studio",
+     "3D e interacción"
+    ]
+   },
+   {
+    "id": "lab",
+    "type": "lab",
+    "enabled": true,
+    "theme": "dark",
+    "num": "06",
+    "eyebrow": "Innovación con dirección creativa",
+    "title": "Tecnología que amplía *las posibilidades.*",
+    "text": "La tecnología amplía las posibilidades; la dirección creativa mantiene la intención y la coherencia.",
+    "items": [
+     {
+      "service": "diseno-web-apps",
+      "image": "digital"
+     },
+     {
+      "service": "creative-technology",
+      "image": "structure"
+     },
+     {
+      "service": "ai-creative-studio",
+      "image": "ideas"
+     }
+    ]
+   },
+   {
+    "id": "ideas",
+    "type": "insights",
+    "enabled": true,
+    "theme": "light",
+    "num": "07",
+    "eyebrow": "Pensamiento visual",
+    "title": "Ideas para *mirar más allá.*",
+    "linkLabel": "Explorar ideas",
+    "linkHref": "insights.html",
+    "count": 3
+   },
+   {
+    "id": "cta",
+    "type": "cta",
+    "enabled": true,
+    "theme": "light",
+    "useGlobal": true
+   }
   ]
- ],
- "methodology": [
-  [
-   "01",
-   "Descubrimiento",
-   "Comprendemos contexto, objetivos y necesidades."
+ },
+ "pages": {
+  "servicios": {
+   "seoTitle": "Servicios",
+   "seoDescription": "Seis divisiones y once especialidades: estrategia, branding, diseño, packaging, retail, web, apps, creative technology, IA y 3D.",
+   "kicker": "6 divisiones / 11 especialidades",
+   "title": "Ideas que evolucionan. *Experiencias que impactan.*",
+   "lead": "Estrategia, creatividad, tecnología y diseño conectados para transformar marcas, productos y negocios.",
+   "image": "vision",
+   "imageAlt": "Lente de cristal atravesada por luz turquesa",
+   "primaryLabel": "Explorar servicios",
+   "secondaryLabel": "Iniciar un proyecto",
+   "divisionsEyebrow": "Nuestro universo",
+   "divisionsTitle": "Seis formas de *conectar ideas.*",
+   "specialtiesEyebrow": "Especialidades",
+   "specialtiesTitle": "Once especialidades. *Una visión conectada.*",
+   "specialtiesText": "Selecciona una especialidad para conocer capacidades, entregables y preguntas frecuentes.",
+   "statement": "Estrategia + Diseño + Inteligencia Artificial + Tecnología. Conectamos disciplinas según el desafío de tu marca.",
+   "statementLink": "Ver exploraciones conceptuales"
+  },
+  "service": {
+   "kicker": "Servicio",
+   "requestLabel": "Solicitar propuesta",
+   "capsLink": "Ver capacidades",
+   "introEyebrow": "Enfoque",
+   "introTitle": "Diseño con una *intención comercial.*",
+   "capsEyebrow": "Capacidades",
+   "capsTitle": "Capacidades y *aplicaciones.*",
+   "capsText": "{n} capacidades que se combinan según el alcance de cada proyecto.",
+   "deliverEyebrow": "Entregables",
+   "deliverTitle": "Qué recibe *tu equipo.*",
+   "deliverNote": "Formatos, derechos de uso, revisiones y archivos editables se detallan en la propuesta comercial.",
+   "processEyebrow": "Proceso",
+   "processTitle": "Del desafío *a la solución.*",
+   "processLink": "Conoce nuestra metodología",
+   "valueEyebrow": "Valor para tu marca",
+   "valueNote": "Las imágenes muestran conceptos visuales; no se presentan como resultados comerciales de clientes.",
+   "valueLink": "Ver exploraciones conceptuales",
+   "faqEyebrow": "Preguntas frecuentes",
+   "faqTitle": "Lo que suelen *preguntarnos.*",
+   "relatedTitle": "Servicios que se complementan",
+   "prevLabel": "Anterior",
+   "nextLabel": "Siguiente servicio"
+  },
+  "universo": {
+   "seoTitle": "Universo creativo",
+   "seoDescription": "Exploraciones conceptuales de Elemente en identidad, packaging, retail, web, IA y espacios de marca.",
+   "kicker": "Galería conceptual",
+   "title": "Ideas, sistemas *y aplicaciones.*",
+   "lead": "Exploraciones creativas originales para visualizar posibles soluciones en identidad, packaging, retail, web y espacios de marca.",
+   "note": "Todas las composiciones de esta galería son ilustraciones conceptuales. No son casos de éxito ni proyectos realizados para terceros.",
+   "showFilters": true,
+   "micrositesEyebrow": "Experiencias especializadas",
+   "micrositesTitle": "Conoce *cada universo.*"
+  },
+  "exploration": {
+   "kicker": "Exploración conceptual",
+   "purposeEyebrow": "Propósito de la exploración",
+   "note": "Visualización original ilustrativa de capacidades. No constituye un caso real ni garantiza una ejecución específica.",
+   "serviceLabel": "Conoce el servicio",
+   "prevLabel": "Anterior",
+   "nextLabel": "Siguiente exploración"
+  },
+  "microsite": {
+   "primaryLabel": "Hablemos de tu proyecto",
+   "processLink": "Cómo lo pensamos",
+   "introEyebrow": "Un universo, muchas aplicaciones",
+   "processEyebrow": "Desarrollo conceptual",
+   "processTitle": "Cómo *lo pensamos.*",
+   "appsEyebrow": "Posibles aplicaciones",
+   "appsTitle": "Lo visual cobra sentido *en contexto.*",
+   "appsCaption": "Estudio visual / aplicación conceptual",
+   "appsNote": "Se trata de capacidades disponibles, no de una promesa de alcance automático.",
+   "serviceLabel": "Ver servicio y capacidades",
+   "ctaTitle": "Llevemos tu marca *al siguiente nivel.*"
+  },
+  "nosotros": {
+   "seoTitle": "Estudio",
+   "seoDescription": "Elemente: consultoría estratégica y diseño visual que transforma objetivos empresariales en soluciones creativas coherentes.",
+   "kicker": "Elemente — Estudio creativo",
+   "title": "La inteligencia detrás *de lo visual.*",
+   "lead": "Somos una propuesta de consultoría estratégica y diseño visual que transforma objetivos empresariales en soluciones creativas coherentes.",
+   "image": "ideas",
+   "imageAlt": "Universo Elemente: exploración visual",
+   "introEyebrow": "Lo que nos mueve",
+   "introTitle": "Ver antes de crear. *Comprender antes de diseñar.*",
+   "introParagraphs": [
+    "Creemos en una creatividad que parte del contexto del negocio, se construye con criterio visual y puede trasladarse a soportes reales.",
+    "Entendemos el diseño como una herramienta de comunicación, diferenciación y experiencia. Por eso integramos consultoría, identidad, comunicación gráfica, empaques, retail y experiencia digital."
+   ],
+   "valuesEyebrow": "Nuestra forma de pensar",
+   "valuesTitle": "Creatividad con *criterio de negocio.*",
+   "marquee": [
+    "Visión",
+    "Observación",
+    "Análisis",
+    "Creatividad"
+   ],
+   "identityEyebrow": "Nuestra identidad",
+   "identityTitle": "Una perspectiva *diferente.*",
+   "identityImage": "/assets/branding/elemente-logo-original.jpg",
+   "identityParagraphs": [
+    "El isotipo original de Elemente, con su silueta semejante a un ojo, inspira nuestra narrativa de visión, observación, análisis y creatividad.",
+    "Su reinterpretación conceptual en el sitio nunca reemplaza ni altera el logotipo de la marca."
+   ]
+  },
+  "metodologia": {
+   "seoTitle": "Metodología",
+   "seoDescription": "Un proceso consultivo de siete etapas: descubrimiento, diagnóstico, concepto, diseño, validación, entrega y aprendizaje.",
+   "kicker": "Metodología",
+   "title": "De la estrategia a la *experiencia visual.*",
+   "lead": "Un proceso consultivo organizado en siete etapas, adaptable al alcance real de cada proyecto.",
+   "image": "process",
+   "imageAlt": "Plano y volumen: exploración visual del proceso",
+   "stepsEyebrow": "Así construimos valor",
+   "stepsTitle": "Un buen resultado empieza con *buenas preguntas.*",
+   "stepLabel": "Etapa",
+   "validateEyebrow": "Lo que validamos",
+   "validateTitle": "La creatividad se comprueba *en su contexto.*",
+   "validateParagraphs": [
+    "Revisamos coherencia de marca, jerarquía, legibilidad, formatos, especificaciones y pertinencia comercial antes de cerrar cada solución.",
+    "La fabricación, impresión, montaje o ejecución de terceros se incluye únicamente si está expresamente acordada en la propuesta comercial."
+   ]
+  },
+  "insights": {
+   "seoTitle": "Insights",
+   "seoDescription": "Ideas de Elemente sobre estrategia, diseño visual, packaging, retail, producto digital, IA y visualización 3D.",
+   "kicker": "Ideas y conocimiento",
+   "title": "Diseñar también *es pensar.*",
+   "lead": "Reflexiones sobre estrategia, diseño visual, empaques, tecnología y experiencias en el punto de venta.",
+   "featuredLabel": "Destacado",
+   "readLabel": "Leer artículo"
+  },
+  "article": {
+   "relatedLabel": "Servicio relacionado",
+   "backLabel": "Volver",
+   "allLabel": "Todos los artículos",
+   "nextLabel": "Siguiente artículo"
+  },
+  "contacto": {
+   "seoTitle": "Contacto",
+   "seoDescription": "Hablemos de tu próximo proyecto de estrategia visual, branding, packaging, retail o experiencia digital.",
+   "kicker": "Contacto",
+   "title": "Hablemos de tu *próximo proyecto.*",
+   "lead": "Cuéntanos qué necesita tu empresa. Transformemos ese desafío en una solución visual inteligente.",
+   "infoEyebrow": "Iniciemos la conversación",
+   "infoTitle": "Una buena idea empieza *por escucharte.*",
+   "infoText": "Comparte los objetivos de tu empresa, el contexto y las soluciones que estás buscando.",
+   "note": "La disponibilidad y los tiempos de respuesta se coordinan directamente durante el contacto."
+  },
+  "privacidad": {
+   "seoTitle": "Política de privacidad",
+   "seoDescription": "Información sobre el tratamiento de datos para solicitudes de contacto con Elemente.",
+   "kicker": "Legal",
+   "title": "Política de privacidad.",
+   "lead": "Información preliminar sobre el tratamiento de datos para solicitudes de contacto.",
+   "status": "Estado: documento preliminar. Esta política debe ser revisada y completada con la información jurídica de la entidad responsable.",
+   "blocks": [
+    {
+     "title": "1. Responsable y contacto",
+     "text": "Marca: Elemente. Correo de atención: elemente.digital@gmail.com. Pendiente: razón social, RUC, domicilio del responsable y contacto para ejercicio de derechos."
+    },
+    {
+     "title": "2. Datos tratados",
+     "text": "El formulario de contacto recoge nombre, correo electrónico, empresa (opcional), servicio de interés y descripción del proyecto. Los comentarios en artículos recogen nombre, correo (no se publica) y el texto del comentario."
+    },
+    {
+     "title": "3. Finalidad y conservación",
+     "text": "Atender la consulta, moderar comentarios y preparar una respuesta o propuesta comercial a solicitud del interesado. Pendiente: determinar y publicar plazos de conservación y base legal conforme a la normativa aplicable."
+    },
+    {
+     "title": "4. Destinatarios y proveedores",
+     "text": "Los datos se almacenan en la infraestructura de Cloudflare que sirve este sitio y solo son accesibles para el equipo de Elemente. Si eliges WhatsApp, el mensaje se procesa a través de ese servicio."
+    },
+    {
+     "title": "5. Derechos",
+     "text": "Para consultar, rectificar o eliminar tus datos, escribe a elemente.digital@gmail.com. La versión definitiva detallará los mecanismos y plazos aplicables."
+    },
+    {
+     "title": "6. Cookies y cambios",
+     "text": "Este sitio no utiliza cookies de analítica ni publicidad. Usa almacenamiento de sesión para recordar si ya viste la animación de entrada y registra visitas de forma anónima y agregada. La política puede actualizarse cuando se completen los requisitos legales."
+    }
+   ]
+  },
+  "notFound": {
+   "code": "404",
+   "title": "Esta página *no está aquí.*",
+   "text": "Pero siempre hay una nueva perspectiva desde donde comenzar.",
+   "primaryLabel": "Volver al inicio",
+   "secondaryLabel": "Ver servicios"
+  }
+ },
+ "customPages": [],
+ "portfolio": {
+  "filters": [
+   {
+    "key": "branding",
+    "label": "Branding"
+   },
+   {
+    "key": "grafico",
+    "label": "Diseño gráfico"
+   },
+   {
+    "key": "packaging",
+    "label": "Packaging"
+   },
+   {
+    "key": "retail",
+    "label": "Retail"
+   },
+   {
+    "key": "digital",
+    "label": "Web"
+   },
+   {
+    "key": "ux",
+    "label": "UX/UI"
+   },
+   {
+    "key": "ai",
+    "label": "AI Visuals"
+   },
+   {
+    "key": "technology",
+    "label": "Creative Technology"
+   },
+   {
+    "key": "3d",
+    "label": "Visualización 3D"
+   },
+   {
+    "key": "eventos",
+    "label": "Eventos"
+   }
   ],
-  [
-   "02",
-   "Diagnóstico",
-   "Analizamos oportunidades, desafíos y restricciones."
-  ],
-  [
-   "03",
-   "Concepto",
-   "Definimos una dirección creativa y estratégica."
-  ],
-  [
-   "04",
-   "Diseño",
-   "Transformamos el concepto en soluciones visuales."
-  ],
-  [
-   "05",
-   "Validación",
-   "Revisamos coherencia, legibilidad y viabilidad."
-  ],
-  [
-   "06",
-   "Entrega",
-   "Preparamos archivos y especificaciones acordadas."
-  ],
-  [
-   "07",
-   "Aprendizaje",
-   "Identificamos oportunidades de mejora con los datos disponibles."
+  "extras": [
+   {
+    "href": "servicios/ai-creative-studio.html",
+    "image": "ideas",
+    "tag": "AI Visuals · Concepto creativo",
+    "title": "AI Creative Studio",
+    "desc": "Exploramos nuevas posibilidades de imagen con inteligencia artificial, dirección de arte y criterio profesional.",
+    "categories": "ai"
+   },
+   {
+    "href": "servicios/creative-technology.html",
+    "image": "structure",
+    "tag": "Creative Technology · Concepto creativo",
+    "title": "Creative Technology Lab",
+    "desc": "Desarrollamos herramientas especializadas para simplificar tareas de diseño, revisión gráfica y configuración visual.",
+    "categories": "technology"
+   }
   ]
- ],
+ },
  "divisions": [
   {
    "title": "Strategy & Brand",
@@ -76,7 +654,8 @@
    "links": [
     "consultoria-estrategica",
     "branding-identidad"
-   ]
+   ],
+   "icon": "target"
   },
   {
    "title": "Creative & AI Studio",
@@ -85,7 +664,8 @@
    "links": [
     "diseno-comunicacion",
     "ai-creative-studio"
-   ]
+   ],
+   "icon": "design"
   },
   {
    "title": "Packaging & Retail",
@@ -94,7 +674,8 @@
    "links": [
     "packaging-empaques",
     "shopper-marketing"
-   ]
+   ],
+   "icon": "box"
   },
   {
    "title": "Web & Digital Products",
@@ -103,7 +684,8 @@
    "links": [
     "desarrollo-web",
     "diseno-web-apps"
-   ]
+   ],
+   "icon": "screen"
   },
   {
    "title": "Creative Technology",
@@ -112,7 +694,8 @@
    "links": [
     "creative-technology",
     "visualizacion-3d-interactiva"
-   ]
+   ],
+   "icon": "bulb"
   },
   {
    "title": "Brand Experiences",
@@ -120,7 +703,8 @@
    "visual": "events",
    "links": [
     "experiencia-eventos"
-   ]
+   ],
+   "icon": "space"
   }
  ],
  "services": [
@@ -166,14 +750,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Qué necesitamos para empezar?",
-     "Objetivos, contexto comercial y recursos actuales de la marca. Acordamos el alcance del diagnóstico antes de iniciar."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Qué necesitamos para empezar?",
+     "a": "Objetivos, contexto comercial y recursos actuales de la marca. Acordamos el alcance del diagnóstico antes de iniciar."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "branding-identidad",
@@ -225,14 +809,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Podemos conservar parte de la identidad actual?",
-     "Sí. La auditoría permite decidir qué elementos conservar y cuáles evolucionar, sin perder reconocimiento."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Podemos conservar parte de la identidad actual?",
+     "a": "Sí. La auditoría permite decidir qué elementos conservar y cuáles evolucionar, sin perder reconocimiento."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "diseno-comunicacion",
@@ -284,14 +868,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Incluye impresión?",
-     "La entrega se centra en diseño y archivos. Los requisitos de impresión se coordinan en el brief y cualquier producción se cotiza por separado."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Incluye impresión?",
+     "a": "La entrega se centra en diseño y archivos. Los requisitos de impresión se coordinan en el brief y cualquier producción se cotiza por separado."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "packaging-empaques",
@@ -343,14 +927,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Un render valida la fabricación?",
-     "No. Los planos y materiales requieren revisión técnica y pruebas físicas con el fabricante antes de producir."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Un render valida la fabricación?",
+     "a": "No. Los planos y materiales requieren revisión técnica y pruebas físicas con el fabricante antes de producir."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "shopper-marketing",
@@ -404,14 +988,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Incluye fabricación e instalación?",
-     "El servicio se enfoca en estrategia y diseño visual. La fabricación e instalación no se incluyen de forma automática."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Incluye fabricación e instalación?",
+     "a": "El servicio se enfoca en estrategia y diseño visual. La fabricación e instalación no se incluyen de forma automática."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "desarrollo-web",
@@ -468,14 +1052,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Qué requiere la publicación?",
-     "Dominio, hosting y las credenciales de las integraciones contratadas. Esas dependencias se especifican en la propuesta."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Qué requiere la publicación?",
+     "a": "Dominio, hosting y las credenciales de las integraciones contratadas. Esas dependencias se especifican en la propuesta."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "experiencia-eventos",
@@ -526,14 +1110,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Incluye organización del evento?",
-     "No incluye logística, montaje, cobertura, relaciones públicas, networking ni coordinación operativa."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Incluye organización del evento?",
+     "a": "No incluye logística, montaje, cobertura, relaciones públicas, networking ni coordinación operativa."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "diseno-web-apps"
@@ -587,14 +1171,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿El prototipo es una aplicación terminada?",
-     "No. Un prototipo valida la experiencia. El desarrollo de un MVP funcional se define y contrata con un alcance específico."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿El prototipo es una aplicación terminada?",
+     "a": "No. Un prototipo valida la experiencia. El desarrollo de un MVP funcional se define y contrata con un alcance específico."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "creative-technology",
@@ -645,14 +1229,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Funcionará en cualquier software?",
-     "La compatibilidad se valida para aplicaciones, versiones y sistemas concretos. La viabilidad técnica se evalúa antes del desarrollo."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Funcionará en cualquier software?",
+     "a": "La compatibilidad se valida para aplicaciones, versiones y sistemas concretos. La viabilidad técnica se evalúa antes del desarrollo."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "ai-creative-studio",
@@ -704,19 +1288,20 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Cómo se mantiene el criterio de marca?",
-     "Cada imagen pasa por selección, revisión y ajustes de dirección de arte. La IA acompaña el proceso creativo profesional."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Cómo se mantiene el criterio de marca?",
+     "a": "Cada imagen pasa por selección, revisión y ajustes de dirección de arte. La IA acompaña el proceso creativo profesional."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "visualizacion-3d-interactiva",
     "diseno-web-apps"
-   ]
+   ],
+   "heroImage": "ideas"
   },
   {
    "num": 11,
@@ -763,14 +1348,14 @@
     "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
    },
    "faq": [
-    [
-     "¿Incluye archivos 3D editables?",
-     "Los formatos, licencias y archivos de entrega se acuerdan expresamente según el uso, el render o la experiencia interactiva contratada."
-    ],
-    [
-     "¿Cómo se define el presupuesto y el plazo?",
-     "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    ]
+    {
+     "q": "¿Incluye archivos 3D editables?",
+     "a": "Los formatos, licencias y archivos de entrega se acuerdan expresamente según el uso, el render o la experiencia interactiva contratada."
+    },
+    {
+     "q": "¿Cómo se define el presupuesto y el plazo?",
+     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+    }
    ],
    "related": [
     "consultoria-estrategica",
@@ -792,7 +1377,8 @@
     "Aplicaciones conceptuales multiformato"
    ],
    "num": "01",
-   "h2": "Del concepto a las posibilidades."
+   "h2": "Del concepto a las posibilidades.",
+   "categories": "branding grafico"
   },
   {
    "slug": "packaging-en-contexto",
@@ -807,7 +1393,8 @@
     "Presentación conceptual de línea"
    ],
    "num": "02",
-   "h2": "Del concepto a las posibilidades."
+   "h2": "Del concepto a las posibilidades.",
+   "categories": "packaging"
   },
   {
    "slug": "retail-que-conecta",
@@ -822,7 +1409,8 @@
     "Recorrido y jerarquía de categorías"
    ],
    "num": "03",
-   "h2": "Del concepto a las posibilidades."
+   "h2": "Del concepto a las posibilidades.",
+   "categories": "retail"
   },
   {
    "slug": "experiencia-digital",
@@ -837,7 +1425,8 @@
     "Recorridos de conversión"
    ],
    "num": "04",
-   "h2": "Del concepto a las posibilidades."
+   "h2": "Del concepto a las posibilidades.",
+   "categories": "digital ux"
   },
   {
    "slug": "espacios-de-marca",
@@ -852,7 +1441,8 @@
     "Renders y vistas de aplicación"
    ],
    "num": "05",
-   "h2": "Del concepto a las posibilidades."
+   "h2": "Del concepto a las posibilidades.",
+   "categories": "eventos 3d"
   }
  ],
  "microsites": [
@@ -864,54 +1454,32 @@
    "desc": "Un recorrido por las capacidades de Elemente en diseño gráfico y estructural de empaques, preprensa y visualización 3D.",
    "visual": "packaging",
    "service": "packaging-empaques",
-   "blocks": [
-    [
-     "01 — CONCEPTO",
-     "Partimos del producto, su contexto comercial, categoría, diferenciación y jerarquía de comunicación."
-    ],
-    [
-     "02 — ESTRUCTURA",
-     "Exploramos formatos, medidas, troqueles, materiales y requerimientos para presentar opciones viables."
-    ],
-    [
-     "03 — SISTEMA GRÁFICO",
-     "Diseñamos la arquitectura visual del empaque y su consistencia en familias de productos."
-    ],
-    [
-     "04 — VISUALIZACIÓN",
-     "Representamos el empaque mediante mockups y visualizaciones que facilitan evaluación y aprobación."
-    ],
-    [
-     "05 — ARTE FINAL",
-     "Preparamos especificaciones y archivos para el proceso de producción acordado."
-    ]
-   ],
    "h2": "El diseño que convierte un producto en una experiencia de marca.",
    "intro": [
     "Integramos diferenciación visual, comunicación comercial y criterios técnicos de producción para desarrollar empaques coherentes con el producto.",
     "Empaques pensados para destacar, informar y pasar del concepto a la producción."
    ],
    "steps": [
-    [
-     "CONCEPTO",
-     "Partimos del producto, su contexto comercial, categoría, diferenciación y jerarquía de comunicación."
-    ],
-    [
-     "ESTRUCTURA",
-     "Exploramos formatos, medidas, troqueles, materiales y requerimientos para presentar opciones viables."
-    ],
-    [
-     "SISTEMA GRÁFICO",
-     "Diseñamos la arquitectura visual del empaque y su consistencia en familias de productos."
-    ],
-    [
-     "VISUALIZACIÓN",
-     "Representamos el empaque mediante mockups y visualizaciones que facilitan evaluación y aprobación."
-    ],
-    [
-     "ARTE FINAL",
-     "Preparamos especificaciones y archivos para el proceso de producción acordado."
-    ]
+    {
+     "title": "Concepto",
+     "text": "Partimos del producto, su contexto comercial, categoría, diferenciación y jerarquía de comunicación."
+    },
+    {
+     "title": "Estructura",
+     "text": "Exploramos formatos, medidas, troqueles, materiales y requerimientos para presentar opciones viables."
+    },
+    {
+     "title": "Sistema gráfico",
+     "text": "Diseñamos la arquitectura visual del empaque y su consistencia en familias de productos."
+    },
+    {
+     "title": "Visualización",
+     "text": "Representamos el empaque mediante mockups y visualizaciones que facilitan evaluación y aprobación."
+    },
+    {
+     "title": "Arte final",
+     "text": "Preparamos especificaciones y archivos para el proceso de producción acordado."
+    }
    ],
    "apps_title": "Packaging y empaques",
    "apps": [
@@ -922,7 +1490,8 @@
     "Preprensa y acabados gráficos",
     "Visualización 3D y mockups"
    ],
-   "space_visual": "structure"
+   "space_visual": "structure",
+   "label": "Packaging"
   },
   {
    "slug": "retail-lab",
@@ -932,54 +1501,32 @@
    "desc": "Shopper marketing, exhibidores, material POP y espacios comerciales diseñados para comunicar con intención.",
    "visual": "retail",
    "service": "shopper-marketing",
-   "blocks": [
-    [
-     "01 — CONTEXTO",
-     "Entendemos el espacio, la categoría, el comprador y las necesidades de exhibición."
-    ],
-    [
-     "02 — VISIBILIDAD",
-     "Definimos jerarquías visuales, mensajes y recursos de identificación comercial."
-    ],
-    [
-     "03 — DISEÑO",
-     "Conceptualizamos exhibidores, cabeceras, displays, vitrinas y revestimientos."
-    ],
-    [
-     "04 — SIMULACIÓN",
-     "Visualizamos aplicaciones y distribución mediante composiciones, planos y renders."
-    ],
-    [
-     "05 — PRODUCCIÓN",
-     "Entregamos criterios visuales y especificaciones de diseño según el alcance del proyecto."
-    ]
-   ],
    "h2": "Diseñamos experiencias que destacan donde se decide la compra.",
    "intro": [
     "Transformamos espacios comerciales en experiencias visuales que mejoran la presentación, visibilidad y comunicación de marcas y productos.",
     "Soluciones visuales para convertir el punto de venta en un contacto de marca coherente y atractivo."
    ],
    "steps": [
-    [
-     "CONTEXTO",
-     "Entendemos el espacio, la categoría, el comprador y las necesidades de exhibición."
-    ],
-    [
-     "VISIBILIDAD",
-     "Definimos jerarquías visuales, mensajes y recursos de identificación comercial."
-    ],
-    [
-     "DISEÑO",
-     "Conceptualizamos exhibidores, cabeceras, displays, vitrinas y revestimientos."
-    ],
-    [
-     "SIMULACIÓN",
-     "Visualizamos aplicaciones y distribución mediante composiciones, planos y renders."
-    ],
-    [
-     "PRODUCCIÓN",
-     "Entregamos criterios visuales y especificaciones de diseño según el alcance del proyecto."
-    ]
+    {
+     "title": "Contexto",
+     "text": "Entendemos el espacio, la categoría, el comprador y las necesidades de exhibición."
+    },
+    {
+     "title": "Visibilidad",
+     "text": "Definimos jerarquías visuales, mensajes y recursos de identificación comercial."
+    },
+    {
+     "title": "Diseño",
+     "text": "Conceptualizamos exhibidores, cabeceras, displays, vitrinas y revestimientos."
+    },
+    {
+     "title": "Simulación",
+     "text": "Visualizamos aplicaciones y distribución mediante composiciones, planos y renders."
+    },
+    {
+     "title": "Producción",
+     "text": "Entregamos criterios visuales y especificaciones de diseño según el alcance del proyecto."
+    }
    ],
    "apps_title": "Shopper marketing",
    "apps": [
@@ -990,7 +1537,8 @@
     "Planogramas y revestimientos",
     "Soluciones para supermercados y farmacias"
    ],
-   "space_visual": "retail-space"
+   "space_visual": "retail-space",
+   "label": "Retail"
   },
   {
    "slug": "brand-spaces",
@@ -1000,54 +1548,32 @@
    "desc": "Diseño conceptual de stands, escenografías y experiencias visuales para entornos corporativos y de exhibición.",
    "visual": "events",
    "service": "experiencia-eventos",
-   "blocks": [
-    [
-     "01 — IDEA RECTORA",
-     "Definimos el concepto creativo que conecta marca, mensaje y experiencia."
-    ],
-    [
-     "02 — LENGUAJE GRÁFICO",
-     "Construimos el key visual y su adaptación a múltiples superficies."
-    ],
-    [
-     "03 — ESPACIO",
-     "Desarrollamos distribución visual, stand, exhibición y señalización conceptual."
-    ],
-    [
-     "04 — VISUALIZACIÓN",
-     "Creamos vistas y renders para comunicar la propuesta de manera precisa."
-    ],
-    [
-     "05 — ESPECIFICACIONES",
-     "Entregamos los planos gráficos y artes acordados; sin operación ni montaje del evento."
-    ]
-   ],
    "h2": "Convertimos espacios en experiencias visuales de marca.",
    "intro": [
     "Conceptualizamos y diseñamos entornos visuales para ferias, congresos, exposiciones y experiencias corporativas; sin gestión operativa del evento.",
     "Presencia de marca coherente en escenarios, soportes y espacios de exhibición."
    ],
    "steps": [
-    [
-     "IDEA RECTORA",
-     "Definimos el concepto creativo que conecta marca, mensaje y experiencia."
-    ],
-    [
-     "LENGUAJE GRÁFICO",
-     "Construimos el key visual y su adaptación a múltiples superficies."
-    ],
-    [
-     "ESPACIO",
-     "Desarrollamos distribución visual, stand, exhibición y señalización conceptual."
-    ],
-    [
-     "VISUALIZACIÓN",
-     "Creamos vistas y renders para comunicar la propuesta de manera precisa."
-    ],
-    [
-     "ESPECIFICACIONES",
-     "Entregamos los planos gráficos y artes acordados; sin operación ni montaje del evento."
-    ]
+    {
+     "title": "Idea rectora",
+     "text": "Definimos el concepto creativo que conecta marca, mensaje y experiencia."
+    },
+    {
+     "title": "Lenguaje gráfico",
+     "text": "Construimos el key visual y su adaptación a múltiples superficies."
+    },
+    {
+     "title": "Espacio",
+     "text": "Desarrollamos distribución visual, stand, exhibición y señalización conceptual."
+    },
+    {
+     "title": "Visualización",
+     "text": "Creamos vistas y renders para comunicar la propuesta de manera precisa."
+    },
+    {
+     "title": "Especificaciones",
+     "text": "Entregamos los planos gráficos y artes acordados; sin operación ni montaje del evento."
+    }
    ],
    "apps_title": "Experiencias en eventos",
    "apps": [
@@ -1058,7 +1584,8 @@
     "Modelado 3D y renders",
     "Planos y especificaciones visuales"
    ],
-   "space_visual": "stage"
+   "space_visual": "stage",
+   "label": "Eventos"
   }
  ],
  "articles": [
@@ -1069,20 +1596,21 @@
    "tag": "ESTRATEGIA / IDEAS",
    "visual": "strategy",
    "body": [
-    [
-     "Diseñar con un objetivo",
-     "Una solución visual eficaz nace de una pregunta concreta: ¿qué necesita comprender, sentir o hacer el público? El diseño organiza las respuestas en mensajes y experiencias."
-    ],
-    [
-     "Un brief que ayuda a decidir",
-     "Objetivo, audiencia, contexto de uso y criterio de éxito permiten evaluar propuestas con argumentos, no únicamente con preferencias estéticas."
-    ],
-    [
-     "De la visión a la aplicación",
-     "Una misma dirección estratégica debe poder traducirse a branding, packaging, retail o web sin perder la coherencia de marca."
-    ]
+    {
+     "title": "Diseñar con un objetivo",
+     "text": "Una solución visual eficaz nace de una pregunta concreta: ¿qué necesita comprender, sentir o hacer el público? El diseño organiza las respuestas en mensajes y experiencias."
+    },
+    {
+     "title": "Un brief que ayuda a decidir",
+     "text": "Objetivo, audiencia, contexto de uso y criterio de éxito permiten evaluar propuestas con argumentos, no únicamente con preferencias estéticas."
+    },
+    {
+     "title": "De la visión a la aplicación",
+     "text": "Una misma dirección estratégica debe poder traducirse a branding, packaging, retail o web sin perder la coherencia de marca."
+    }
    ],
-   "service": "consultoria-estrategica"
+   "service": "consultoria-estrategica",
+   "comments": true
   },
   {
    "slug": "packaging-entre-diseno-y-produccion",
@@ -1091,20 +1619,21 @@
    "tag": "PACKAGING / IDEAS",
    "visual": "packaging",
    "body": [
-    [
-     "Jerarquía en el punto de contacto",
-     "Marca, variante, beneficio e información obligatoria compiten por atención. Organizar estos elementos desde el inicio es fundamental."
-    ],
-    [
-     "Forma y material importan",
-     "Troqueles, sustratos, acabados y métodos de impresión condicionan tanto la experiencia visual como la viabilidad técnica."
-    ],
-    [
-     "Visualizar antes de fabricar",
-     "Los prototipos, mockups y planos de producción facilitan revisiones y permiten anticipar inconsistencias."
-    ]
+    {
+     "title": "Jerarquía en el punto de contacto",
+     "text": "Marca, variante, beneficio e información obligatoria compiten por atención. Organizar estos elementos desde el inicio es fundamental."
+    },
+    {
+     "title": "Forma y material importan",
+     "text": "Troqueles, sustratos, acabados y métodos de impresión condicionan tanto la experiencia visual como la viabilidad técnica."
+    },
+    {
+     "title": "Visualizar antes de fabricar",
+     "text": "Los prototipos, mockups y planos de producción facilitan revisiones y permiten anticipar inconsistencias."
+    }
    ],
-   "service": "packaging-empaques"
+   "service": "packaging-empaques",
+   "comments": true
   },
   {
    "slug": "shopper-marketing-visual",
@@ -1113,20 +1642,21 @@
    "tag": "RETAIL / IDEAS",
    "visual": "retail",
    "body": [
-    [
-     "Contexto real de compra",
-     "La ubicación, distancia de lectura, recorrido del comprador y otras marcas condicionan las decisiones de diseño."
-    ],
-    [
-     "Sistemas más allá de una pieza",
-     "Exhibidores, cenefas, vitrinas y señalética deben trabajar juntos como un sistema visual coherente."
-    ],
-    [
-     "De concepto a implementación",
-     "Un diseño bien planteado facilita la posterior elaboración de especificaciones gráficas y validación técnica."
-    ]
+    {
+     "title": "Contexto real de compra",
+     "text": "La ubicación, distancia de lectura, recorrido del comprador y otras marcas condicionan las decisiones de diseño."
+    },
+    {
+     "title": "Sistemas más allá de una pieza",
+     "text": "Exhibidores, cenefas, vitrinas y señalética deben trabajar juntos como un sistema visual coherente."
+    },
+    {
+     "title": "De concepto a implementación",
+     "text": "Un diseño bien planteado facilita la posterior elaboración de especificaciones gráficas y validación técnica."
+    }
    ],
-   "service": "shopper-marketing"
+   "service": "shopper-marketing",
+   "comments": true
   },
   {
    "slug": "del-prototipo-al-mvp",
@@ -1135,16 +1665,17 @@
    "tag": "Diseño y tecnología",
    "visual": "digital",
    "body": [
-    [
-     "Plantear la pregunta correcta.",
-     "Define primero la tarea principal del usuario. Dibuja el recorrido, comprueba dónde encuentra obstáculos y prioriza las funciones que permiten completar esa tarea. Una interfaz atractiva necesita además reglas claras, estados de error y una navegación comprensible."
-    ],
-    [
-     "Del concepto a la aplicación.",
-     "El alcance debe indicar qué se valida, qué se construye y qué depende de servicios externos. Autenticación, pagos, datos y geolocalización necesitan pruebas específicas antes de presentar un producto como listo para operar."
-    ]
+    {
+     "title": "Plantear la pregunta correcta.",
+     "text": "Define primero la tarea principal del usuario. Dibuja el recorrido, comprueba dónde encuentra obstáculos y prioriza las funciones que permiten completar esa tarea. Una interfaz atractiva necesita además reglas claras, estados de error y una navegación comprensible."
+    },
+    {
+     "title": "Del concepto a la aplicación.",
+     "text": "El alcance debe indicar qué se valida, qué se construye y qué depende de servicios externos. Autenticación, pagos, datos y geolocalización necesitan pruebas específicas antes de presentar un producto como listo para operar."
+    }
    ],
-   "service": "diseno-web-apps"
+   "service": "diseno-web-apps",
+   "comments": true
   },
   {
    "slug": "ia-con-direccion-de-arte",
@@ -1153,16 +1684,17 @@
    "tag": "Diseño y tecnología",
    "visual": "ideas",
    "body": [
-    [
-     "Plantear la pregunta correcta.",
-     "Un brief preciso define el mensaje, el producto, el contexto y los elementos de identidad. La selección de referencias y la curaduría permiten evaluar qué imágenes aportan a ese objetivo y cuáles deben descartarse."
-    ],
-    [
-     "Del concepto a la aplicación.",
-     "Antes de publicar, revisa proporciones, detalles del producto, texto, derechos de uso y coherencia entre formatos. El criterio profesional dirige las herramientas y establece qué resultado merece representar a la marca."
-    ]
+    {
+     "title": "Plantear la pregunta correcta.",
+     "text": "Un brief preciso define el mensaje, el producto, el contexto y los elementos de identidad. La selección de referencias y la curaduría permiten evaluar qué imágenes aportan a ese objetivo y cuáles deben descartarse."
+    },
+    {
+     "title": "Del concepto a la aplicación.",
+     "text": "Antes de publicar, revisa proporciones, detalles del producto, texto, derechos de uso y coherencia entre formatos. El criterio profesional dirige las herramientas y establece qué resultado merece representar a la marca."
+    }
    ],
-   "service": "ai-creative-studio"
+   "service": "ai-creative-studio",
+   "comments": true
   },
   {
    "slug": "visualizacion-3d-para-decidir",
@@ -1171,16 +1703,74 @@
    "tag": "Diseño y tecnología",
    "visual": "structure",
    "body": [
-    [
-     "Plantear la pregunta correcta.",
-     "Distingue una imagen conceptual de una representación técnica. Las proporciones, el material y la iluminación deben responder al uso previsto: presentación comercial, evaluación de alternativas o visualización interactiva."
-    ],
-    [
-     "Del concepto a la aplicación.",
-     "La visualización no reemplaza las pruebas de fabricación. Un empaque o exhibidor necesita validar dimensiones, tolerancias, resistencia y armado con el proveedor. La escena digital facilita la conversación, pero no certifica el producto."
-    ]
+    {
+     "title": "Plantear la pregunta correcta.",
+     "text": "Distingue una imagen conceptual de una representación técnica. Las proporciones, el material y la iluminación deben responder al uso previsto: presentación comercial, evaluación de alternativas o visualización interactiva."
+    },
+    {
+     "title": "Del concepto a la aplicación.",
+     "text": "La visualización no reemplaza las pruebas de fabricación. Un empaque o exhibidor necesita validar dimensiones, tolerancias, resistencia y armado con el proveedor. La escena digital facilita la conversación, pero no certifica el producto."
+    }
    ],
-   "service": "visualizacion-3d-interactiva"
+   "service": "visualizacion-3d-interactiva",
+   "comments": true
   }
- ]
+ ],
+ "methodology": [
+  {
+   "title": "Descubrimiento",
+   "text": "Comprendemos contexto, objetivos y necesidades."
+  },
+  {
+   "title": "Diagnóstico",
+   "text": "Analizamos oportunidades, desafíos y restricciones."
+  },
+  {
+   "title": "Concepto",
+   "text": "Definimos una dirección creativa y estratégica."
+  },
+  {
+   "title": "Diseño",
+   "text": "Transformamos el concepto en soluciones visuales."
+  },
+  {
+   "title": "Validación",
+   "text": "Revisamos coherencia, legibilidad y viabilidad."
+  },
+  {
+   "title": "Entrega",
+   "text": "Preparamos archivos y especificaciones acordadas."
+  },
+  {
+   "title": "Aprendizaje",
+   "text": "Identificamos oportunidades de mejora con los datos disponibles."
+  }
+ ],
+ "differentiators": [
+  {
+   "title": "Estrategia antes de estética",
+   "text": "Cada solución responde a un desafío concreto."
+  },
+  {
+   "title": "Visión integral",
+   "text": "Conectamos identidad, comunicación, empaque, retail y digital."
+  },
+  {
+   "title": "Pensamiento B2B",
+   "text": "Priorizamos decisiones empresariales y claridad comercial."
+  },
+  {
+   "title": "Precisión técnica",
+   "text": "Diseñamos pensando en aplicaciones y especificaciones reales."
+  },
+  {
+   "title": "Innovación visual",
+   "text": "Integramos tecnología cuando mejora la solución."
+  },
+  {
+   "title": "Coherencia de marca",
+   "text": "Construimos sistemas visuales consistentes."
+  }
+ ],
+ "icons": []
 }

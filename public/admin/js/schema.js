@@ -1,0 +1,245 @@
+/* Elemente CMS — esquemas de edición.
+   Cada campo: { key, label, type, help, ... }. Tipos: text, textarea, title,
+   number, range, color, toggle, select, image, icon, link, strings, list,
+   group, service, services, tags, font, code, slug, radio. */
+
+const T = (key, label, help, extra = {}) => ({ key, label, type: 'text', help, ...extra });
+const TA = (key, label, help, extra = {}) => ({ key, label, type: 'textarea', help, ...extra });
+const TI = (key, label = 'Título', help = 'Escribe *entre asteriscos* la parte que se mostrará en cursiva y color de acento.') => ({ key, label, type: 'title', help });
+const IMG = (key, label = 'Imagen', help) => ({ key, label, type: 'image', help });
+const LINK = (key, label = 'Enlace', help) => ({ key, label, type: 'link', help });
+const TOG = (key, label, help) => ({ key, label, type: 'toggle', help });
+const NUM = (key, label, min, max, step = 1, help, unit = '') => ({ key, label, type: 'range', min, max, step, help, unit });
+const SEL = (key, label, options, help) => ({ key, label, type: 'select', options, help });
+const THEME = SEL('theme', 'Fondo de la sección', [['dark', 'Oscuro'], ['light', 'Claro']], 'Al desplazarse, toda la página cambia suavemente a este tono.');
+const NUMBER = T('num', 'Número', 'Numeración editorial (01, 02…). Opcional.', { short: true });
+const EYEBROW = T('eyebrow', 'Antetítulo', 'Texto pequeño en mayúsculas sobre el título.');
+const ANCHOR = T('id', 'Ancla (ID)', 'Permite enlazar a esta sección con #ancla. Solo letras, números y guiones.', { short: true, slug: true });
+
+/* ---------- secciones del constructor ---------- */
+export const SECTION_DEFS = {
+  hero: {
+    label: 'Slider principal', icon: 'layers', desc: 'Diapositivas a pantalla completa con transición WebGL y textos animados.',
+    fields: [
+      NUM('autoplay', 'Duración de cada diapositiva', 3, 20, 1, 'Segundos antes de avanzar automáticamente.', 's'),
+      NUM('transition', 'Velocidad de transición', 0.6, 3, 0.1, 'Duración del efecto líquido entre imágenes.', 's'),
+      TOG('showCounter', 'Mostrar contador 01 / 06'),
+      TOG('showBadge', 'Mostrar insignia giratoria'),
+      T('badgeText', 'Texto de la insignia'),
+      { key: 'slides', label: 'Diapositivas', type: 'list', addLabel: 'Añadir diapositiva', max: 12, itemLabel: (s, i) => `${String(i + 1).padStart(2, '0')} · ${s.label || 'Diapositiva'}`, itemThumb: 'image',
+        fields: [IMG('image', 'Imagen de fondo'), T('label', 'Etiqueta', 'Aparece en la navegación del slider.'), TI('title', 'Titular'), TA('text', 'Texto'), T('ctaLabel', 'Botón principal'), LINK('ctaHref', 'Enlace del botón'), T('linkLabel', 'Enlace secundario'), LINK('linkHref', 'Destino del enlace secundario')],
+        newItem: () => ({ image: 'vision', label: 'Nueva', title: 'Nuevo titular *destacado.*', text: '', ctaLabel: 'Conocer más', ctaHref: 'servicios.html', linkLabel: '', linkHref: '' }) },
+    ],
+    defaults: () => ({ type: 'hero', autoplay: 7, transition: 1.7, showCounter: true, showBadge: true, badgeText: 'Desliza para descubrir · Elemente ·', slides: [{ image: 'vision', label: 'Visión', title: 'Un titular *impactante.*', text: 'Texto de apoyo.', ctaLabel: 'Explorar', ctaHref: 'servicios.html' }] }),
+  },
+  marquee: {
+    label: 'Cinta de texto', icon: 'menu', desc: 'Palabras gigantes en movimiento continuo que reaccionan al scroll.',
+    fields: [{ key: 'words', label: 'Palabras', type: 'strings', addLabel: 'Añadir palabra' }, SEL('variant', 'Estilo', [['hero', 'Sólido sobre oscuro (con cursivas)'], ['outline', 'Contorno'], ['', 'Sólido']]), SEL('direction', 'Dirección', [[1, 'Hacia la izquierda'], [-1, 'Hacia la derecha']]), ANCHOR],
+    defaults: () => ({ type: 'marquee', variant: 'outline', direction: 1, words: ['Estrategia', 'Diseño', 'Tecnología'] }),
+  },
+  manifesto: {
+    label: 'Manifiesto', icon: 'pen', desc: 'Imagen en arco, titular, texto que se ilumina al hacer scroll y pilares.',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), TA('text', 'Texto destacado', 'Se ilumina palabra por palabra al desplazarse.'), IMG('image'), T('imageAlt', 'Texto alternativo de la imagen'), T('caption', 'Pie de imagen'), NUM('pillarsCount', 'Pilares a mostrar', 0, 6, 1, 'Se toman de Contenido → Diferenciadores.'), T('buttonLabel', 'Texto del botón'), LINK('buttonHref', 'Enlace del botón'), ANCHOR],
+    defaults: () => ({ type: 'manifesto', theme: 'light', title: 'Nuevo *manifiesto.*', text: 'Escribe aquí tu mensaje principal.', image: '/assets/images/brand-eye.webp', pillarsCount: 3 }),
+  },
+  divisions: {
+    label: 'Divisiones de servicio', icon: 'briefcase', desc: 'Lista interactiva con imagen flotante. Las divisiones se editan en Contenido → Divisiones.',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), TA('text', 'Texto lateral'), T('linkLabel', 'Texto del enlace'), LINK('linkHref', 'Destino del enlace'), ANCHOR],
+    defaults: () => ({ type: 'divisions', theme: 'dark', title: 'Nuestros *servicios.*', linkLabel: 'Todos los servicios', linkHref: 'servicios.html' }),
+  },
+  explorations: {
+    label: 'Galería horizontal', icon: 'grid', desc: 'Exploraciones del universo creativo con scroll horizontal fijado.',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), TA('note', 'Nota'), NUM('count', 'Cantidad de tarjetas', 1, 12), T('endLabel', 'Texto del círculo final'), LINK('endHref', 'Destino del círculo final'), ANCHOR],
+    defaults: () => ({ type: 'explorations', theme: 'dark', title: 'Universo *creativo.*', count: 5, endLabel: 'Ver todo', endHref: 'universo-creativo.html' }),
+  },
+  steps: {
+    label: 'Proceso (pasos)', icon: 'activity', desc: 'Pasos con contador gigante sincronizado. Los pasos se editan en Contenido → Metodología.',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), T('buttonLabel', 'Texto del botón'), LINK('buttonHref', 'Enlace del botón'), ANCHOR],
+    defaults: () => ({ type: 'steps', theme: 'light', title: 'Cómo *trabajamos.*' }),
+  },
+  microsites: {
+    label: 'Paneles de micrositios', icon: 'pages', desc: 'Paneles que se expanden al pasar el cursor.',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), T('linkLabel', 'Texto del enlace'), ANCHOR],
+    defaults: () => ({ type: 'microsites', theme: 'dark', title: 'Nuestros *universos.*', linkLabel: 'Entrar al universo' }),
+  },
+  lab: {
+    label: 'Tarjetas 3D de servicios', icon: 'sparkles', desc: 'Tarjetas con inclinación 3D que enlazan a servicios.',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), TA('text', 'Texto lateral'), { key: 'items', label: 'Tarjetas', type: 'list', addLabel: 'Añadir tarjeta', max: 6, itemLabel: (it, i, C) => ((C.services || []).find((s) => s.slug === it.service) || {}).short || `Tarjeta ${i + 1}`, itemThumb: 'image', fields: [{ key: 'service', label: 'Servicio', type: 'service' }, IMG('image', 'Imagen (opcional)')], newItem: () => ({ service: '', image: '' }) }, ANCHOR],
+    defaults: () => ({ type: 'lab', theme: 'dark', title: 'Innovación *aplicada.*', items: [] }),
+  },
+  insights: {
+    label: 'Últimos artículos', icon: 'pen', desc: 'Tarjetas con los artículos más recientes.',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), NUM('count', 'Cantidad', 1, 12), T('linkLabel', 'Texto del enlace'), LINK('linkHref', 'Destino del enlace'), ANCHOR],
+    defaults: () => ({ type: 'insights', theme: 'light', title: 'Ideas para *mirar más allá.*', count: 3, linkLabel: 'Ver todo', linkHref: 'insights.html' }),
+  },
+  cta: {
+    label: 'Llamada a la acción', icon: 'rocket', desc: 'Titular grande con botón circular magnético.',
+    fields: [TOG('useGlobal', 'Usar la llamada global', 'Desactiva para escribir un texto propio en esta sección. La global se edita en Ajustes → Llamada a la acción.'), THEME, T('kicker', 'Antetítulo'), TI('title'), TA('text', 'Texto'), T('buttonLabel', 'Texto del círculo'), LINK('href', 'Enlace'), ANCHOR],
+    defaults: () => ({ type: 'cta', theme: 'light', useGlobal: true }),
+  },
+  banner: {
+    label: 'Banner con imagen', icon: 'image', desc: 'Imagen a sangre con titular, texto y botones. Ideal para campañas.',
+    fields: [IMG('image', 'Imagen de fondo'), T('imageAlt', 'Texto alternativo'), NUMBER, EYEBROW, TI('title'), TA('text', 'Texto'), T('buttonLabel', 'Botón'), LINK('buttonHref', 'Enlace del botón'), T('linkLabel', 'Enlace secundario'), LINK('linkHref', 'Destino secundario'),
+      SEL('height', 'Altura', [['m', 'Media (60%)'], ['l', 'Grande (85%)'], ['full', 'Pantalla completa']]), SEL('align', 'Alineación', [['left', 'Izquierda'], ['center', 'Centrada']]), NUM('overlay', 'Oscurecer imagen', 0, 95, 5, 'Mejora la legibilidad del texto.', '%'), ANCHOR],
+    defaults: () => ({ type: 'banner', image: 'stage', title: 'Un banner *memorable.*', text: 'Describe aquí tu campaña o novedad.', buttonLabel: 'Hablemos', buttonHref: 'contacto.html', height: 'l', align: 'left', overlay: 55 }),
+  },
+  text: {
+    label: 'Texto', icon: 'type', desc: 'Titular y párrafos en dos columnas.',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), { key: 'paragraphs', label: 'Párrafos', type: 'strings', multiline: true, addLabel: 'Añadir párrafo' }, T('buttonLabel', 'Botón (opcional)'), LINK('buttonHref', 'Enlace del botón'), ANCHOR],
+    defaults: () => ({ type: 'text', theme: 'light', title: 'Un bloque de *texto.*', paragraphs: ['Escribe aquí tu contenido.'] }),
+  },
+  gallery: {
+    label: 'Galería de imágenes', icon: 'image', desc: 'Cuadrícula de imágenes con pie opcional.',
+    fields: [THEME, EYEBROW, TI('title'), NUM('columns', 'Columnas', 2, 4), { key: 'images', label: 'Imágenes', type: 'list', addLabel: 'Añadir imagen', itemLabel: (g, i) => g.caption || `Imagen ${i + 1}`, itemThumb: 'image', fields: [IMG('image'), T('caption', 'Pie de imagen'), T('alt', 'Texto alternativo')], newItem: () => ({ image: 'branding', caption: '' }) }, ANCHOR],
+    defaults: () => ({ type: 'gallery', theme: 'dark', title: 'Galería', columns: 3, images: [{ image: 'branding' }, { image: 'packaging' }, { image: 'retail' }] }),
+  },
+  stats: {
+    label: 'Cifras', icon: 'activity', desc: 'Números destacados. Usa solo datos reales y verificables.',
+    fields: [THEME, EYEBROW, TI('title'), { key: 'items', label: 'Cifras', type: 'list', addLabel: 'Añadir cifra', max: 8, itemLabel: (it) => `${it.value || '—'} · ${it.label || ''}`, fields: [T('value', 'Valor', 'Ej.: 11, +40, 98%'), T('label', 'Descripción')], newItem: () => ({ value: '', label: '' }) }, ANCHOR],
+    defaults: () => ({ type: 'stats', theme: 'dark', title: 'En *cifras.*', items: [{ value: '11', label: 'especialidades' }, { value: '6', label: 'divisiones' }] }),
+  },
+  quote: {
+    label: 'Cita o testimonio', icon: 'chat', desc: 'Frase grande que se ilumina al hacer scroll.',
+    fields: [THEME, EYEBROW, TA('text', 'Cita'), T('author', 'Autor'), T('role', 'Cargo o empresa'), ANCHOR],
+    defaults: () => ({ type: 'quote', theme: 'dark', text: 'Una frase que inspire.', author: '' }),
+  },
+  faq: {
+    label: 'Preguntas frecuentes', icon: 'chat', desc: 'Acordeón de preguntas y respuestas.',
+    fields: [THEME, EYEBROW, TI('title'), { key: 'items', label: 'Preguntas', type: 'list', addLabel: 'Añadir pregunta', itemLabel: (q) => q.q || 'Pregunta', fields: [T('q', 'Pregunta'), TA('a', 'Respuesta')], newItem: () => ({ q: '', a: '' }) }, ANCHOR],
+    defaults: () => ({ type: 'faq', theme: 'dark', title: 'Preguntas *frecuentes.*', items: [{ q: '¿Cómo empezamos?', a: 'Escríbenos y agendamos una conversación.' }] }),
+  },
+  features: {
+    label: 'Características con iconos', icon: 'star', desc: 'Tarjetas con icono, título y texto.',
+    fields: [THEME, EYEBROW, TI('title'), TA('text', 'Texto lateral'), { key: 'items', label: 'Tarjetas', type: 'list', addLabel: 'Añadir tarjeta', itemLabel: (it) => it.title || 'Tarjeta', fields: [{ key: 'icon', label: 'Icono', type: 'icon' }, T('title', 'Título'), TA('text', 'Texto')], newItem: () => ({ icon: 'sparkles', title: '', text: '' }) }, ANCHOR],
+    defaults: () => ({ type: 'features', theme: 'dark', title: 'Lo que *nos define.*', items: [{ icon: 'eye', title: 'Visión', text: 'Texto' }] }),
+  },
+};
+
+/* ---------- colecciones ---------- */
+const FAQ = { key: 'faq', label: 'Preguntas frecuentes', type: 'list', addLabel: 'Añadir pregunta', itemLabel: (q) => q.q || 'Pregunta', fields: [T('q', 'Pregunta'), TA('a', 'Respuesta')], newItem: () => ({ q: '', a: '' }) };
+const SEO = [T('seoTitle', 'Título SEO (opcional)', 'Si lo dejas vacío se usa el título.'), TA('seoDescription', 'Descripción SEO (opcional)', 'Aparece en Google. Ideal entre 120 y 160 caracteres.', { counter: 160 })];
+
+export const COLLECTIONS = {
+  services: {
+    label: 'Servicios', singular: 'servicio', icon: 'briefcase', route: (it) => `servicios/${it.slug}.html`, titleKey: 'title', thumbKey: 'visual', subKey: 'short',
+    groups: [
+      { title: 'Identidad del servicio', fields: [T('title', 'Nombre completo'), T('short', 'Nombre corto', 'Se usa en menús y enlaces.'), { key: 'slug', label: 'URL', type: 'slug', prefix: 'servicios/' }, TA('desc', 'Resumen', 'Aparece en listados y tarjetas.'), TA('lead', 'Introducción del encabezado')] },
+      { title: 'Imágenes', fields: [IMG('visual', 'Imagen principal'), IMG('heroImage', 'Imagen del encabezado (opcional)'), IMG('valueImage', 'Imagen de “Valor para tu marca” (opcional)')] },
+      { title: 'Contenido', fields: [TI('introTitle', 'Título del enfoque (opcional)'), { key: 'intro', label: 'Párrafos del enfoque', type: 'strings', multiline: true }, { key: 'caps', label: 'Capacidades', type: 'strings', addLabel: 'Añadir capacidad' }, { key: 'deliverables', label: 'Entregables', type: 'strings', addLabel: 'Añadir entregable' }, { key: 'steps', label: 'Pasos del proceso', type: 'strings', addLabel: 'Añadir paso' }, { key: 'value', label: 'Valor para tu marca', type: 'group', fields: [T('title', 'Título'), TA('text', 'Texto')] }, FAQ, { key: 'related', label: 'Servicios relacionados', type: 'services' }] },
+      { title: 'SEO', fields: SEO },
+    ],
+    newItem: (C) => ({ slug: `nuevo-servicio-${(C.services || []).length + 1}`, title: 'Nuevo servicio', short: 'Nuevo servicio', desc: '', lead: '', visual: 'vision', intro: [], caps: [], deliverables: [], steps: [], value: { title: '', text: '' }, faq: [], related: [] }),
+  },
+  explorations: {
+    label: 'Exploraciones', singular: 'exploración', icon: 'grid', route: (it) => `exploraciones/${it.slug}.html`, titleKey: 'title', thumbKey: 'visual', subKey: 'tag',
+    groups: [
+      { title: 'Exploración', fields: [T('title', 'Título'), { key: 'slug', label: 'URL', type: 'slug', prefix: 'exploraciones/' }, T('tag', 'Categoría visible'), IMG('visual', 'Imagen'), TA('desc', 'Descripción'), TI('h2', 'Título del propósito'), { key: 'bullets', label: 'Puntos clave', type: 'strings' }] },
+      { title: 'Relación y filtros', fields: [{ key: 'service', label: 'Servicio relacionado', type: 'service' }, { key: 'categories', label: 'Filtros del portafolio', type: 'tags' }] },
+    ],
+    newItem: () => ({ slug: `exploracion-${Date.now().toString(36)}`, title: 'Nueva exploración', tag: 'BRANDING', visual: 'branding', desc: '', h2: 'Del concepto a las *posibilidades.*', bullets: [], service: '', categories: '' }),
+  },
+  microsites: {
+    label: 'Micrositios', singular: 'micrositio', icon: 'pages', route: (it) => `micrositios/${it.slug}.html`, titleKey: 'title', thumbKey: 'visual', subKey: 'label',
+    groups: [
+      { title: 'Encabezado', fields: [T('label', 'Nombre corto', 'Se usa en menús y paneles.'), { key: 'slug', label: 'URL', type: 'slug', prefix: 'micrositios/' }, T('eyebrow', 'Antetítulo'), T('title', 'Titular'), TA('desc', 'Descripción'), IMG('visual', 'Imagen de portada')] },
+      { title: 'Contenido', fields: [TI('h2', 'Título de introducción'), { key: 'intro', label: 'Párrafos', type: 'strings', multiline: true }, { key: 'steps', label: 'Pasos', type: 'list', addLabel: 'Añadir paso', itemLabel: (s) => s.title || 'Paso', fields: [T('title', 'Título'), TA('text', 'Texto')], newItem: () => ({ title: '', text: '' }) }, IMG('space_visual', 'Imagen de aplicaciones'), T('apps_title', 'Título de aplicaciones'), { key: 'apps', label: 'Aplicaciones', type: 'strings' }, { key: 'service', label: 'Servicio relacionado', type: 'service' }] },
+    ],
+    newItem: () => ({ slug: `universo-${Date.now().toString(36)}`, label: 'Nuevo', eyebrow: 'UNIVERSO ESPECIALIZADO', title: 'Nuevo universo', desc: '', visual: 'stage', h2: '', intro: [], steps: [], space_visual: 'events', apps_title: '', apps: [], service: '' }),
+  },
+  articles: {
+    label: 'Artículos', singular: 'artículo', icon: 'pen', route: (it) => `insights/${it.slug}.html`, titleKey: 'title', thumbKey: 'visual', subKey: 'tag',
+    groups: [
+      { title: 'Artículo', fields: [T('title', 'Título'), { key: 'slug', label: 'URL', type: 'slug', prefix: 'insights/' }, T('tag', 'Categoría'), IMG('visual', 'Imagen destacada'), TA('intro', 'Entradilla')] },
+      { title: 'Cuerpo', fields: [{ key: 'body', label: 'Bloques', type: 'list', addLabel: 'Añadir bloque', itemLabel: (b, i) => b.title || `Bloque ${i + 1}`, fields: [T('title', 'Subtítulo'), TA('text', 'Texto', 'Deja una línea en blanco para separar párrafos.', { rows: 8 })], newItem: () => ({ title: '', text: '' }) }] },
+      { title: 'Opciones', fields: [{ key: 'service', label: 'Servicio relacionado', type: 'service' }, TOG('comments', 'Permitir comentarios'), ...SEO] },
+    ],
+    newItem: () => ({ slug: `articulo-${Date.now().toString(36)}`, title: 'Nuevo artículo', tag: 'IDEAS', visual: 'strategy', intro: '', body: [{ title: '', text: '' }], service: '', comments: true }),
+  },
+  divisions: {
+    label: 'Divisiones', singular: 'división', icon: 'briefcase', titleKey: 'title', thumbKey: 'visual', subKey: 'desc', route: () => 'servicios.html',
+    groups: [{ title: 'División', fields: [T('title', 'Nombre'), T('desc', 'Descripción'), IMG('visual', 'Imagen flotante'), { key: 'icon', label: 'Icono', type: 'icon' }, { key: 'links', label: 'Servicios incluidos', type: 'services' }] }],
+    newItem: () => ({ title: 'Nueva división', desc: '', visual: 'vision', icon: 'sparkles', links: [] }),
+  },
+  methodology: {
+    label: 'Metodología', singular: 'etapa', icon: 'activity', titleKey: 'title', subKey: 'text', route: () => 'metodologia.html',
+    groups: [{ title: 'Etapa', fields: [T('title', 'Título'), TA('text', 'Descripción')] }],
+    newItem: () => ({ title: 'Nueva etapa', text: '' }),
+  },
+  differentiators: {
+    label: 'Diferenciadores', singular: 'diferenciador', icon: 'star', titleKey: 'title', subKey: 'text', route: () => 'nosotros.html',
+    groups: [{ title: 'Diferenciador', fields: [T('title', 'Título'), TA('text', 'Descripción'), { key: 'icon', label: 'Icono (opcional)', type: 'icon', allowEmpty: true }] }],
+    newItem: () => ({ title: 'Nuevo', text: '' }),
+  },
+  customPages: {
+    label: 'Páginas nuevas', singular: 'página', icon: 'page', route: (it) => `${it.slug}.html`, titleKey: 'title', thumbKey: 'image', subKey: 'slug', builder: true,
+    groups: [
+      { title: 'Página', fields: [T('title', 'Título'), { key: 'slug', label: 'URL', type: 'slug', prefix: '' }, TOG('published', 'Publicada', 'Si la desactivas, la página no será accesible.'), TOG('inFooter', 'Mostrar en el pie de página'), TOG('noindex', 'Ocultar a buscadores')] },
+      { title: 'Encabezado', fields: [TOG('hideHero', 'Ocultar encabezado', 'Útil si empiezas con un slider o banner.'), T('kicker', 'Antetítulo'), TI('heroTitle', 'Titular (opcional)'), TA('lead', 'Introducción'), IMG('image', 'Imagen del encabezado (opcional)')] },
+      { title: 'SEO', fields: SEO },
+    ],
+    newItem: (C) => ({ slug: `pagina-${(C.customPages || []).length + 1}`, title: 'Nueva página', published: true, kicker: 'Elemente', heroTitle: 'Nueva *página.*', lead: '', sections: [] }),
+  },
+};
+
+/* ---------- páginas fijas ---------- */
+const HERO = [T('kicker', 'Antetítulo'), TI('title', 'Titular'), TA('lead', 'Introducción')];
+export const PAGES = {
+  servicios: { label: 'Servicios (índice)', route: 'servicios.html', groups: [{ title: 'Encabezado', fields: [...HERO, IMG('image', 'Imagen'), T('imageAlt', 'Texto alternativo'), T('primaryLabel', 'Botón principal'), T('secondaryLabel', 'Enlace secundario')] }, { title: 'Secciones', fields: [T('divisionsEyebrow', 'Antetítulo de divisiones'), TI('divisionsTitle', 'Título de divisiones'), T('specialtiesEyebrow', 'Antetítulo de especialidades'), TI('specialtiesTitle', 'Título de especialidades'), TA('specialtiesText', 'Texto de especialidades'), TA('statement', 'Frase destacada'), T('statementLink', 'Enlace bajo la frase')] }, { title: 'SEO', fields: [T('seoTitle', 'Título SEO / nombre en migas'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }] },
+  service: { label: 'Plantilla de servicio', route: (C) => `servicios/${(C.services[0] || {}).slug}.html`, help: 'Textos comunes a las 11 páginas de servicio. El contenido propio de cada servicio se edita en Contenido → Servicios.', groups: [{ title: 'Encabezado', fields: [T('kicker', 'Prefijo (Servicio 01 / 11)'), T('requestLabel', 'Botón principal'), T('capsLink', 'Enlace a capacidades')] }, { title: 'Secciones', fields: [T('introEyebrow', 'Antetítulo enfoque'), TI('introTitle', 'Título enfoque'), T('capsEyebrow', 'Antetítulo capacidades'), TI('capsTitle', 'Título capacidades'), T('capsText', 'Texto capacidades', 'Usa {n} para el número de capacidades.'), T('deliverEyebrow', 'Antetítulo entregables'), TI('deliverTitle', 'Título entregables'), TA('deliverNote', 'Nota de entregables'), T('processEyebrow', 'Antetítulo proceso'), TI('processTitle', 'Título proceso'), T('processLink', 'Enlace metodología'), T('valueEyebrow', 'Antetítulo valor'), TA('valueNote', 'Nota de valor'), T('valueLink', 'Enlace valor'), T('faqEyebrow', 'Antetítulo FAQ'), TI('faqTitle', 'Título FAQ'), T('relatedTitle', 'Título relacionados'), T('prevLabel', 'Texto “Anterior”'), T('nextLabel', 'Texto “Siguiente”')] }] },
+  universo: { label: 'Universo creativo', route: 'universo-creativo.html', groups: [{ title: 'Encabezado', fields: HERO }, { title: 'Galería', fields: [TA('note', 'Nota aclaratoria'), TOG('showFilters', 'Mostrar filtros'), T('micrositesEyebrow', 'Antetítulo micrositios'), TI('micrositesTitle', 'Título micrositios')] }, { title: 'SEO', fields: [T('seoTitle', 'Título SEO / migas'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }] },
+  exploration: { label: 'Plantilla de exploración', route: (C) => `exploraciones/${(C.explorations[0] || {}).slug}.html`, groups: [{ title: 'Textos', fields: [T('kicker', 'Antetítulo'), T('purposeEyebrow', 'Antetítulo del propósito'), TA('note', 'Nota aclaratoria'), T('serviceLabel', 'Botón del servicio'), T('prevLabel', 'Texto “Anterior”'), T('nextLabel', 'Texto “Siguiente”')] }] },
+  microsite: { label: 'Plantilla de micrositio', route: (C) => `micrositios/${(C.microsites[0] || {}).slug}.html`, groups: [{ title: 'Textos', fields: [T('primaryLabel', 'Botón principal'), T('processLink', 'Enlace al proceso'), T('introEyebrow', 'Antetítulo intro'), T('processEyebrow', 'Antetítulo proceso'), TI('processTitle', 'Título proceso'), T('appsEyebrow', 'Antetítulo aplicaciones'), TI('appsTitle', 'Título aplicaciones'), T('appsCaption', 'Pie de imagen'), TA('appsNote', 'Nota'), T('serviceLabel', 'Botón del servicio'), TI('ctaTitle', 'Título de la llamada final')] }] },
+  nosotros: { label: 'Estudio (nosotros)', route: 'nosotros.html', groups: [{ title: 'Encabezado', fields: [...HERO, IMG('image', 'Imagen'), T('imageAlt', 'Texto alternativo')] }, { title: 'Lo que nos mueve', fields: [T('introEyebrow', 'Antetítulo'), TI('introTitle', 'Título'), { key: 'introParagraphs', label: 'Párrafos', type: 'strings', multiline: true }] }, { title: 'Forma de pensar', fields: [T('valuesEyebrow', 'Antetítulo'), TI('valuesTitle', 'Título'), { key: 'marquee', label: 'Palabras de la cinta', type: 'strings' }] }, { title: 'Identidad', fields: [T('identityEyebrow', 'Antetítulo'), TI('identityTitle', 'Título'), IMG('identityImage', 'Imagen / logotipo'), { key: 'identityParagraphs', label: 'Párrafos', type: 'strings', multiline: true }] }, { title: 'SEO', fields: [T('seoTitle', 'Título SEO / migas'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }] },
+  metodologia: { label: 'Metodología', route: 'metodologia.html', groups: [{ title: 'Encabezado', fields: [...HERO, IMG('image', 'Imagen'), T('imageAlt', 'Texto alternativo')] }, { title: 'Etapas', fields: [T('stepsEyebrow', 'Antetítulo'), TI('stepsTitle', 'Título'), T('stepLabel', 'Etiqueta de etapa')] }, { title: 'Validación', fields: [T('validateEyebrow', 'Antetítulo'), TI('validateTitle', 'Título'), { key: 'validateParagraphs', label: 'Párrafos', type: 'strings', multiline: true }] }, { title: 'SEO', fields: [T('seoTitle', 'Título SEO / migas'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }] },
+  insights: { label: 'Insights (índice)', route: 'insights.html', groups: [{ title: 'Encabezado', fields: [...HERO, T('featuredLabel', 'Etiqueta “Destacado”'), T('readLabel', 'Texto “Leer artículo”')] }, { title: 'SEO', fields: [T('seoTitle', 'Título SEO / migas'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }] },
+  article: { label: 'Plantilla de artículo', route: (C) => `insights/${(C.articles[0] || {}).slug}.html`, groups: [{ title: 'Textos', fields: [T('relatedLabel', 'Servicio relacionado'), T('backLabel', 'Texto “Volver”'), T('allLabel', 'Todos los artículos'), T('nextLabel', 'Siguiente artículo')] }] },
+  contacto: { label: 'Contacto', route: 'contacto.html', groups: [{ title: 'Encabezado', fields: HERO }, { title: 'Información', fields: [T('infoEyebrow', 'Antetítulo'), TI('infoTitle', 'Título'), TA('infoText', 'Texto'), TA('note', 'Nota')] }, { title: 'SEO', fields: [T('seoTitle', 'Título SEO / migas'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }], extra: 'El formulario se configura en Ajustes → Formulario de contacto.' },
+  privacidad: { label: 'Privacidad', route: 'privacidad.html', groups: [{ title: 'Encabezado', fields: [T('kicker', 'Antetítulo'), TI('title', 'Titular'), TA('lead', 'Introducción'), TA('status', 'Aviso destacado')] }, { title: 'Contenido', fields: [{ key: 'blocks', label: 'Apartados', type: 'list', addLabel: 'Añadir apartado', itemLabel: (b) => b.title || 'Apartado', fields: [T('title', 'Título'), TA('text', 'Texto', '', { rows: 6 })], newItem: () => ({ title: '', text: '' }) }] }, { title: 'SEO', fields: [T('seoTitle', 'Título SEO'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }] },
+  notFound: { label: 'Página 404', route: '404.html', groups: [{ title: 'Textos', fields: [T('code', 'Código'), TI('title', 'Titular'), TA('text', 'Texto'), T('primaryLabel', 'Botón principal'), T('secondaryLabel', 'Enlace secundario')] }] },
+};
+
+/* ---------- ajustes globales (content.settings) ---------- */
+export const SETTINGS = {
+  sitio: { label: 'Identidad del sitio', icon: 'globe', route: 'index.html', groups: [{ title: 'Datos generales', fields: [T('siteName', 'Nombre del sitio'), T('slogan', 'Eslogan'), TA('description', 'Descripción de la empresa'), T('location', 'Ubicación'), SEL('timezone', 'Zona horaria del reloj', [['America/Guayaquil', 'Ecuador (Guayaquil)'], ['America/Bogota', 'Colombia'], ['America/Lima', 'Perú'], ['America/Mexico_City', 'México'], ['America/Santiago', 'Chile'], ['America/Argentina/Buenos_Aires', 'Argentina'], ['America/New_York', 'Nueva York'], ['Europe/Madrid', 'España']]), T('clockLabel', 'Etiqueta del reloj', 'Ej.: GYE')] }] },
+  contacto: { label: 'Contacto y redes', icon: 'mail', route: 'contacto.html', groups: [{ title: 'Canales', fields: [T('email', 'Correo electrónico'), T('whatsapp', 'WhatsApp (solo números con código de país)', 'Ej.: 593984301392'), T('phoneDisplay', 'Teléfono visible'), TA('whatsappMessage', 'Mensaje predefinido de WhatsApp')] }, { title: 'Redes sociales', fields: [{ key: 'socials', label: 'Redes', type: 'list', addLabel: 'Añadir red', itemLabel: (s) => s.label || 'Red', fields: [T('label', 'Nombre'), LINK('url', 'URL')], newItem: () => ({ label: 'Instagram', url: 'https://instagram.com/' }) }] }] },
+  navegacion: { label: 'Menú y cabecera', icon: 'menu', route: 'index.html', groups: [
+    { title: 'Elementos del menú', fields: [{ key: 'nav', label: 'Enlaces', type: 'list', addLabel: 'Añadir enlace', itemLabel: (n) => `${n.label || 'Enlace'}${n.inHeader === false ? ' · solo menú' : ''}`, itemThumb: 'image', fields: [T('label', 'Texto'), LINK('href', 'Destino'), IMG('image', 'Imagen de vista previa en el menú'), TOG('inHeader', 'Mostrar también en la barra superior')], newItem: () => ({ label: 'Nuevo', href: 'index.html', image: 'vision', inHeader: true }) }] },
+    { title: 'Cabecera', fields: [{ key: 'header', type: 'group', label: 'Botón y textos', fields: [TOG('showCta', 'Mostrar botón de la cabecera'), T('ctaLabel', 'Texto del botón'), LINK('ctaHref', 'Enlace del botón'), T('menuLabel', 'Texto “Menú”'), T('closeLabel', 'Texto “Cerrar”')] }] },
+    { title: 'Menú desplegable', fields: [{ key: 'menu', type: 'group', label: 'Bloques laterales', fields: [TOG('showServices', 'Mostrar servicios'), T('servicesTitle', 'Título de servicios'), TOG('showMicrosites', 'Mostrar micrositios'), T('micrositesTitle', 'Título de micrositios')] }] },
+  ] },
+  pie: { label: 'Pie de página', icon: 'layers', route: 'index.html', groups: [{ title: 'Pie de página', fields: [{ key: 'footer', type: 'group', label: 'Textos', fields: [T('kicker', 'Antetítulo'), T('bigLine1', 'Frase grande · línea 1'), T('bigLine2', 'Frase grande · línea 2 (cursiva)'), LINK('bigHref', 'Enlace de la frase'), TA('description', 'Descripción'), T('col1', 'Título columna 1'), T('col2', 'Título columna 2'), T('col3', 'Título columna 3'), T('copyright', 'Texto de copyright'), TOG('showMarquee', 'Mostrar cinta inferior'), T('marquee', 'Texto de la cinta'), T('backToTop', 'Texto “Volver arriba”')] }] }] },
+  cta: { label: 'Llamada a la acción global', icon: 'rocket', route: 'servicios.html', groups: [{ title: 'Bloque final de cada página', fields: [{ key: 'cta', type: 'group', label: 'Contenido', fields: [T('kicker', 'Antetítulo'), TI('title'), TA('text', 'Texto'), T('buttonLabel', 'Texto del círculo'), LINK('href', 'Enlace')] }] }] },
+  seo: { label: 'SEO y buscadores', icon: 'search', route: 'index.html', groups: [{ title: 'SEO global', fields: [{ key: 'seo', type: 'group', label: 'General', fields: [T('titleSuffix', 'Sufijo del título', 'Se añade a cada página: “Servicios | Sufijo”.'), IMG('ogImage', 'Imagen para redes sociales'), TOG('indexing', 'Permitir que Google indexe el sitio')] }] }], extraHome: true },
+  comentarios: { label: 'Comentarios', icon: 'chat', route: (C) => `insights/${(C.articles[0] || {}).slug}.html`, groups: [{ title: 'Comentarios en artículos', fields: [{ key: 'comments', type: 'group', label: 'Opciones', fields: [TOG('enabled', 'Activar comentarios'), TOG('moderation', 'Revisar antes de publicar', 'Recomendado: los comentarios quedan pendientes hasta que los apruebes.'), T('title', 'Título'), TA('intro', 'Texto introductorio'), T('buttonLabel', 'Texto del botón'), T('emptyText', 'Texto sin comentarios')] }] }] },
+  formulario: { label: 'Formulario de contacto', icon: 'mail', route: 'contacto.html', groups: [{ title: 'Formulario', fields: [{ key: 'contactForm', type: 'group', label: 'Textos', fields: [T('title', 'Título'), T('hint', 'Indicación'), T('sendLabel', 'Botón enviar'), T('waLabel', 'Botón WhatsApp'), T('orientationLabel', 'Opción “Necesito orientación”'), TA('success', 'Mensaje de éxito'), TA('privacyNote', 'Nota de privacidad')] }] }] },
+};
+
+/* ---------- apariencia (content.theme) ---------- */
+export const COLOR_FIELDS = [
+  ['bgDark', 'Fondo oscuro', 'Fondo principal del sitio.'], ['bgDark2', 'Fondo oscuro secundario', 'Tarjetas y medios.'], ['bgLight', 'Fondo claro', 'Secciones claras.'], ['surfaceLight', 'Superficie clara', 'Tarjetas sobre fondo claro.'],
+  ['accent', 'Color de acento', 'Botones, cursivas y detalles (sobre oscuro).'], ['accentLight', 'Acento en secciones claras', 'Cursivas y botones sobre fondo claro.'], ['buttonText', 'Texto de botones de acento'],
+  ['textOnDark', 'Texto sobre oscuro'], ['mutedOnDark', 'Texto secundario sobre oscuro'], ['textOnLight', 'Texto sobre claro'], ['mutedOnLight', 'Texto secundario sobre claro'],
+];
+export const PALETTES = [
+  { name: 'Elemente original', colors: { bgDark: '#050d18', bgDark2: '#071c30', bgLight: '#eef2f6', surfaceLight: '#ffffff', accent: '#00e5e3', accentLight: '#004e8c', textOnDark: '#eaf3f8', mutedOnDark: '#94abbd', textOnLight: '#071c30', mutedOnLight: '#4b6377', buttonText: '#050d18' } },
+  { name: 'Azul corporativo', colors: { bgDark: '#04122b', bgDark2: '#0a2150', bgLight: '#f2f5fb', surfaceLight: '#ffffff', accent: '#4d9fff', accentLight: '#003f83', textOnDark: '#eef4ff', mutedOnDark: '#9fb3d1', textOnLight: '#0a1a33', mutedOnLight: '#4b5d7a', buttonText: '#04122b' } },
+  { name: 'Magenta nocturno', colors: { bgDark: '#0d0714', bgDark2: '#1c0f2b', bgLight: '#f6f1f7', surfaceLight: '#ffffff', accent: '#ff4fa3', accentLight: '#a3125f', textOnDark: '#f7eef6', mutedOnDark: '#b9a3b8', textOnLight: '#1e0f22', mutedOnLight: '#6b5370', buttonText: '#0d0714' } },
+  { name: 'Lima eléctrico', colors: { bgDark: '#0a0b0a', bgDark2: '#161a15', bgLight: '#f1f3ee', surfaceLight: '#ffffff', accent: '#c6ff3d', accentLight: '#3f6b00', textOnDark: '#f1f5ea', mutedOnDark: '#a3ad99', textOnLight: '#11160c', mutedOnLight: '#555f4c', buttonText: '#0a0b0a' } },
+  { name: 'Naranja editorial', colors: { bgDark: '#12100e', bgDark2: '#221d18', bgLight: '#f5f0ea', surfaceLight: '#fffdf9', accent: '#ff7a2f', accentLight: '#b34700', textOnDark: '#f6efe7', mutedOnDark: '#b8ab9c', textOnLight: '#1e1712', mutedOnLight: '#6e5f51', buttonText: '#12100e' } },
+  { name: 'Esmeralda', colors: { bgDark: '#04130f', bgDark2: '#0a241d', bgLight: '#eff5f2', surfaceLight: '#ffffff', accent: '#2ee8a5', accentLight: '#0a6b4b', textOnDark: '#e9f6f0', mutedOnDark: '#93b3a6', textOnLight: '#0b2019', mutedOnLight: '#4a665b', buttonText: '#04130f' } },
+];
+export const EFFECTS = [
+  ['preloader', 'Pantalla de carga', 'Ojo animado y contador en la primera visita.'],
+  ['webgl', 'Transición WebGL del slider', 'Efecto líquido entre imágenes del slider principal.'],
+  ['textReveal', 'Animaciones de entrada', 'Titulares por líneas, revelado de imágenes y apariciones al hacer scroll.'],
+  ['smoothScroll', 'Scroll suave', 'Desplazamiento con inercia.'],
+  ['pageTransitions', 'Transición entre páginas', 'Cortina con el isotipo al navegar.'],
+  ['themeSwitch', 'Cambio de tema al hacer scroll', 'El fondo pasa de oscuro a claro según la sección.'],
+  ['parallax', 'Parallax de imágenes', 'Las imágenes se desplazan con profundidad.'],
+  ['cursor', 'Cursor personalizado', 'Cursor con etiquetas (“Ver”, “Explorar”…).'],
+  ['magnetic', 'Botones magnéticos', 'Los botones siguen ligeramente al cursor; tarjetas con inclinación 3D.'],
+  ['lens', 'Lente en el slider', 'Retícula con coordenadas que sigue al cursor.'],
+  ['marquees', 'Cintas de texto', 'Palabras gigantes en movimiento.'],
+  ['grain', 'Grano fílmico', 'Textura sutil sobre todo el sitio.'],
+  ['whatsappFloat', 'Botón flotante de WhatsApp', ''],
+];
