@@ -5,7 +5,7 @@
    · /admin/  panel (archivos estáticos en public/admin).
    Si el almacenamiento falla, sirve las páginas estáticas de public/. */
 import { renderRoute, normalizePath, sanitizeSvg, newsCards } from '../src/site/render.js';
-import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, DEFAULT_ORIGIN } from './news.js';
+import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
 
 export { CmsStore };
@@ -142,7 +142,26 @@ async function authApi(req, env, url) {
 /* ---------- API del panel ---------- */
 const PERM_BY_KEY = { theme: 'design', settings: 'settings', icons: 'design', news: 'news' };
 const originOf = (env, url) => (env.SITE_URL || env.PUBLIC_URL || (url ? url.origin : '') || DEFAULT_ORIGIN).replace(/\/$/, '');
-const newsFilters = (sp) => ({ q: sp.get('q') || '', cat: sp.get('cat') || '', lang: sp.get('lang') || '', type: sp.get('type') || '', level: sp.get('level') || '', free: sp.get('free') === '1', sort: sp.get('sort') || '', page: sp.get('page') || 1, size: sp.get('size') || 24, status: sp.get('status') || '', source: sp.get('source') || '' });
+const newsFilters = (sp) => ({ q: sp.get('q') || '', cat: sp.get('cat') || '', lang: sp.get('lang') || '', type: sp.get('type') || '', level: sp.get('level') || '', free: sp.get('free') === '1', sort: sp.get('sort') || '', page: sp.get('page') || 1, size: sp.get('size') || 24, status: sp.get('status') || '', source: sp.get('source') || '', net: sp.get('net') || '' });
+/* Añade un enlace manual (artículo, curso o video de YouTube, TikTok, Instagram, Vimeo, Facebook) */
+async function addManual(s, C, b, who) {
+  let link = cleanUrl(b.url);
+  if (!link) return { error: 'Escribe un enlace válido (https://…).' };
+  link = await resolveUrl(link);
+  const embed = videoRef(link);
+  const meta = b.title && b.image ? {} : await fetchMeta(link);
+  const network = /instagram\.com/.test(link) ? 'instagram' : /tiktok\.com/.test(link) ? 'tiktok' : /facebook\.com|fb\.watch/.test(link) ? 'facebook' : /youtube\.com|youtu\.be/.test(link) ? 'youtube' : /vimeo\.com/.test(link) ? 'vimeo' : /reddit\.com/.test(link) ? 'reddit' : 'web';
+  const netName = { instagram: 'Instagram', tiktok: 'TikTok', facebook: 'Facebook', youtube: 'YouTube', vimeo: 'Vimeo', reddit: 'Reddit' };
+  const fallback = { instagram: 'Publicación de Instagram', tiktok: 'Video de TikTok', facebook: 'Publicación de Facebook', youtube: 'Video de YouTube', vimeo: 'Video de Vimeo' };
+  const item = { url: link, title: clip(b.title || meta.title || fallback[network] || link, 180), summary: clip(b.summary || meta.summary || '', 300), image: b.image || meta.image || '', embed };
+  const cls = classify(item, { categories: b.categories || '', kind: network === 'web' ? 'rss' : network === 'youtube' ? 'youtube' : 'social', network }, C.news || {});
+  const id = await hashId(link);
+  const sourceName = b.sourceName || (meta.author ? `${meta.author} · ${netName[network] || ''}`.replace(/ · $/, '') : netName[network] || new URL(link).hostname.replace(/^www\./, ''));
+  const added = await s.upsertNews([{ ...item, id, source: 'manual', sourceName, network, lang: b.lang === 'en' ? 'en' : 'es', categories: (b.categories || cls.categories.join(' ')).trim(), type: b.type || (embed ? 'video' : cls.type), level: cls.level, free: cls.free, score: 60, published: Date.now(), manual: true }]);
+  if (!added) return { error: 'Ese enlace ya está en el radar.', id };
+  if (b.pin) await s.updateNews(id, { status: 'pinned' }, who);
+  return { ok: true, id, item };
+}
 async function adminApi(req, env, url, session) {
   const s = store(env);
   const { user, perms } = session;
@@ -235,21 +254,21 @@ async function adminApi(req, env, url, session) {
     if ((r = need('news'))) return r;
     const C = await publishedContent(env);
     if (p === '/news' && m === 'GET') return json({ ok: true, ...(await s.listNews(newsFilters(url.searchParams), true)), counts: await s.newsCounts() });
-    if (p === '/news' && m === 'POST') {
+    if (p === '/news' && m === 'POST') { r = await addManual(s, C, await readBody(req), who); return r.error ? fail(r.error) : json(r); }
+    /* Varios enlaces a la vez: uno por línea, opcionalmente "enlace | título" */
+    if (p === '/news/bulk' && m === 'POST') {
       const b = await readBody(req);
-      const link = cleanUrl(b.url);
-      if (!link) return fail('Escribe un enlace válido (https://…).');
-      const meta = b.title ? {} : await fetchMeta(link);
-      const item = { url: link, title: clip(b.title || meta.title || link, 180), summary: clip(b.summary || meta.summary || '', 300), image: b.image || meta.image || '' };
-      const network = /instagram\.com/.test(link) ? 'instagram' : /tiktok\.com/.test(link) ? 'tiktok' : /facebook\.com|fb\.watch/.test(link) ? 'facebook' : /youtube\.com|youtu\.be/.test(link) ? 'youtube' : 'web';
-      const cls = classify(item, { categories: b.categories || '', kind: network === 'web' ? 'rss' : network === 'youtube' ? 'youtube' : 'social' }, C.news || {});
-      const id = await hashId(link);
-      const added = await s.upsertNews([{ ...item, id, source: 'manual', sourceName: b.sourceName || (network === 'web' ? new URL(link).hostname.replace(/^www\./, '') : network.charAt(0).toUpperCase() + network.slice(1)), network, lang: b.lang === 'en' ? 'en' : 'es', categories: (b.categories || cls.categories.join(' ')).trim(), type: b.type || cls.type, level: cls.level, free: cls.free, score: 60, published: Date.now(), manual: true }]);
-      if (!added) return fail('Ese enlace ya está en el radar.');
-      if (b.pin) await s.updateNews(id, { status: 'pinned' }, who);
-      return json({ ok: true, id, item });
+      const lines = String(b.lines || '').split(/\r?\n/).map((l) => l.trim()).filter((l) => /^https?:\/\//i.test(l)).slice(0, 25);
+      if (!lines.length) return fail('Pega al menos un enlace (uno por línea).');
+      const results = [];
+      for (const line of lines) {
+        const [u, ...rest] = line.split('|');
+        const res = await addManual(s, C, { ...b, url: u.trim(), title: rest.join('|').trim() }, who).catch((e) => ({ error: String(e.message || e) }));
+        results.push({ url: u.trim(), ok: !!res.ok, error: res.error || '', title: res.item ? res.item.title : '' });
+      }
+      return json({ ok: true, results, added: results.filter((x) => x.ok).length });
     }
-    if (p === '/news/refresh' && m === 'POST') { const b = await readBody(req); return json({ ok: true, ...(await s.newsTask('ingest', { limit: 4, onlyId: b.source })) }); }
+    if (p === '/news/refresh' && m === 'POST') { const b = await readBody(req); return json({ ok: true, ...(await s.newsTask('ingest', { limit: 10, onlyId: b.source })) }); }
     if (p === '/news/check' && m === 'POST') return json({ ok: true, ...(await s.newsTask('check', { limit: 15 })) });
     if (p === '/news/sources' && m === 'GET') return json({ ok: true, items: await s.newsSourceStates(), schedule: await s.newsSchedule() });
     if (p === '/news/digest/preview' && m === 'GET') {
@@ -376,8 +395,10 @@ async function servePage(req, env, ctx, url) {
   if (art) opts.comments = { [art[1]]: await s.approvedComments(art[1]) };
   if (page === 'noticias.html') {
     const f = newsFilters(url.searchParams);
-    const [list, top, counts] = await Promise.all([s.listNews({ ...f, size: 24 }), s.topNews(Date.now() - 48 * 3600000, 6), s.newsCounts()]);
-    opts.news = { ...list, top: f.q || f.cat || f.lang || f.type ? [] : top, counts, filters: f };
+    const filtered = !!(f.q || f.cat || f.lang || f.type || f.level || f.net);
+    const week = Date.now() - 7 * 86400000;
+    const [list, top, counts, talk, videos] = await Promise.all([s.listNews({ ...f, size: 24 }), s.topNews(Date.now() - 48 * 3600000, 6), s.newsCounts(), filtered ? [] : s.talkNews(week, 8), filtered ? [] : s.videoNews(week, 10)]);
+    opts.news = { ...list, top: filtered ? [] : top, talk, videos, counts, filters: f };
   }
   let body = renderRoute(page, content, opts);
   let status = 200;
@@ -412,6 +433,7 @@ export default {
       }
       if (p.startsWith('/media/')) return await serveMedia(req, env, ctx, url);
       let nw;
+      if ((nw = p.match(/^\/noticias\/ir\/([a-f0-9]+)$/)) && req.method === 'POST') { ctx.waitUntil(store(env).clickNews(nw[1])); return new Response(null, { status: 204 }); }
       if ((nw = p.match(/^\/noticias\/ir\/([a-f0-9]+)$/))) {
         const target = await store(env).clickNews(nw[1]);
         return target ? new Response(null, { status: 302, headers: { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer-when-downgrade' } }) : Response.redirect(new URL('/noticias.html', url), 302);

@@ -116,32 +116,50 @@ y el enlace a la política. El visitante puede **aceptar todo**, quedarse con **
 El enlace «Preferencias de cookies» del pie de página permite cambiar la elección en cualquier momento.
 
 ## 5d. Radar de noticias (botón «Noticias» del menú)
-Página `/noticias.html` estilo Pinterest/Dribbble que se **actualiza sola cada hora** con lo último en
-inteligencia artificial, diseño gráfico, multimedia, UX/UI y motion design, en español e inglés.
+Página `/noticias.html` estilo Pinterest/Dribbble que se **actualiza sola cada 20 minutos** con lo último en
+inteligencia artificial, diseño gráfico, multimedia, UX/UI y motion design, en español e inglés: noticias, lanzamientos,
+**opiniones y reseñas de nuevas herramientas IA**, discusiones de comunidades, tutoriales, cursos gratis y **videos de
+YouTube, TikTok, Instagram y Vimeo que se reproducen dentro de la página** (sin API ni claves).
 
 **Cómo funciona**
-1. **Recolección**: cada hora el Worker lee un lote de fuentes (feeds RSS/Atom de sitios y blogs, y canales de YouTube).
+1. **Recolección**: cada 20 minutos se lee un lote de 15 fuentes, 5 a la vez: sitios y blogs (RSS/Atom), canales de
+   YouTube, comunidades de Reddit, Hacker News y Medium. Si una dirección es una página web o un canal
+   (`https://www.youtube.com/@canal`), el radar **descubre su feed solo**. Las fuentes que fallan seguido se reintentan
+   cada vez más espaciado (hasta 24 h) y se marcan en el CMS.
 2. **Filtro**: descarta lo que no trata de IA, diseño, multimedia, UX/UI o motion (en medios generales), lo que contiene
    palabras excluidas (casino, cripto…) y los duplicados (mismo enlace o mismo título).
 3. **Categorías**: asigna categorías por palabras clave en ambos idiomas (IA, Diseño gráfico, Multimedia y video,
    UX/UI, Motion design, Cursos gratis, Tutoriales, Apps y lanzamientos, Expertos y tendencias), además del formato
    (artículo, video, curso, tutorial, lanzamiento, redes), el nivel (principiante, intermedio, avanzado) y si es gratis.
-4. **Aprendizaje continuo**: las publicaciones y fuentes cuyos enlaces más se abren ganan peso automáticamente.
+4. **Aprendizaje continuo**: las publicaciones y fuentes cuyos enlaces más se abren (o cuyos videos más se reproducen)
+   ganan peso automáticamente; también suman las que tienen más comentarios en su comunidad.
+4b. **Lo que se comenta**: de Reddit, Hacker News y los blogs se guarda el enlace a la discusión y el número de
+   comentarios. La franja «Se comenta: nuevas herramientas IA» reúne reseñas, pruebas y debates (categoría
+   *Opiniones y reseñas*), con las de IA primero.
+4c. **Videos sin API**: se detectan videos de YouTube, TikTok, Instagram (posts y reels) y Vimeo en el enlace de la
+   publicación o **incrustados dentro del artículo**. En la página se reproducen en un visor propio (tras aceptar
+   contenido externo en la barra de cookies) y hay una franja «Videos para ver aquí» y el filtro *Fuente → Solo videos*.
 5. **Enlaces que funcionan**: cada tarjeta pasa por `/noticias/ir/…` (limpia parámetros de rastreo y cuenta clics);
    cada hora se comprueban enlaces y los que devuelven 404 se ocultan solos. Las fuentes que fallan se marcan en el CMS.
 6. **Búsqueda**: por texto, categoría, idioma, formato, nivel y orden (recientes o relevantes). Los enlaces de filtros
    se pueden compartir (p. ej. `/noticias.html?cat=cursos&lang=es`).
 
 **En el CMS → Noticias**
-- *Publicaciones*: buscar, **fijar** (aparece primero y entra en el correo), ocultar, editar categorías y textos, eliminar y
-  **añadir enlaces a mano** (publicaciones de Instagram, TikTok o Facebook, cursos, anuncios).
-- *Fuentes*: estado de cada fuente, «Actualizar todo ahora», «Comprobar enlaces».
+- *Publicaciones*: buscar y filtrar por red, **fijar** (aparece primero y entra en el correo), ocultar, editar categorías
+  y textos, eliminar, **añadir enlaces a mano** y **«Añadir varios»**: pega hasta 25 enlaces de TikTok, Instagram,
+  YouTube o artículos (uno por línea, `enlace | título` opcional). El título y la miniatura de YouTube, TikTok y Vimeo
+  se obtienen solos.
+- *Fuentes*: estado de cada fuente (funciona, error, en espera, feed descubierto), «Actualizar todo ahora»,
+  «Comprobar enlaces» y el marcador **«Enviar al radar»**: arrástralo a la barra de marcadores y, mientras ves un TikTok,
+  un reel o cualquier página, púlsalo para abrir el CMS con el enlace listo para añadir.
 - *Resumen diario*: vista previa del correo, envío inmediato e historial.
 - *Ajustes y categorías*: fuentes (añadir/pausar, idioma, peso), categorías y palabras clave, palabras excluidas,
   destinatarios y textos del correo, y textos de la página. Se aplican al **Publicar**.
 
-**Redes sociales**: Instagram, TikTok y Facebook no ofrecen RSS público. Opciones: añadir publicaciones a mano, o crear
-un feed con un puente (RSS.app, RSSHub) y pegarlo como fuente de tipo «Red social». Hay dos ejemplos en pausa.
+**Redes sociales**: Instagram y TikTok no ofrecen un feed público de perfiles. Sus videos entran al radar de tres formas,
+todas sin API: (1) cuando aparecen en otras fuentes (posts de Reddit, artículos que los incrustan), (2) con «Añadir
+varios» o el marcador «Enviar al radar», y (3) opcionalmente, creando un feed con un puente (RSS.app, RSSHub) y
+pegándolo como fuente de tipo «Red social» (hay dos ejemplos en pausa). En todos los casos se reproducen en la página.
 
 **Correo diario a las 10:00 (Ecuador)**: se envía a `elemente.digital@gmail.com` con las publicaciones más relevantes de
 las últimas 24 horas. Requiere una vez el secreto `RESEND_API_KEY` en Cloudflare (ver §6): crea una cuenta gratuita en

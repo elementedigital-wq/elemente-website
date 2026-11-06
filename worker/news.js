@@ -1,8 +1,11 @@
 /* Elemente — Radar de noticias.
    Recolecta feeds RSS/Atom (sitios, blogs y canales de YouTube; redes sociales
    mediante puentes RSS), normaliza, deduplica, categoriza en español e inglés,
-   puntúa y aprende de los clics. Se ejecuta por lotes desde el cron del Worker
-   para respetar los límites de CPU. Sin dependencias. */
+   puntúa y aprende de los clics. Detecta videos de YouTube, TikTok, Instagram y
+   Vimeo (en el enlace o incrustados en el artículo) para reproducirlos en la
+   página sin API externas, y guarda el enlace a la discusión (Reddit, Hacker
+   News, comentarios del blog). Se ejecuta por lotes desde la alarma del Durable
+   Object para respetar los límites de CPU. Sin dependencias. */
 
 const UA = 'Mozilla/5.0 (compatible; ElementeRadar/1.0; +https://elemente-website.elemente-digital.workers.dev/noticias.html)';
 const MAX_FEED_BYTES = 400_000;
@@ -38,6 +41,29 @@ export function cleanUrl(u, base) {
     [...url.searchParams.keys()].forEach((k) => { if (/^(utm_|fbclid|gclid|mc_|ref$|source$|cmpid|ncid|ito$)/i.test(k)) url.searchParams.delete(k); });
     return url.toString();
   } catch (e) { return ''; }
+}
+/* Video reproducible sin API: "yt:ID", "tt:ID", "ig:CODIGO" o "vm:ID" */
+export function videoRef(u) {
+  const s = String(u || '');
+  let m = s.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)|youtu\.be\/)([\w-]{11})/);
+  if (m) return `yt:${m[1]}`;
+  m = s.match(/tiktok\.com\/(?:@[\w.-]+\/video|embed(?:\/v2)?|player\/v1|v)\/(\d{8,22})/);
+  if (m) return `tt:${m[1]}`;
+  m = s.match(/instagram\.com\/(?:[\w.]+\/)?(?:p|reel|reels|tv)\/([\w-]{5,40})/);
+  if (m) return `ig:${m[1]}`;
+  m = s.match(/vimeo\.com\/(?:video\/)?(\d{5,12})/);
+  if (m) return `vm:${m[1]}`;
+  return '';
+}
+/* Busca un video incrustado dentro del HTML del artículo */
+function findEmbed(html) {
+  const h = decode(String(html || ''));
+  const cands = [];
+  let m;
+  const re = /(?:cite|data-instgrm-permalink|src|href|data-video-id)=["']([^"']+)["']/gi;
+  while ((m = re.exec(h)) && cands.length < 60) cands.push(m[1]);
+  for (const c of cands) { const v = videoRef(c); if (v) return v; }
+  return '';
 }
 export async function hashId(text) {
   const buf = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(text));
@@ -82,12 +108,29 @@ export function parseFeed(xml, { max = 12, baseUrl } = {}) {
     let image = vid ? `https://i.ytimg.com/vi/${vid}/hqdefault.jpg` : attr(b, 'media:thumbnail', 'url') || attr(b.replace(/<media:content\b[^>]*medium=["'](?:video|audio)["'][^>]*>/gi, ''), 'media:content', 'url') || '';
     if (!image) { const enc = b.match(/<enclosure\b[^>]*type=["']image[^"']*["'][^>]*>/i); if (enc) image = attr(enc[0], 'enclosure', 'url'); }
     if (!image) { const im = decode(head).match(/<img\b[^>]*\bsrc=["']([^"']+)["']/i); if (im) image = im[1]; }
+    /* discusión y número de comentarios (RSS <comments>, slash:comments, Hacker News, Reddit) */
+    let discuss = stripTags(tag(b, 'comments'));
+    const plain = stripTags(rawDesc);
+    const cm = tag(b, 'slash:comments') || tag(b, 'thr:total') || (plain.match(/#\s*Comments:\s*(\d+)/i) || [])[1] || '';
+    let external = '';
+    if (/reddit\.com\/r\//.test(link)) {
+      const ext = decode(rawDesc).match(/<a href="([^"]+)">\[link\]<\/a>/i);
+      if (ext && !/reddit\.com|redd\.it/.test(ext[1])) external = ext[1];
+      discuss = link;
+      if (external) link = external;
+    }
+    const points = (plain.match(/Points:\s*(\d+)/i) || [])[1];
+    const embed = (vid ? `yt:${vid}` : '') || videoRef(link) || videoRef(external) || findEmbed(head);
     const date = stripTags(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date'));
     const author = stripTags(tag(b, 'dc:creator') || tag(tag(b, 'author'), 'name') || tag(b, 'author'));
     const url = cleanUrl(link, baseUrl);
     if (!url || !title) continue;
     const ts = Date.parse(date);
-    items.push({ url, title: clip(title, 180), summary: clip(stripTags(rawDesc), 300), image: image ? cleanUrl(image, url) : '', published: Number.isFinite(ts) ? ts : Date.now(), author: clip(author, 80), video: vid || '' });
+    const hn = /news\.ycombinator\.com/.test(discuss) && points;
+    const summary = hn ? `${points} puntos y ${Number(cm) || 0} comentarios en Hacker News.` : /reddit\.com\/r\//.test(discuss) ? plain.replace(/submitted by\s+\/u\/\S+.*$/i, '').replace(/\[(link|comments)\]/gi, '').trim() : plain;
+    if (!image && embed.startsWith('yt:')) image = `https://i.ytimg.com/vi/${embed.slice(3)}/hqdefault.jpg`;
+    const disc = cleanUrl(discuss, url);
+    items.push({ url, title: clip(title, 180), summary: clip(summary.replace(/^(Article URL|URL):\s*\S+\s*/i, '').replace(/Comments URL:\s*\S+\s*Points:\s*\d+\s*#\s*Comments:\s*\d+/i, '').trim(), 300), image: image ? cleanUrl(image, url) : '', published: Number.isFinite(ts) ? ts : Date.now(), author: clip(author, 80), video: vid || '', embed, discuss: disc && disc !== url ? disc : (/reddit\.com\/r\//.test(url) ? url : Number(cm) > 0 ? `${url}#comments` : ''), comments: Number(cm) || 0 });
   }
   return items;
 }
@@ -111,7 +154,8 @@ export function classify(item, source, cfg) {
   const matched = hasTopicFlags ? topic : cats.size > 0;
   if (!source.filter) fromSource.forEach((k) => cats.add(k));
   let type = 'article';
-  if (source.kind === 'youtube' || item.video || /youtube\.com|youtu\.be|vimeo\.com/.test(item.url)) type = 'video';
+  if (source.kind === 'youtube' || item.video || item.embed || /youtube\.com|youtu\.be|vimeo\.com/.test(item.url)) type = 'video';
+  else if (source.network === 'reddit' || source.network === 'hackernews' || /reddit\.com\/r\/|news\.ycombinator\.com/.test(item.url)) type = 'discussion';
   else if (source.kind === 'social' || /instagram\.com|tiktok\.com|facebook\.com|x\.com\/|twitter\.com/.test(item.url)) type = 'social';
   else if (cats.has('cursos')) type = 'course';
   else if (cats.has('tutoriales')) type = 'tutorial';
@@ -131,18 +175,42 @@ export function baseScore(item, source, cls) {
   s += BOOST.filter((w) => text.includes(w)).length * 3;
   if (item.image) s += 6;
   if (cls.free) s += 5;
+  if (item.embed) s += 4;
+  if (item.comments) s += Math.min(12, Math.round(Math.log2(1 + item.comments) * 2));
   if (item.summary && item.summary.length > 80) s += 3;
   return Math.round(s);
 }
 
 /* ---------- recolección por lotes ---------- */
-async function fetchFeed(src) {
-  const res = await fetch(src.url, { headers: { 'User-Agent': UA, Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, */*;q=0.5' }, redirect: 'follow', cf: { cacheTtl: 900 } });
+const isFeed = (t) => /<(rss|feed|rdf:RDF)[\s>]/i.test(t.slice(0, 4000));
+async function getText(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined, headers: { 'User-Agent': UA, Accept: 'application/rss+xml, application/atom+xml, application/xml, text/xml;q=0.9, text/html;q=0.8, */*;q=0.5' }, redirect: 'follow', cf: { cacheTtl: 900 } });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const text = (await res.text()).slice(0, MAX_FEED_BYTES);
-  if (!/<(rss|feed|rdf:RDF)[\s>]/i.test(text)) throw new Error('No es un feed RSS/Atom');
-  return text;
+  return (await res.text()).slice(0, MAX_FEED_BYTES);
 }
+/* Busca el feed anunciado en una página (sitio web o canal de YouTube): <link rel="alternate" type="application/rss+xml"> */
+export function discoverFeed(html, base) {
+  const links = String(html || '').match(/<link\b[^>]*>/gi) || [];
+  for (const l of links) {
+    if (!/rel=["']?alternate/i.test(l) || !/type=["']?application\/(rss|atom)\+xml/i.test(l)) continue;
+    const h = l.match(/href=["']([^"']+)["']/i);
+    if (h && !/comments\/feed/i.test(h[1])) { try { return new URL(decode(h[1]), base).toString(); } catch (e) { /* sigue */ } }
+  }
+  return '';
+}
+/* Lee el feed; si la dirección es una página, descubre su feed y lo recuerda */
+async function fetchFeed(src, known) {
+  const first = known || src.url;
+  let text = await getText(first).catch((e) => { if (known) return getText(src.url); throw e; });
+  if (isFeed(text)) return { text, url: first };
+  const found = discoverFeed(text, src.url);
+  if (!found) throw new Error('No es un feed RSS/Atom ni anuncia uno');
+  text = await getText(found);
+  if (!isFeed(text)) throw new Error('El feed anunciado no es válido');
+  return { text, url: found };
+}
+/* Fuentes con errores repetidos esperan cada vez más antes de reintentar (máx. 24 h) */
+export const backoffMs = (fails) => (fails >= 3 ? Math.min(24, 2 ** (fails - 2)) * 3600000 : 0);
 
 /* Procesa las fuentes con más tiempo sin actualizar. Devuelve un resumen. */
 export async function ingest(env, store, content, { limit, onlyId } = {}) {
@@ -150,11 +218,15 @@ export async function ingest(env, store, content, { limit, onlyId } = {}) {
   if (cfg.enabled === false) return { skipped: true };
   const sources = (cfg.sources || []).filter((s) => s.enabled !== false && s.url && (!onlyId || s.id === onlyId));
   const states = Object.fromEntries((await store.newsSourceStates()).map((r) => [r.id, r]));
-  const queue = sources.sort((a, b) => ((states[a.id] || {}).fetched || 0) - ((states[b.id] || {}).fetched || 0)).slice(0, onlyId ? 1 : limit || cfg.batchSize || 4);
+  const t = Date.now();
+  const due = sources.filter((s) => onlyId || !states[s.id] || t - (states[s.id].fetched || 0) >= backoffMs(states[s.id].fails || 0));
+  const queue = due.sort((a, b) => ((states[a.id] || {}).fetched || 0) - ((states[b.id] || {}).fetched || 0)).slice(0, onlyId ? 1 : Math.min(40, limit || cfg.batchSize || 15));
   const report = [];
-  for (const src of queue) {
+  const one = async (src) => {
     try {
-      const xml = await fetchFeed(src);
+      const st = states[src.id] || {};
+      const known = st.resolved && st.orig === src.url ? st.resolved : '';
+      const { text: xml, url: feedUrl } = await fetchFeed(src, known);
       const parsed = parseFeed(xml, { max: cfg.perSource || 12, baseUrl: src.url });
       const items = [];
       const learned = Number((states[src.id] || {}).boost || 0);
@@ -166,16 +238,19 @@ export async function ingest(env, store, content, { limit, onlyId } = {}) {
           id: await hashId(it.url), url: it.url, title: it.title, summary: it.summary, image: it.image, published: Math.min(it.published, Date.now()),
           source: src.id, sourceName: src.name, network: src.network || (src.kind === 'youtube' ? 'youtube' : 'web'), lang: src.lang || 'es',
           categories: cls.categories.join(' '), type: cls.type, level: cls.level, free: cls.free ? 1 : 0, score: baseScore(it, src, cls) + learned,
+          embed: it.embed || '', discuss: it.discuss || '', comments: it.comments || 0,
         });
       }
       const added = await store.upsertNews(items);
-      await store.setNewsSourceState(src.id, { ok: true, fetched: Date.now(), found: parsed.length, added, error: '' });
+      await store.setNewsSourceState(src.id, { ok: true, fetched: Date.now(), found: parsed.length, added, error: '', orig: src.url, resolved: feedUrl !== src.url ? feedUrl : '' });
       report.push({ id: src.id, name: src.name, found: parsed.length, kept: items.length, added });
     } catch (e) {
       await store.setNewsSourceState(src.id, { ok: false, fetched: Date.now(), found: 0, added: 0, error: String(e.message || e).slice(0, 160) });
       report.push({ id: src.id, name: src.name, error: String(e.message || e) });
     }
-  }
+  };
+  /* varias fuentes a la vez (lectura en paralelo, guardado inmediato) */
+  for (let i = 0; i < queue.length; i += 5) await Promise.all(queue.slice(i, i + 5).map(one));
   await store.pruneNews(cfg.maxAgeDays || 90);
   return { processed: report.length, report, remaining: Math.max(0, sources.length - report.length) };
 }
@@ -199,12 +274,31 @@ export async function checkLinks(store, limit = 20) {
 }
 
 /* Añadir un enlace manual (publicación de Instagram, TikTok, Facebook, curso…) */
+/* Enlaces cortos (vm.tiktok.com, youtu.be, instagr.am…): sigue la redirección para obtener el enlace final */
+export async function resolveUrl(url) {
+  if (!/(?:vm|vt)\.tiktok\.com|tiktok\.com\/t\/|instagr\.am|fb\.watch|bit\.ly|t\.co\//.test(url)) return url;
+  try {
+    const r = await fetch(url, { method: 'GET', redirect: 'follow', headers: { 'User-Agent': UA } });
+    return cleanUrl(r.url || url) || url;
+  } catch (e) { return url; }
+}
+const oembed = async (endpoint) => { const r = await fetch(endpoint, { headers: { 'User-Agent': UA, Accept: 'application/json' } }); return r.ok ? r.json() : null; };
 export async function fetchMeta(url) {
   const out = { title: '', summary: '', image: '' };
   try {
+    const ref = videoRef(url);
+    /* oEmbed públicos (sin clave): YouTube, TikTok y Vimeo */
+    if (ref.startsWith('yt:')) {
+      const j = await oembed(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${ref.slice(3)}`)}`).catch(() => null);
+      return { title: clip((j && j.title) || '', 180), summary: j && j.author_name ? `Video de ${j.author_name} en YouTube` : '', image: `https://i.ytimg.com/vi/${ref.slice(3)}/hqdefault.jpg`, author: (j && j.author_name) || '' };
+    }
     if (/tiktok\.com/.test(url)) {
-      const r = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`);
-      if (r.ok) { const j = await r.json(); return { title: clip(j.title || j.author_name || '', 180), summary: j.author_name ? `@${j.author_name}` : '', image: j.thumbnail_url || '' }; }
+      const j = await oembed(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`).catch(() => null);
+      if (j) return { title: clip(j.title || `Video de @${j.author_unique_id || j.author_name || ''} en TikTok`, 180), summary: j.author_name ? `@${j.author_unique_id || j.author_name} en TikTok` : '', image: j.thumbnail_url || '', author: j.author_name || '' };
+    }
+    if (ref.startsWith('vm:')) {
+      const j = await oembed(`https://vimeo.com/api/oembed.json?url=${encodeURIComponent(url)}`).catch(() => null);
+      if (j) return { title: clip(j.title || '', 180), summary: clip(j.description || (j.author_name ? `Video de ${j.author_name} en Vimeo` : ''), 300), image: j.thumbnail_url || '', author: j.author_name || '' };
     }
     const res = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'text/html' }, redirect: 'follow' });
     if (!res.ok) return out;

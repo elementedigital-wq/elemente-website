@@ -74,6 +74,13 @@ export class CmsStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS news_sources (id TEXT PRIMARY KEY, ok INTEGER, fetched INTEGER, found INTEGER, added INTEGER, error TEXT, total INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, boost INTEGER DEFAULT 0, fails INTEGER DEFAULT 0);
       CREATE TABLE IF NOT EXISTS digests (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, recipients TEXT, status TEXT, error TEXT, count INTEGER, subject TEXT, html TEXT);
     `);
+    /* columnas añadidas en versiones posteriores */
+    const addCols = (table, cols) => {
+      const have = new Set(this.q(`PRAGMA table_info(${table})`).map((c) => c.name));
+      for (const [name, def] of cols) if (!have.has(name)) this.sql.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${def}`);
+    };
+    addCols('news', [['embed', "TEXT DEFAULT ''"], ['discuss', "TEXT DEFAULT ''"], ['comments', 'INTEGER DEFAULT 0']]);
+    addCols('news_sources', [['orig', "TEXT DEFAULT ''"], ['resolved', "TEXT DEFAULT ''"]]);
     if (!this.one('SELECT id FROM users LIMIT 1')) {
       this.sql.exec('INSERT INTO users (id,email,name,role,hash,salt,iter,created,must_change,active) VALUES (?,?,?,?,?,?,?,?,1,1)',
         randomId(), SEED_ADMIN.email, SEED_ADMIN.name, 'superadmin', SEED_ADMIN.hash, SEED_ADMIN.salt, PBKDF2_ITER, now());
@@ -473,7 +480,8 @@ export class CmsStore extends DurableObject {
     } catch (e) {
       this.setKV('news:lastRun', { ts: Date.now(), ok: false, error: String((e && e.message) || e).slice(0, 200) });
     } finally {
-      await this.ctx.storage.setAlarm(Math.min(Date.now() + 3600000, next + 5000));
+      const every = Math.min(120, Math.max(10, Number(((this.getPublished().content || {}).news || {}).intervalMin) || 20)) * 60000;
+      await this.ctx.storage.setAlarm(Math.min(Date.now() + every, next + 5000));
     }
   }
   newsSchedule() { return { nextDigest: this.getKV('news:nextDigest') || this.nextDigestAt(), lastRun: this.getKV('news:lastRun') }; }
@@ -482,8 +490,10 @@ export class CmsStore extends DurableObject {
     const prev = this.one('SELECT * FROM news_sources WHERE id=?', id) || {};
     const fails = st.ok ? 0 : (prev.fails || 0) + 1;
     const total = (this.one('SELECT count(*) AS n FROM news WHERE source=?', id) || {}).n || 0;
-    this.sql.exec('INSERT INTO news_sources (id,ok,fetched,found,added,error,total,clicks,boost,fails) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET ok=excluded.ok, fetched=excluded.fetched, found=excluded.found, added=excluded.added, error=excluded.error, total=excluded.total, fails=excluded.fails',
-      id, st.ok ? 1 : 0, st.fetched, st.found || 0, st.added || 0, clean(st.error, 200), total, prev.clicks || 0, prev.boost || 0, fails);
+    const orig = st.ok ? clean(st.orig, 1000) : prev.orig || '';
+    const resolved = st.ok ? clean(st.resolved, 1000) : prev.resolved || '';
+    this.sql.exec('INSERT INTO news_sources (id,ok,fetched,found,added,error,total,clicks,boost,fails,orig,resolved) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET ok=excluded.ok, fetched=excluded.fetched, found=excluded.found, added=excluded.added, error=excluded.error, total=excluded.total, fails=excluded.fails, orig=excluded.orig, resolved=excluded.resolved',
+      id, st.ok ? 1 : 0, st.fetched, st.found || 0, st.added || 0, clean(st.error, 200), total, prev.clicks || 0, prev.boost || 0, fails, orig, resolved);
   }
   normTitle(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 120); }
   searchText(it) { return ` ${this.normTitle(`${it.title} ${it.summary} ${it.sourceName || it.source_name || ''} ${it.categories || ''} ${it.type || ''}`)} `; }
@@ -493,8 +503,8 @@ export class CmsStore extends DurableObject {
       if (!it.id || !it.url || !it.title) continue;
       const tnorm = this.normTitle(it.title);
       if (this.one('SELECT id FROM news WHERE id=? OR (tnorm=? AND published>?)', it.id, tnorm, now() - 10 * DAY)) continue;
-      this.sql.exec("INSERT INTO news (id,url,title,summary,image,published,fetched,source,source_name,network,lang,categories,type,level,free,score,clicks,status,checked,http,manual,tnorm,search) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,'visible',0,0,?,?,?)",
-        it.id, clean(it.url, 1000), clean(it.title, 200), clean(it.summary, 400), clean(it.image, 1000), Number(it.published) || now(), now(), clean(it.source, 60), clean(it.sourceName, 120), clean(it.network, 20), it.lang === 'en' ? 'en' : 'es', clean(it.categories, 200), clean(it.type, 20), clean(it.level, 20), it.free ? 1 : 0, Number(it.score) || 0, it.manual ? 1 : 0, tnorm, this.searchText(it));
+      this.sql.exec("INSERT INTO news (id,url,title,summary,image,published,fetched,source,source_name,network,lang,categories,type,level,free,score,clicks,status,checked,http,manual,tnorm,search,embed,discuss,comments) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,'visible',0,0,?,?,?,?,?,?)",
+        it.id, clean(it.url, 1000), clean(it.title, 200), clean(it.summary, 400), clean(it.image, 1000), Number(it.published) || now(), now(), clean(it.source, 60), clean(it.sourceName, 120), clean(it.network, 20), it.lang === 'en' ? 'en' : 'es', clean(it.categories, 200), clean(it.type, 20), clean(it.level, 20), it.free ? 1 : 0, Number(it.score) || 0, it.manual ? 1 : 0, tnorm, this.searchText(it), /^(yt|tt|ig|vm):[\w-]{3,40}$/.test(it.embed || '') ? it.embed : '', clean(it.discuss, 1000), Math.max(0, Number(it.comments) || 0));
       added++;
     }
     return added;
@@ -503,7 +513,7 @@ export class CmsStore extends DurableObject {
     this.sql.exec("DELETE FROM news WHERE status<>'pinned' AND manual=0 AND published<?", now() - days * DAY);
     this.sql.exec("DELETE FROM news WHERE id IN (SELECT id FROM news WHERE status<>'pinned' AND manual=0 ORDER BY published DESC LIMIT -1 OFFSET 3000)");
   }
-  newsWhere({ q, cat, lang, type, level, free, status, source } = {}, admin = false) {
+  newsWhere({ q, cat, lang, type, level, free, status, source, net } = {}, admin = false) {
     const w = [];
     const b = [];
     if (!admin) w.push("status IN ('visible','pinned')");
@@ -514,6 +524,8 @@ export class CmsStore extends DurableObject {
     if (level) { w.push('level=?'); b.push(level); }
     if (free) w.push('free=1');
     if (source) { w.push('source=?'); b.push(source); }
+    if (net === 'video') w.push("embed<>''");
+    else if (net) { w.push('network=?'); b.push(net); }
     for (const term of this.normTitle(q).split(' ').filter((t) => t.length > 1).slice(0, 6)) { w.push('search LIKE ?'); b.push(`%${term}%`); }
     return { sql: w.length ? `WHERE ${w.join(' AND ')}` : '', b };
   }
@@ -526,17 +538,24 @@ export class CmsStore extends DurableObject {
       : `(status='pinned') DESC, published DESC`;
     const ob = filters.sort === 'relevantes' ? [now()] : [];
     const total = this.one(`SELECT count(*) AS n FROM news ${sql}`, ...b).n;
-    const items = this.q(`SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,http,manual FROM news ${sql} ORDER BY ${order} LIMIT ? OFFSET ?`, ...b, ...ob, size, (page - 1) * size);
+    const items = this.q(`SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,http,manual,embed,discuss,comments FROM news ${sql} ORDER BY ${order} LIMIT ? OFFSET ?`, ...b, ...ob, size, (page - 1) * size);
     return { items, total, page, size, pages: Math.ceil(total / size) };
   }
   topNews(since, n = 12) {
-    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status FROM news WHERE status IN ('visible','pinned') AND published>? ORDER BY (status='pinned') DESC, (score + MIN(clicks,40)*2) DESC LIMIT ?", since, n);
+    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,embed,discuss,comments FROM news WHERE status IN ('visible','pinned') AND published>? ORDER BY (status='pinned') DESC, (score + MIN(clicks,40)*2) DESC LIMIT ?", since, n);
+  }
+  /* Lo que se comenta: discusiones y opiniones recientes (sobre todo de herramientas IA) */
+  talkNews(since, n = 8) {
+    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,embed,discuss,comments FROM news WHERE status IN ('visible','pinned') AND published>? AND ((' ' || categories || ' ') LIKE '% opiniones %' OR type='discussion' OR comments>0) ORDER BY ((' ' || categories || ' ') LIKE '% ia %') DESC, (score + MIN(comments,300)/10 + MIN(clicks,40)*2) DESC LIMIT ?", since, n);
+  }
+  videoNews(since, n = 10) {
+    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,embed,discuss,comments FROM news WHERE status IN ('visible','pinned') AND published>? AND embed<>'' ORDER BY (status='pinned') DESC, (score + MIN(clicks,40)*2 - (?-published)/21600000) DESC LIMIT ?", since, now(), n);
   }
   newsCounts() {
-    const rows = this.q("SELECT categories, lang, type FROM news WHERE status IN ('visible','pinned')");
-    const cats = {}; const langs = { es: 0, en: 0 }; const types = {};
-    rows.forEach((r) => { String(r.categories || '').split(' ').filter(Boolean).forEach((c) => { cats[c] = (cats[c] || 0) + 1; }); langs[r.lang] = (langs[r.lang] || 0) + 1; types[r.type] = (types[r.type] || 0) + 1; });
-    return { total: rows.length, cats, langs, types, updated: (this.one('SELECT max(fetched) AS t FROM news_sources') || {}).t || 0 };
+    const rows = this.q("SELECT categories, lang, type, network, embed FROM news WHERE status IN ('visible','pinned')");
+    const cats = {}; const langs = { es: 0, en: 0 }; const types = {}; const nets = {};
+    rows.forEach((r) => { String(r.categories || '').split(' ').filter(Boolean).forEach((c) => { cats[c] = (cats[c] || 0) + 1; }); langs[r.lang] = (langs[r.lang] || 0) + 1; types[r.type] = (types[r.type] || 0) + 1; nets[r.network] = (nets[r.network] || 0) + 1; if (r.embed) nets.video = (nets.video || 0) + 1; });
+    return { total: rows.length, cats, langs, types, nets, updated: (this.one('SELECT max(fetched) AS t FROM news_sources') || {}).t || 0 };
   }
   newsById(id) { return this.one('SELECT * FROM news WHERE id=?', id); }
   clickNews(id) {
@@ -556,9 +575,10 @@ export class CmsStore extends DurableObject {
   updateNews(id, patch, user) {
     const it = this.one('SELECT * FROM news WHERE id=?', id);
     if (!it) return { error: 'Publicación no encontrada.' };
-    const next = { ...it, ...Object.fromEntries(Object.entries(patch || {}).filter(([k]) => ['title', 'summary', 'image', 'categories', 'status', 'lang', 'type', 'level', 'free'].includes(k))) };
+    const next = { ...it, ...Object.fromEntries(Object.entries(patch || {}).filter(([k]) => ['title', 'summary', 'image', 'categories', 'status', 'lang', 'type', 'level', 'free', 'embed'].includes(k))) };
+    if (next.embed && !/^(yt|tt|ig|vm):[\w-]{3,40}$/.test(next.embed)) next.embed = it.embed || '';
     if (!['visible', 'hidden', 'pinned', 'broken'].includes(next.status)) return { error: 'Estado no válido.' };
-    this.sql.exec('UPDATE news SET title=?, summary=?, image=?, categories=?, status=?, lang=?, type=?, level=?, free=?, search=? WHERE id=?', clean(next.title, 200), clean(next.summary, 400), clean(next.image, 1000), clean(next.categories, 200), next.status, next.lang === 'en' ? 'en' : 'es', clean(next.type, 20), clean(next.level, 20), next.free ? 1 : 0, this.searchText({ ...next, sourceName: it.source_name }), id);
+    this.sql.exec('UPDATE news SET title=?, summary=?, image=?, categories=?, status=?, lang=?, type=?, level=?, free=?, search=?, embed=? WHERE id=?', clean(next.title, 200), clean(next.summary, 400), clean(next.image, 1000), clean(next.categories, 200), next.status, next.lang === 'en' ? 'en' : 'es', clean(next.type, 20), clean(next.level, 20), next.free ? 1 : 0, this.searchText({ ...next, sourceName: it.source_name }), next.embed || '', id);
     this.log(user, 'noticia editada', it.title);
     return { ok: true };
   }

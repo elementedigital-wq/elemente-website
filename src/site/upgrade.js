@@ -45,5 +45,33 @@ export function upgradeContent(content, defaults) {
     }
     c.meta.rev = 4;
   }
+  if (Number(c.meta.rev) < 5) {
+    /* rev 5: radar ampliado (más fuentes, comunidades, opiniones y videos reproducibles) */
+    const D = defaults.news || {};
+    const N = (c.news = c.news || JSON.parse(JSON.stringify(D)));
+    N.categories = N.categories || [];
+    for (const dc of D.categories || []) {
+      const cur = N.categories.find((x) => x.key === dc.key);
+      if (!cur) N.categories.push(JSON.parse(JSON.stringify(dc)));
+      else cur.keywords = [...new Set([...(cur.keywords || []), ...(dc.keywords || [])])];
+    }
+    N.sources = N.sources || [];
+    const ids = new Set(N.sources.map((x) => x.id));
+    const urls = new Set(N.sources.map((x) => x.url));
+    for (const ds of D.sources || []) if (!ids.has(ds.id) && !urls.has(ds.url)) N.sources.push(JSON.parse(JSON.stringify(ds)));
+    N.exclude = [...new Set([...(N.exclude || []), ...(D.exclude || [])])];
+    if (!N.intervalMin) N.intervalMin = D.intervalMin || 20;
+    if (!N.batchSize || N.batchSize <= 4) N.batchSize = D.batchSize || 15;
+    const P = (c.pages = c.pages || {}).noticias = c.pages.noticias || {};
+    const DP = (defaults.pages || {}).noticias || {};
+    const OLD = { kicker: 'Radar creativo · se actualiza cada hora', lead: 'Noticias, lanzamientos, tutoriales y cursos gratuitos curados automáticamente de sitios, blogs y canales de expertos en español e inglés.', emptyText: 'Aún no hay publicaciones con estos filtros. El radar se actualiza cada hora.' };
+    for (const [k, v] of Object.entries(DP)) if (P[k] === undefined || P[k] === OLD[k]) P[k] = v;
+    const ck = (c.settings || {}).cookies;
+    if (ck) {
+      if (ck.text) ck.text = ck.text.replace('videos de YouTube o Vimeo', 'videos de YouTube, TikTok, Instagram o Vimeo');
+      if (ck.mediaText) ck.mediaText = ck.mediaText.replace('de YouTube o Vimeo', 'de YouTube, TikTok, Instagram o Vimeo');
+    }
+    c.meta.rev = 5;
+  }
   return c;
 }
