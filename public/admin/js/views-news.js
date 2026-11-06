@@ -166,6 +166,9 @@ function digestTab(box) {
         h('div.row', send, h('button.btn', { type: 'button', onclick: () => go('/noticias/ajustes') }, icon('settings'), 'Destinatarios y textos'))),
       h('div.card', h('h2', icon('eye'), 'Vista previa del correo de hoy'), frame)),
     hist);
+  const sched = h('p.muted.small');
+  box.prepend(h('div.note', sched));
+  api('/api/admin/news/sources').then((x) => { const sc = x.schedule || {}; sched.textContent = `Próximo correo: ${fmtDate(sc.nextDigest)} · última recolección automática: ${sc.lastRun ? `${timeAgo(sc.lastRun.ts)}${sc.lastRun.ok ? '' : ` (error: ${sc.lastRun.error})`}` : 'pendiente (se inicia sola tras el despliegue)'}`; }).catch(() => {});
   async function paint() {
     const r = await api('/api/admin/news/digests');
     clear(hist).append(h('div.card__head', h('h2', 'Historial de envíos')), r.items.length ? h('table.table', h('thead', h('tr', h('th', 'Fecha'), h('th', 'Destinatarios'), h('th', 'Estado'), h('th', 'Publicaciones'), h('th', ''))), h('tbody', r.items.map((d) => h('tr', h('td', fmtDate(d.ts)), h('td', d.recipients), h('td', h('span.tag', { class: d.status === 'enviado' ? 'tag--approved' : d.status === 'error' ? 'tag--spam' : 'tag--pending', title: d.error || '' }, d.status === 'sin-clave' ? 'Generado (sin envío)' : d.status)), h('td', String(d.count)), h('td.right', h('a.btn.btn--sm', { href: `/api/admin/news/digests/${d.id}`, target: '_blank', rel: 'noopener' }, 'Ver')))))) : h('p.muted', 'Aún no se ha generado ningún resumen.'));

@@ -15,7 +15,6 @@
     "bindings": [{ "name": "CMS", "class_name": "CmsStore" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CmsStore"] }],
-  // Radar de noticias: recolección cada hora y resumen por correo a las 15:00 UTC (10:00 en Ecuador)
-  "triggers": { "crons": ["0 * * * *", "0 15 * * *"] },
+  // Radar de noticias: lo programa la alarma del Durable Object (cada hora + correo a las 10:00 de Ecuador).
   "observability": { "enabled": true }
 }

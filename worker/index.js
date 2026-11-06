@@ -5,7 +5,7 @@
    · /admin/  panel (archivos estáticos en public/admin).
    Si el almacenamiento falla, sirve las páginas estáticas de public/. */
 import { renderRoute, normalizePath, sanitizeSvg, newsCards } from '../src/site/render.js';
-import { ingest, checkLinks, sendDigest, digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, DEFAULT_ORIGIN } from './news.js';
+import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
 
 export { CmsStore };
@@ -249,15 +249,15 @@ async function adminApi(req, env, url, session) {
       if (b.pin) await s.updateNews(id, { status: 'pinned' }, who);
       return json({ ok: true, id, item });
     }
-    if (p === '/news/refresh' && m === 'POST') { const b = await readBody(req); return json({ ok: true, ...(await ingest(env, s, C, { limit: 3, onlyId: b.source })) }); }
-    if (p === '/news/check' && m === 'POST') return json({ ok: true, ...(await checkLinks(s, 15)) });
-    if (p === '/news/sources' && m === 'GET') return json({ ok: true, items: await s.newsSourceStates() });
+    if (p === '/news/refresh' && m === 'POST') { const b = await readBody(req); return json({ ok: true, ...(await s.newsTask('ingest', { limit: 4, onlyId: b.source })) }); }
+    if (p === '/news/check' && m === 'POST') return json({ ok: true, ...(await s.newsTask('check', { limit: 15 })) });
+    if (p === '/news/sources' && m === 'GET') return json({ ok: true, items: await s.newsSourceStates(), schedule: await s.newsSchedule() });
     if (p === '/news/digest/preview' && m === 'GET') {
       const items = await s.topNews(Date.now() - 26 * 3600000, ((C.news || {}).digest || {}).count || 12);
       const d = digestHtml(C, items.length >= 5 ? items : await s.topNews(Date.now() - 72 * 3600000, 12), originOf(env, url));
       return new Response(d.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY } });
     }
-    if (p === '/news/digest/send' && m === 'POST') return json({ ok: true, ...(await sendDigest(env, s, C, originOf(env, url), { force: true })), emailEnabled: !!env.RESEND_API_KEY });
+    if (p === '/news/digest/send' && m === 'POST') return json({ ok: true, ...(await s.newsTask('digest', { force: true, origin: originOf(env, url) })), emailEnabled: !!env.RESEND_API_KEY });
     if (p === '/news/digests' && m === 'GET') return json({ ok: true, items: await s.listDigests(), emailEnabled: !!env.RESEND_API_KEY });
     let nm;
     if ((nm = p.match(/^\/news\/digests\/(\d+)$/)) && m === 'GET') { const d = await s.getDigest(nm[1]); return d ? new Response(d.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', ...SECURITY } }) : fail('No encontrado', 404); }
@@ -349,17 +349,15 @@ async function newsImage(req, env, ctx, url, id) {
   return res;
 }
 
-/* ---------- tareas programadas ---------- */
-/* Cada hora: recolecta un lote de fuentes y verifica enlaces. 15:00 UTC (10:00 en Ecuador): resumen por correo. */
+/* ---------- tareas programadas ----------
+   El radar usa la alarma del Durable Object (ver CmsStore.alarm): cada hora recolecta y comprueba
+   enlaces, y a las 15:00 UTC (10:00 en Ecuador) envía el resumen. Si se añaden cron triggers en
+   wrangler.jsonc, este manejador también los atiende. */
 async function runCron(event, env) {
   const s = store(env);
-  const content = (await s.getPublished()).content;
-  if (event.cron === '0 15 * * *') {
-    if (Date.now() - (await s.lastDigestDay()) > 20 * 3600000) await sendDigest(env, s, content, originOf(env));
-    return;
-  }
-  await ingest(env, s, content);
-  await checkLinks(s, 10);
+  if (event.cron === '0 15 * * *') return s.newsTask('digest', {});
+  await s.newsTask('ingest', {});
+  return s.newsTask('check', { limit: 10 });
 }
 
 /* ---------- páginas ---------- */
