@@ -115,12 +115,46 @@ y el enlace a la política. El visitante puede **aceptar todo**, quedarse con **
 
 El enlace «Preferencias de cookies» del pie de página permite cambiar la elección en cualquier momento.
 
+## 5d. Radar de noticias (botón «Noticias» del menú)
+Página `/noticias.html` estilo Pinterest/Dribbble que se **actualiza sola cada hora** con lo último en
+inteligencia artificial, diseño gráfico, multimedia, UX/UI y motion design, en español e inglés.
+
+**Cómo funciona**
+1. **Recolección**: cada hora el Worker lee un lote de fuentes (feeds RSS/Atom de sitios y blogs, y canales de YouTube).
+2. **Filtro**: descarta lo que no trata de IA, diseño, multimedia, UX/UI o motion (en medios generales), lo que contiene
+   palabras excluidas (casino, cripto…) y los duplicados (mismo enlace o mismo título).
+3. **Categorías**: asigna categorías por palabras clave en ambos idiomas (IA, Diseño gráfico, Multimedia y video,
+   UX/UI, Motion design, Cursos gratis, Tutoriales, Apps y lanzamientos, Expertos y tendencias), además del formato
+   (artículo, video, curso, tutorial, lanzamiento, redes), el nivel (principiante, intermedio, avanzado) y si es gratis.
+4. **Aprendizaje continuo**: las publicaciones y fuentes cuyos enlaces más se abren ganan peso automáticamente.
+5. **Enlaces que funcionan**: cada tarjeta pasa por `/noticias/ir/…` (limpia parámetros de rastreo y cuenta clics);
+   cada hora se comprueban enlaces y los que devuelven 404 se ocultan solos. Las fuentes que fallan se marcan en el CMS.
+6. **Búsqueda**: por texto, categoría, idioma, formato, nivel y orden (recientes o relevantes). Los enlaces de filtros
+   se pueden compartir (p. ej. `/noticias.html?cat=cursos&lang=es`).
+
+**En el CMS → Noticias**
+- *Publicaciones*: buscar, **fijar** (aparece primero y entra en el correo), ocultar, editar categorías y textos, eliminar y
+  **añadir enlaces a mano** (publicaciones de Instagram, TikTok o Facebook, cursos, anuncios).
+- *Fuentes*: estado de cada fuente, «Actualizar todo ahora», «Comprobar enlaces».
+- *Resumen diario*: vista previa del correo, envío inmediato e historial.
+- *Ajustes y categorías*: fuentes (añadir/pausar, idioma, peso), categorías y palabras clave, palabras excluidas,
+  destinatarios y textos del correo, y textos de la página. Se aplican al **Publicar**.
+
+**Redes sociales**: Instagram, TikTok y Facebook no ofrecen RSS público. Opciones: añadir publicaciones a mano, o crear
+un feed con un puente (RSS.app, RSSHub) y pegarlo como fuente de tipo «Red social». Hay dos ejemplos en pausa.
+
+**Correo diario a las 10:00 (Ecuador)**: se envía a `elemente.digital@gmail.com` con las publicaciones más relevantes de
+las últimas 24 horas. Requiere una vez el secreto `RESEND_API_KEY` en Cloudflare (ver §6): crea una cuenta gratuita en
+resend.com **con elemente.digital@gmail.com** (así puede enviar a ese correo sin verificar un dominio), genera una API
+key y guárdala en *Workers → elemente-website → Settings → Variables and Secrets*. Sin la clave, el resumen se genera
+cada día y se ve en el CMS, pero no se envía.
+
 ## 6. Configuración técnica opcional (Cloudflare)
 En *Cloudflare → Workers → elemente-website → Settings → Variables and Secrets*:
 
 | Nombre | Tipo | Para qué |
 | --- | --- | --- |
-| `RESEND_API_KEY` | Secreto | Enviar enlaces de recuperación y avisos de mensajes/comentarios por correo (cuenta gratuita en resend.com). |
+| `RESEND_API_KEY` | Secreto | **Resumen diario del radar a las 10:00**, enlaces de recuperación y avisos de mensajes/comentarios por correo (cuenta gratuita en resend.com). |
 | `MAIL_FROM` | Variable | Remitente, p. ej. `Elemente <hola@tudominio.com>` (dominio verificado en Resend). Por defecto `onboarding@resend.dev`. |
 | `ADMIN_RESET_KEY` | Secreto | Clave de emergencia (mín. 12 caracteres) que sirve como código de recuperación. |
 | `SITE_URL` | Variable | Dominio definitivo (`https://…`) para canonical y Open Graph. |

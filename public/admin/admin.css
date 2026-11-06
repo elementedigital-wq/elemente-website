@@ -457,3 +457,19 @@ button.icon-tile:hover,.icon-tile.is-current{border-color:var(--navy);color:var(
   .save-status{max-width:30vw}
 }
 @media (max-width:600px){.kpis{grid-template-columns:1fr}.input--search{width:100%}.palettes{grid-template-columns:1fr}.citem__thumb{width:64px;height:48px}.top{gap:8px;padding:0 10px}.top__history{display:none}}
+
+/* ---------- radar de noticias ---------- */
+.news-admin{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.news-card{display:grid;grid-template-columns:96px 1fr;gap:12px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+.news-card.is-hidden,.news-card.is-broken{opacity:.6}
+.news-card.is-pinned{border-color:var(--mint-d);box-shadow:0 0 0 2px rgba(0,229,227,.25)}
+.news-card__img{position:relative;width:96px;height:96px;border-radius:10px;overflow:hidden;background:var(--soft)}
+.news-card__img img{width:100%;height:100%;object-fit:cover}
+.news-card__img .tag{position:absolute;left:4px;bottom:4px;height:18px;font-size:10px;padding:0 6px}
+.news-card__body{display:grid;gap:4px;align-content:start;min-width:0}
+.news-card__body strong{font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.news-card__body small{font-size:11.5px}
+.news-card__actions{grid-column:1/-1;display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-top:6px}
+.chips--sm .chip{padding:2px 8px;font-size:11px}
+.digest-frame{width:100%;height:540px;border:1px solid var(--line);border-radius:12px;background:#eef2f6}
+.tabs a.tab{text-decoration:none}

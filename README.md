@@ -8,7 +8,8 @@ tipografía cinética, secciones que cambian de tema al desplazarse y micro‑in
 Incluye un **CMS completo** en `/admin/` (estilo WordPress + Elementor) para editar textos,
 imágenes, banners, colores, tipografías, botones, efectos, iconos, logo, secciones, menús, páginas,
 comentarios, usuarios y permisos, además de un **micrositio de portafolio** con casos de estudio (fotos, videos y
-mockups 3D interactivos) y una **barra de cookies** con consentimiento. Guía de uso: [`docs/CMS_GUIA.md`](docs/CMS_GUIA.md).
+mockups 3D interactivos), un **radar de noticias** auto‑actualizable (IA, diseño, multimedia, UX/UI y motion,
+ES/EN, con resumen diario por correo a las 10:00) y una **barra de cookies** con consentimiento. Guía de uso: [`docs/CMS_GUIA.md`](docs/CMS_GUIA.md).
 
 ## Arquitectura
 
@@ -24,6 +25,7 @@ Visitante ──► Cloudflare Worker (worker/index.js)
 | --- | --- |
 | `worker/index.js` | Worker: enrutado, sesiones, API REST, render en vivo con caché, respaldo estático. |
 | `worker/store.js` | Durable Object `CmsStore` (SQLite): contenido, borrador/publicado, revisiones, usuarios, sesiones, medios, comentarios, mensajes, estadísticas, auditoría. |
+| `worker/news.js` | Radar de noticias: lectura RSS/Atom/YouTube, filtros, categorías, aprendizaje por clics, verificación de enlaces y correo diario. |
 | `worker/crypto.js` | PBKDF2‑SHA256, tokens y códigos de recuperación (WebCrypto). |
 | `src/site/render.js` | **Renderer isomórfico**: lo usan el Worker, el build estático y la vista previa del CMS. |
 | `src/site/upgrade.js` | Migraciones del contenido guardado (añade novedades sin pisar lo editado). |
@@ -48,7 +50,9 @@ Proyecto `elemente-website` · rama `main` · deploy command `npx wrangler deplo
 El primer despliegue crea el Durable Object `CmsStore` (migración `v1`, SQLite, disponible en el plan
 gratuito) y lo inicializa con `src/content.json` y el super usuario. No hay bases de datos que crear.
 
-Secretos/variables opcionales (`RESEND_API_KEY`, `MAIL_FROM`, `ADMIN_RESET_KEY`, `SITE_URL`): ver la guía del CMS.
+Tareas programadas (`triggers.crons`): recolección de noticias cada hora y resumen diario a las 15:00 UTC (10:00 en Ecuador).
+
+Secretos/variables opcionales (`RESEND_API_KEY` — necesario para el correo diario —, `MAIL_FROM`, `ADMIN_RESET_KEY`, `SITE_URL`): ver la guía del CMS.
 
 ## Seguridad del CMS
 

@@ -33,5 +33,17 @@ export function upgradeContent(content, defaults) {
     if (block && newBlock && String(block.text || '').startsWith(OLD_PRIVACY_6)) Object.assign(block, newBlock);
     c.meta.rev = 3;
   }
+  if (Number(c.meta.rev) < 4) {
+    /* rev 4: radar de noticias */
+    if (!c.news) c.news = JSON.parse(JSON.stringify(defaults.news));
+    c.pages = c.pages || {};
+    if (!c.pages.noticias) c.pages.noticias = JSON.parse(JSON.stringify(defaults.pages.noticias));
+    const nav = ((c.settings = c.settings || {}).nav = c.settings.nav || []);
+    if (!nav.some((n) => n.href === 'noticias.html')) {
+      const i = nav.findIndex((n) => n.href === 'insights.html');
+      nav.splice(i >= 0 ? i + 1 : nav.length, 0, { label: 'Noticias', href: 'noticias.html', image: 'ideas', inHeader: true });
+    }
+    c.meta.rev = 4;
+  }
   return c;
 }
