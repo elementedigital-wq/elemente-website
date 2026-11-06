@@ -5,6 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import DEFAULT_CONTENT from '../src/content.json';
 import { upgradeContent } from '../src/site/upgrade.js';
+import { ingest, checkLinks, sendDigest, DEFAULT_ORIGIN } from './news.js';
 import { hashPassword, newSalt, randomId, randomToken, sha256, safeEqual, recoveryCode, PBKDF2_ITER } from './crypto.js';
 
 /* Super usuario inicial. La contraseña solo existe como hash PBKDF2. */
@@ -82,6 +83,8 @@ export class CmsStore extends DurableObject {
       this.setKV('content:draft', { content: DEFAULT_CONTENT, version: 1, updated: now(), by: 'sistema' });
     }
     if (!this.getKV('roles')) this.setKV('roles', DEFAULT_ROLES);
+    /* Radar de noticias: alarma que se reprograma sola (cada hora + correo de las 10:00 de Ecuador) */
+    if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 60000);
     /* Aplica las novedades de cada versión al contenido ya guardado */
     for (const key of ['content:published', 'content:draft']) {
       const rec = this.getKV(key);
@@ -437,6 +440,43 @@ export class CmsStore extends DurableObject {
   }
 
   /* ---------- radar de noticias ---------- */
+  origin() { return String(this.env.SITE_URL || this.env.PUBLIC_URL || DEFAULT_ORIGIN).replace(/\/$/, ''); }
+  /* Próximo envío: 15:00 UTC = 10:00 en Ecuador (UTC-5, sin horario de verano) */
+  nextDigestAt(from = Date.now()) {
+    const d = new Date(from);
+    let t = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 15, 0, 0);
+    if (t <= from) t += DAY;
+    return t;
+  }
+  /* Tareas pesadas (leer feeds, comprobar enlaces, correo) se ejecutan aquí: más CPU que un Worker gratuito */
+  async newsTask(kind, opts = {}) {
+    const content = this.getPublished().content;
+    if (kind === 'ingest') return ingest(this.env, this, content, opts);
+    if (kind === 'check') return checkLinks(this, opts.limit || 15);
+    if (kind === 'digest') return sendDigest(this.env, this, content, opts.origin || this.origin(), { force: !!opts.force });
+    return { error: 'Tarea desconocida.' };
+  }
+  async alarm() {
+    const now = Date.now();
+    let next = this.getKV('news:nextDigest') || this.nextDigestAt(now);
+    try {
+      const content = this.getPublished().content;
+      if (now >= next - 60000) {
+        if (now - this.lastDigestDay() > 20 * 3600000) await sendDigest(this.env, this, content, this.origin());
+        next = this.nextDigestAt(now + 120000);
+        this.setKV('news:nextDigest', next);
+      }
+      if (this.getKV('news:nextDigest') == null) this.setKV('news:nextDigest', next);
+      await ingest(this.env, this, content);
+      await checkLinks(this, 10);
+      this.setKV('news:lastRun', { ts: Date.now(), ok: true });
+    } catch (e) {
+      this.setKV('news:lastRun', { ts: Date.now(), ok: false, error: String((e && e.message) || e).slice(0, 200) });
+    } finally {
+      await this.ctx.storage.setAlarm(Math.min(Date.now() + 3600000, next + 5000));
+    }
+  }
+  newsSchedule() { return { nextDigest: this.getKV('news:nextDigest') || this.nextDigestAt(), lastRun: this.getKV('news:lastRun') }; }
   newsSourceStates() { return this.q('SELECT * FROM news_sources'); }
   setNewsSourceState(id, st) {
     const prev = this.one('SELECT * FROM news_sources WHERE id=?', id) || {};

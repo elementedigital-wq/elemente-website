@@ -50,7 +50,7 @@ Proyecto `elemente-website` · rama `main` · deploy command `npx wrangler deplo
 El primer despliegue crea el Durable Object `CmsStore` (migración `v1`, SQLite, disponible en el plan
 gratuito) y lo inicializa con `src/content.json` y el super usuario. No hay bases de datos que crear.
 
-Tareas programadas (`triggers.crons`): recolección de noticias cada hora y resumen diario a las 15:00 UTC (10:00 en Ecuador).
+Tareas programadas: la **alarma del Durable Object** recolecta noticias y comprueba enlaces cada hora y envía el resumen diario a las 15:00 UTC (10:00 en Ecuador). No usa cron triggers.
 
 Secretos/variables opcionales (`RESEND_API_KEY` — necesario para el correo diario —, `MAIL_FROM`, `ADMIN_RESET_KEY`, `SITE_URL`): ver la guía del CMS.
 
