@@ -24,11 +24,12 @@ export const PERMISSIONS = {
   comments: 'Moderar comentarios',
   messages: 'Ver mensajes del formulario',
   backups: 'Copias de seguridad y revisiones',
+  news: 'Radar de noticias (fuentes, moderación y resumen diario)',
 };
 const DEFAULT_ROLES = {
   superadmin: { label: 'Super administrador', perms: Object.keys(PERMISSIONS), locked: true },
   admin: { label: 'Administrador', perms: Object.keys(PERMISSIONS) },
-  editor: { label: 'Editor', perms: ['content', 'media', 'comments'] },
+  editor: { label: 'Editor', perms: ['content', 'media', 'comments', 'news'] },
   moderador: { label: 'Moderador', perms: ['comments', 'messages'] },
 };
 
@@ -67,6 +68,10 @@ export class CmsStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, created INTEGER, name TEXT, email TEXT, company TEXT, phone TEXT, service TEXT, body TEXT, status TEXT, ip TEXT);
       CREATE TABLE IF NOT EXISTS views (day TEXT, path TEXT, count INTEGER, PRIMARY KEY (day, path));
       CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, user TEXT, action TEXT, detail TEXT);
+      CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, url TEXT, title TEXT, summary TEXT, image TEXT, published INTEGER, fetched INTEGER, source TEXT, source_name TEXT, network TEXT, lang TEXT, categories TEXT, type TEXT, level TEXT, free INTEGER DEFAULT 0, score INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, status TEXT DEFAULT 'visible', checked INTEGER DEFAULT 0, http INTEGER DEFAULT 0, manual INTEGER DEFAULT 0, tnorm TEXT, search TEXT);
+      CREATE INDEX IF NOT EXISTS news_pub ON news(status, published);
+      CREATE TABLE IF NOT EXISTS news_sources (id TEXT PRIMARY KEY, ok INTEGER, fetched INTEGER, found INTEGER, added INTEGER, error TEXT, total INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, boost INTEGER DEFAULT 0, fails INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS digests (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, recipients TEXT, status TEXT, error TEXT, count INTEGER, subject TEXT, html TEXT);
     `);
     if (!this.one('SELECT id FROM users LIMIT 1')) {
       this.sql.exec('INSERT INTO users (id,email,name,role,hash,salt,iter,created,must_change,active) VALUES (?,?,?,?,?,?,?,?,1,1)',
@@ -430,5 +435,101 @@ export class CmsStore extends DurableObject {
       revisions: this.one('SELECT count(*) AS n FROM revisions').n,
     };
   }
+
+  /* ---------- radar de noticias ---------- */
+  newsSourceStates() { return this.q('SELECT * FROM news_sources'); }
+  setNewsSourceState(id, st) {
+    const prev = this.one('SELECT * FROM news_sources WHERE id=?', id) || {};
+    const fails = st.ok ? 0 : (prev.fails || 0) + 1;
+    const total = (this.one('SELECT count(*) AS n FROM news WHERE source=?', id) || {}).n || 0;
+    this.sql.exec('INSERT INTO news_sources (id,ok,fetched,found,added,error,total,clicks,boost,fails) VALUES (?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET ok=excluded.ok, fetched=excluded.fetched, found=excluded.found, added=excluded.added, error=excluded.error, total=excluded.total, fails=excluded.fails',
+      id, st.ok ? 1 : 0, st.fetched, st.found || 0, st.added || 0, clean(st.error, 200), total, prev.clicks || 0, prev.boost || 0, fails);
+  }
+  normTitle(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 120); }
+  searchText(it) { return ` ${this.normTitle(`${it.title} ${it.summary} ${it.sourceName || it.source_name || ''} ${it.categories || ''} ${it.type || ''}`)} `; }
+  upsertNews(items) {
+    let added = 0;
+    for (const it of items || []) {
+      if (!it.id || !it.url || !it.title) continue;
+      const tnorm = this.normTitle(it.title);
+      if (this.one('SELECT id FROM news WHERE id=? OR (tnorm=? AND published>?)', it.id, tnorm, now() - 10 * DAY)) continue;
+      this.sql.exec("INSERT INTO news (id,url,title,summary,image,published,fetched,source,source_name,network,lang,categories,type,level,free,score,clicks,status,checked,http,manual,tnorm,search) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,'visible',0,0,?,?,?)",
+        it.id, clean(it.url, 1000), clean(it.title, 200), clean(it.summary, 400), clean(it.image, 1000), Number(it.published) || now(), now(), clean(it.source, 60), clean(it.sourceName, 120), clean(it.network, 20), it.lang === 'en' ? 'en' : 'es', clean(it.categories, 200), clean(it.type, 20), clean(it.level, 20), it.free ? 1 : 0, Number(it.score) || 0, it.manual ? 1 : 0, tnorm, this.searchText(it));
+      added++;
+    }
+    return added;
+  }
+  pruneNews(days = 90) {
+    this.sql.exec("DELETE FROM news WHERE status<>'pinned' AND manual=0 AND published<?", now() - days * DAY);
+    this.sql.exec("DELETE FROM news WHERE id IN (SELECT id FROM news WHERE status<>'pinned' AND manual=0 ORDER BY published DESC LIMIT -1 OFFSET 3000)");
+  }
+  newsWhere({ q, cat, lang, type, level, free, status, source } = {}, admin = false) {
+    const w = [];
+    const b = [];
+    if (!admin) w.push("status IN ('visible','pinned')");
+    else if (status && status !== 'all') { w.push('status=?'); b.push(status); }
+    if (cat) { w.push("(' ' || categories || ' ') LIKE ?"); b.push(`% ${cat} %`); }
+    if (lang === 'es' || lang === 'en') { w.push('lang=?'); b.push(lang); }
+    if (type) { w.push('type=?'); b.push(type); }
+    if (level) { w.push('level=?'); b.push(level); }
+    if (free) w.push('free=1');
+    if (source) { w.push('source=?'); b.push(source); }
+    for (const term of this.normTitle(q).split(' ').filter((t) => t.length > 1).slice(0, 6)) { w.push('search LIKE ?'); b.push(`%${term}%`); }
+    return { sql: w.length ? `WHERE ${w.join(' AND ')}` : '', b };
+  }
+  listNews(filters = {}, admin = false) {
+    const size = Math.min(60, Math.max(1, Number(filters.size) || 24));
+    const page = Math.max(1, Number(filters.page) || 1);
+    const { sql, b } = this.newsWhere(filters, admin);
+    const order = filters.sort === 'relevantes'
+      ? `(status='pinned') DESC, (score + MIN(clicks,40)*2 - (?-published)/21600000) DESC`
+      : `(status='pinned') DESC, published DESC`;
+    const ob = filters.sort === 'relevantes' ? [now()] : [];
+    const total = this.one(`SELECT count(*) AS n FROM news ${sql}`, ...b).n;
+    const items = this.q(`SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,http,manual FROM news ${sql} ORDER BY ${order} LIMIT ? OFFSET ?`, ...b, ...ob, size, (page - 1) * size);
+    return { items, total, page, size, pages: Math.ceil(total / size) };
+  }
+  topNews(since, n = 12) {
+    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status FROM news WHERE status IN ('visible','pinned') AND published>? ORDER BY (status='pinned') DESC, (score + MIN(clicks,40)*2) DESC LIMIT ?", since, n);
+  }
+  newsCounts() {
+    const rows = this.q("SELECT categories, lang, type FROM news WHERE status IN ('visible','pinned')");
+    const cats = {}; const langs = { es: 0, en: 0 }; const types = {};
+    rows.forEach((r) => { String(r.categories || '').split(' ').filter(Boolean).forEach((c) => { cats[c] = (cats[c] || 0) + 1; }); langs[r.lang] = (langs[r.lang] || 0) + 1; types[r.type] = (types[r.type] || 0) + 1; });
+    return { total: rows.length, cats, langs, types, updated: (this.one('SELECT max(fetched) AS t FROM news_sources') || {}).t || 0 };
+  }
+  newsById(id) { return this.one('SELECT * FROM news WHERE id=?', id); }
+  clickNews(id) {
+    const it = this.one('SELECT id,url,source FROM news WHERE id=?', id);
+    if (!it) return null;
+    this.sql.exec('UPDATE news SET clicks=clicks+1 WHERE id=?', id);
+    /* Aprendizaje: las fuentes cuyos enlaces se abren más ganan peso en futuras publicaciones */
+    const st = this.one('SELECT count(*) AS n, sum(clicks) AS c FROM news WHERE source=?', it.source);
+    const boost = Math.round(Math.min(15, ((st.c || 0) / Math.max(1, st.n || 1)) * 30));
+    this.sql.exec('UPDATE news_sources SET clicks=?, boost=? WHERE id=?', st.c || 0, boost, it.source);
+    return it.url;
+  }
+  newsForLinkCheck(n = 20) { return this.q("SELECT id,url FROM news WHERE status IN ('visible','pinned') AND manual=0 ORDER BY checked ASC LIMIT ?", n); }
+  markNewsChecked(id, http, dead) {
+    this.sql.exec(`UPDATE news SET checked=?, http=?${dead ? ", status=CASE WHEN status='pinned' THEN status ELSE 'broken' END" : ''} WHERE id=?`, now(), Number(http) || 0, id);
+  }
+  updateNews(id, patch, user) {
+    const it = this.one('SELECT * FROM news WHERE id=?', id);
+    if (!it) return { error: 'Publicación no encontrada.' };
+    const next = { ...it, ...Object.fromEntries(Object.entries(patch || {}).filter(([k]) => ['title', 'summary', 'image', 'categories', 'status', 'lang', 'type', 'level', 'free'].includes(k))) };
+    if (!['visible', 'hidden', 'pinned', 'broken'].includes(next.status)) return { error: 'Estado no válido.' };
+    this.sql.exec('UPDATE news SET title=?, summary=?, image=?, categories=?, status=?, lang=?, type=?, level=?, free=?, search=? WHERE id=?', clean(next.title, 200), clean(next.summary, 400), clean(next.image, 1000), clean(next.categories, 200), next.status, next.lang === 'en' ? 'en' : 'es', clean(next.type, 20), clean(next.level, 20), next.free ? 1 : 0, this.searchText({ ...next, sourceName: it.source_name }), id);
+    this.log(user, 'noticia editada', it.title);
+    return { ok: true };
+  }
+  deleteNews(id, user) { this.sql.exec('DELETE FROM news WHERE id=?', id); this.log(user, 'noticia eliminada', id); return { ok: true }; }
+  saveDigest(d) {
+    this.sql.exec('INSERT INTO digests (ts,recipients,status,error,count,subject,html) VALUES (?,?,?,?,?,?,?)', d.ts, clean(d.to, 500), d.status, clean(d.error, 300), d.count, clean(d.subject, 200), String(d.html || ''));
+    this.sql.exec('DELETE FROM digests WHERE id NOT IN (SELECT id FROM digests ORDER BY id DESC LIMIT 30)');
+  }
+  listDigests() { return this.q('SELECT id,ts,recipients,status,error,count,subject FROM digests ORDER BY id DESC'); }
+  getDigest(id) { return this.one('SELECT * FROM digests WHERE id=?', Number(id)); }
+  lastDigestDay() { const r = this.one("SELECT ts FROM digests WHERE status IN ('enviado','sin-clave') ORDER BY id DESC LIMIT 1"); return r ? r.ts : 0; }
+
   listAudit() { return this.q('SELECT * FROM audit ORDER BY id DESC LIMIT 100'); }
 }

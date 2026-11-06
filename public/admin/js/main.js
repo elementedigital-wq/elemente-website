@@ -1,6 +1,7 @@
 /* Elemente CMS — arranque, acceso y estructura del panel. */
 import { h, icon, clear, $, api, state, can, onState, emit, route, matchRoute, parseHash, go, toast, modal, confirmDialog, saveNow, undo, redo, resetHistory, replaceDraft, timeAgo } from './core.js';
 import * as V from './views.js';
+import { viewNews } from './views-news.js';
 import { SETTINGS } from './schema.js';
 
 const app = $('#app');
@@ -23,6 +24,8 @@ route('/usuarios', V.viewUsers);
 route('/copias', V.viewBackups);
 route('/actividad', V.viewActivity);
 route('/perfil', V.viewProfile);
+route('/noticias', viewNews);
+route('/noticias/:tab', viewNews);
 
 const NAV = () => [
   { label: 'Escritorio', icon: 'dashboard', href: '/escritorio' },
@@ -30,6 +33,7 @@ const NAV = () => [
   { label: 'Páginas', icon: 'pages', href: '/paginas', perm: 'content' },
   { label: 'Portafolio', icon: 'briefcase', perm: 'content', children: [['Proyectos', '/contenido/projects'], ['Añadir proyecto', '/contenido/projects/nuevo'], ['Textos y categorías', '/paginas/portafolio'], ['Plantilla del caso', '/paginas/project']] },
   { label: 'Contenido', icon: 'layers', perm: 'content', children: [['Servicios', '/contenido/services'], ['Divisiones', '/contenido/divisions'], ['Exploraciones', '/contenido/explorations'], ['Portafolio y filtros', '/contenido/portafolio'], ['Micrositios', '/contenido/microsites'], ['Artículos', '/contenido/articles'], ['Metodología', '/contenido/methodology'], ['Diferenciadores', '/contenido/differentiators'], ['Páginas nuevas', '/contenido/customPages']] },
+  { label: 'Noticias', icon: 'globe', perm: 'news', children: [['Publicaciones', '/noticias/publicaciones'], ['Fuentes', '/noticias/fuentes'], ['Resumen diario', '/noticias/resumen'], ['Ajustes y categorías', '/noticias/ajustes']] },
   { label: 'Comentarios', icon: 'chat', href: '/comentarios', perm: 'comments', badge: () => state.counts.pendingComments },
   { label: 'Mensajes', icon: 'mail', href: '/mensajes', perm: 'messages', badge: () => state.counts.newMessages },
   { label: 'Medios', icon: 'image', href: '/medios', perm: 'media' },

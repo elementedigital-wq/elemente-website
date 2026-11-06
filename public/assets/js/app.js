@@ -407,6 +407,68 @@
     input.addEventListener('input', () => c.style.setProperty('--pos', `${input.value}%`));
   });
 
+  /* ---------- radar de noticias: filtros, búsqueda y paginación sin recargar ---------- */
+  const radar = $('[data-news]');
+  if (radar && radar.dataset.api === '1' && CFG.api !== false) {
+    const gridEl = $('[data-news-grid]', radar);
+    const more = $('[data-news-more]', radar);
+    const empty = $('[data-news-empty]', radar);
+    const count = $('[data-news-count]', radar);
+    const best = $('.nw-best', radar);
+    const form = $('[data-news-form]');
+    const qs = new URLSearchParams(location.search);
+    const st = { q: qs.get('q') || '', cat: qs.get('cat') || '', lang: qs.get('lang') || '', type: qs.get('type') || '', level: qs.get('level') || '', sort: qs.get('sort') || '', page: Number(qs.get('page')) || 1 };
+    let ctrl = null;
+    const params = (withPage) => Object.entries({ ...st, page: withPage ? st.page : '' }).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
+    const paint = () => {
+      $$('[data-news-cat]', radar).forEach((a) => a.classList.toggle('is-active', a.dataset.newsCat === st.cat));
+      $$('[data-news-lang]', radar).forEach((a) => a.classList.toggle('is-active', a.dataset.newsLang === st.lang));
+      $$('[data-news-filter]', radar).forEach((s) => { s.value = st[s.name] || ''; });
+      if (best) best.hidden = !!(st.q || st.cat || st.lang || st.type || st.level);
+    };
+    async function load(append) {
+      if (ctrl) ctrl.abort();
+      ctrl = new AbortController();
+      if (!append) gridEl.classList.add('is-loading');
+      try {
+        const res = await fetch(`/api/news?${params(true)}`, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'error');
+        const before = gridEl.children.length;
+        if (append) gridEl.insertAdjacentHTML('beforeend', data.html);
+        else gridEl.innerHTML = data.html;
+        empty.hidden = data.total > 0;
+        if (!data.total) empty.textContent = 'Aún no hay publicaciones con estos filtros. El radar se actualiza cada hora.';
+        more.hidden = !(data.pages > st.page);
+        count.textContent = `${data.total} resultados`;
+        if (anim) gsap.fromTo([...gridEl.children].slice(append ? before : 0), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.03, ease: 'expo.out' });
+        const q = params(false);
+        history.replaceState(null, '', `noticias.html${q ? `?${q}` : ''}`);
+        if (anim) ScrollTrigger.refresh();
+      } catch (e) {
+        if (e.name !== 'AbortError') { empty.hidden = false; empty.textContent = 'No se pudo cargar el radar. Inténtalo de nuevo.'; }
+      } finally { gridEl.classList.remove('is-loading'); }
+    }
+    const apply = (patch) => { Object.assign(st, patch, { page: 1 }); paint(); load(false); };
+    radar.addEventListener('click', (e) => {
+      const c = e.target.closest('[data-news-cat]');
+      const l = e.target.closest('[data-news-lang]');
+      const m = e.target.closest('[data-news-more]');
+      if (c) { e.preventDefault(); apply({ cat: c.dataset.newsCat }); }
+      if (l) { e.preventDefault(); apply({ lang: l.dataset.newsLang }); }
+      if (m) { e.preventDefault(); st.page += 1; load(true); }
+    });
+    $$('[data-news-filter]', radar).forEach((s) => s.addEventListener('change', () => apply({ [s.name]: s.value })));
+    if (form) {
+      const input = $('input[name=q]', form);
+      let t;
+      form.addEventListener('submit', (e) => { e.preventDefault(); apply({ q: input.value.trim() }); radar.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+      input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => apply({ q: input.value.trim() }), 420); });
+    }
+    paint();
+    if (!gridEl.children.length) load(false);
+  }
+
   /* ---------- 404: el ojo sigue al puntero ---------- */
   const iris = $('[data-eye-iris]');
   if (iris && fine && !reduce) {

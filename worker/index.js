@@ -4,7 +4,8 @@
    · /media/* archivos subidos desde la biblioteca de medios.
    · /admin/  panel (archivos estáticos en public/admin).
    Si el almacenamiento falla, sirve las páginas estáticas de public/. */
-import { renderRoute, normalizePath, sanitizeSvg } from '../src/site/render.js';
+import { renderRoute, normalizePath, sanitizeSvg, newsCards } from '../src/site/render.js';
+import { ingest, checkLinks, sendDigest, digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
 
 export { CmsStore };
@@ -75,6 +76,12 @@ async function publicApi(req, env, ctx, url) {
     cache.at = 0;
     return wantsJson ? json({ ok: true, pending: r.pending }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug)}.html?comentario=enviado#comentarios`, url), 303);
   }
+  /* Radar de noticias: búsqueda pública (devuelve tarjetas ya renderizadas) */
+  if (url.pathname === '/api/news' && req.method === 'GET') {
+    const C = await publishedContent(env);
+    const res = await s.listNews(newsFilters(url.searchParams));
+    return json({ ok: true, total: res.total, page: res.page, pages: res.pages, html: newsCards(C, res.items) }, 200, { 'Cache-Control': 'public, max-age=60' });
+  }
   /* Visitas: el navegador solo las envía si el visitante aceptó estadísticas */
   if (url.pathname === '/api/track' && req.method === 'POST') {
     const b = await readBody(req);
@@ -133,7 +140,9 @@ async function authApi(req, env, url) {
 }
 
 /* ---------- API del panel ---------- */
-const PERM_BY_KEY = { theme: 'design', settings: 'settings', icons: 'design' };
+const PERM_BY_KEY = { theme: 'design', settings: 'settings', icons: 'design', news: 'news' };
+const originOf = (env, url) => (env.SITE_URL || env.PUBLIC_URL || (url ? url.origin : '') || DEFAULT_ORIGIN).replace(/\/$/, '');
+const newsFilters = (sp) => ({ q: sp.get('q') || '', cat: sp.get('cat') || '', lang: sp.get('lang') || '', type: sp.get('type') || '', level: sp.get('level') || '', free: sp.get('free') === '1', sort: sp.get('sort') || '', page: sp.get('page') || 1, size: sp.get('size') || 24, status: sp.get('status') || '', source: sp.get('source') || '' });
 async function adminApi(req, env, url, session) {
   const s = store(env);
   const { user, perms } = session;
@@ -221,6 +230,43 @@ async function adminApi(req, env, url, session) {
     if (m === 'DELETE') return json(await s.deleteMessage(mm[1], who));
   }
 
+  /* radar de noticias */
+  if (p.startsWith('/news')) {
+    if ((r = need('news'))) return r;
+    const C = await publishedContent(env);
+    if (p === '/news' && m === 'GET') return json({ ok: true, ...(await s.listNews(newsFilters(url.searchParams), true)), counts: await s.newsCounts() });
+    if (p === '/news' && m === 'POST') {
+      const b = await readBody(req);
+      const link = cleanUrl(b.url);
+      if (!link) return fail('Escribe un enlace válido (https://…).');
+      const meta = b.title ? {} : await fetchMeta(link);
+      const item = { url: link, title: clip(b.title || meta.title || link, 180), summary: clip(b.summary || meta.summary || '', 300), image: b.image || meta.image || '' };
+      const network = /instagram\.com/.test(link) ? 'instagram' : /tiktok\.com/.test(link) ? 'tiktok' : /facebook\.com|fb\.watch/.test(link) ? 'facebook' : /youtube\.com|youtu\.be/.test(link) ? 'youtube' : 'web';
+      const cls = classify(item, { categories: b.categories || '', kind: network === 'web' ? 'rss' : network === 'youtube' ? 'youtube' : 'social' }, C.news || {});
+      const id = await hashId(link);
+      const added = await s.upsertNews([{ ...item, id, source: 'manual', sourceName: b.sourceName || (network === 'web' ? new URL(link).hostname.replace(/^www\./, '') : network.charAt(0).toUpperCase() + network.slice(1)), network, lang: b.lang === 'en' ? 'en' : 'es', categories: (b.categories || cls.categories.join(' ')).trim(), type: b.type || cls.type, level: cls.level, free: cls.free, score: 60, published: Date.now(), manual: true }]);
+      if (!added) return fail('Ese enlace ya está en el radar.');
+      if (b.pin) await s.updateNews(id, { status: 'pinned' }, who);
+      return json({ ok: true, id, item });
+    }
+    if (p === '/news/refresh' && m === 'POST') { const b = await readBody(req); return json({ ok: true, ...(await ingest(env, s, C, { limit: 3, onlyId: b.source })) }); }
+    if (p === '/news/check' && m === 'POST') return json({ ok: true, ...(await checkLinks(s, 15)) });
+    if (p === '/news/sources' && m === 'GET') return json({ ok: true, items: await s.newsSourceStates() });
+    if (p === '/news/digest/preview' && m === 'GET') {
+      const items = await s.topNews(Date.now() - 26 * 3600000, ((C.news || {}).digest || {}).count || 12);
+      const d = digestHtml(C, items.length >= 5 ? items : await s.topNews(Date.now() - 72 * 3600000, 12), originOf(env, url));
+      return new Response(d.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY } });
+    }
+    if (p === '/news/digest/send' && m === 'POST') return json({ ok: true, ...(await sendDigest(env, s, C, originOf(env, url), { force: true })), emailEnabled: !!env.RESEND_API_KEY });
+    if (p === '/news/digests' && m === 'GET') return json({ ok: true, items: await s.listDigests(), emailEnabled: !!env.RESEND_API_KEY });
+    let nm;
+    if ((nm = p.match(/^\/news\/digests\/(\d+)$/)) && m === 'GET') { const d = await s.getDigest(nm[1]); return d ? new Response(d.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', ...SECURITY } }) : fail('No encontrado', 404); }
+    if ((nm = p.match(/^\/news\/([a-f0-9]+)$/))) {
+      if (m === 'PATCH') { r = await s.updateNews(nm[1], await readBody(req), who); return r.error ? fail(r.error) : json(r); }
+      if (m === 'DELETE') return json(await s.deleteNews(nm[1], who));
+    }
+    return fail('Ruta no encontrada.', 404);
+  }
   if (p === '/stats' && m === 'GET') return json({ ok: true, ...(await s.stats(url.searchParams.get('days'))), counts: await s.counts() });
   if (p === '/audit' && m === 'GET') { if ((r = need('users'))) return r; return json({ ok: true, items: await s.listAudit() }); }
 
@@ -288,6 +334,34 @@ async function serveRange(req, env, ctx, url, range) {
   });
 }
 
+/* Imágenes del radar servidas desde el propio dominio (caché 7 días, sin rastreo de terceros) */
+async function newsImage(req, env, ctx, url, id) {
+  const key = new Request(url.toString(), { method: 'GET' });
+  const hit = await caches.default.match(key).catch(() => null);
+  if (hit) return hit;
+  const it = await store(env).newsById(id);
+  if (!it || !/^https:\/\//.test(it.image || '')) return new Response('', { status: 404 });
+  const up = await fetch(it.image, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; ElementeRadar/1.0)', Accept: 'image/avif,image/webp,image/*' }, cf: { cacheTtl: 604800, cacheEverything: true } }).catch(() => null);
+  const type = up && up.headers.get('Content-Type') || '';
+  if (!up || !up.ok || !/^image\//.test(type) || /svg/.test(type)) return new Response('', { status: 404, headers: { 'Cache-Control': 'public, max-age=3600' } });
+  const res = new Response(up.body, { headers: { 'Content-Type': type, 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff' } });
+  ctx.waitUntil(caches.default.put(key, res.clone()).catch(() => {}));
+  return res;
+}
+
+/* ---------- tareas programadas ---------- */
+/* Cada hora: recolecta un lote de fuentes y verifica enlaces. 15:00 UTC (10:00 en Ecuador): resumen por correo. */
+async function runCron(event, env) {
+  const s = store(env);
+  const content = (await s.getPublished()).content;
+  if (event.cron === '0 15 * * *') {
+    if (Date.now() - (await s.lastDigestDay()) > 20 * 3600000) await sendDigest(env, s, content, originOf(env));
+    return;
+  }
+  await ingest(env, s, content);
+  await checkLinks(s, 10);
+}
+
 /* ---------- páginas ---------- */
 async function servePage(req, env, ctx, url) {
   const s = store(env);
@@ -302,6 +376,11 @@ async function servePage(req, env, ctx, url) {
   const opts = { siteUrl: env.SITE_URL || '', query: Object.fromEntries(url.searchParams) };
   const art = page.match(/^insights\/([\w-]+)\.html$/);
   if (art) opts.comments = { [art[1]]: await s.approvedComments(art[1]) };
+  if (page === 'noticias.html') {
+    const f = newsFilters(url.searchParams);
+    const [list, top, counts] = await Promise.all([s.listNews({ ...f, size: 24 }), s.topNews(Date.now() - 48 * 3600000, 6), s.newsCounts()]);
+    opts.news = { ...list, top: f.q || f.cat || f.lang || f.type ? [] : top, counts, filters: f };
+  }
   let body = renderRoute(page, content, opts);
   let status = 200;
   if (!body) { body = renderRoute('404.html', content, opts); status = 404; }
@@ -310,6 +389,7 @@ async function servePage(req, env, ctx, url) {
 }
 
 export default {
+  scheduled(event, env, ctx) { ctx.waitUntil(runCron(event, env).catch((e) => console.error('Cron:', e && e.stack ? e.stack : e))); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
@@ -333,6 +413,12 @@ export default {
         return fail('Ruta no encontrada.', 404);
       }
       if (p.startsWith('/media/')) return await serveMedia(req, env, ctx, url);
+      let nw;
+      if ((nw = p.match(/^\/noticias\/ir\/([a-f0-9]+)$/))) {
+        const target = await store(env).clickNews(nw[1]);
+        return target ? new Response(null, { status: 302, headers: { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer-when-downgrade' } }) : Response.redirect(new URL('/noticias.html', url), 302);
+      }
+      if ((nw = p.match(/^\/noticias\/img\/([a-f0-9]+)$/))) return await newsImage(req, env, ctx, url, nw[1]);
       if (p === '/admin') return Response.redirect(new URL('/admin/', url), 301);
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Método no permitido', { status: 405 });
       /* Archivos estáticos con extensión distinta de .html → assets */
