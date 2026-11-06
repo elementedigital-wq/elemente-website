@@ -4,7 +4,7 @@
    y el editor del CMS (vista previa instantánea en el navegador).
    Sin dependencias ni APIs de Node. */
 
-export const VERSION = '3.3.0';
+export const VERSION = '3.4.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space'];
@@ -1042,9 +1042,13 @@ ${renderSections(x, p.sections)}`;
 }
 
 /* RADAR DE NOTICIAS */
-const NEWS_TYPES = [['', 'Todos los formatos'], ['article', 'Artículos'], ['video', 'Videos'], ['course', 'Cursos'], ['tutorial', 'Tutoriales'], ['launch', 'Lanzamientos'], ['social', 'Redes sociales']];
+const NEWS_TYPES = [['', 'Todos los formatos'], ['article', 'Artículos'], ['video', 'Videos'], ['discussion', 'Comunidad'], ['course', 'Cursos'], ['tutorial', 'Tutoriales'], ['launch', 'Lanzamientos'], ['social', 'Redes sociales']];
+const NEWS_NETS = [['', 'Todas las fuentes'], ['video', 'Solo videos'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['reddit', 'Reddit'], ['hackernews', 'Hacker News'], ['web', 'Sitios web y blogs']];
+const NET_LABEL = { yt: 'YouTube', tt: 'TikTok', ig: 'Instagram', vm: 'Vimeo' };
 const NEWS_LEVELS = [['', 'Cualquier nivel'], ['beginner', 'Principiante'], ['intermediate', 'Intermedio'], ['advanced', 'Avanzado']];
-const TYPE_ICON = { video: '▶', course: '🎓', tutorial: '✎', launch: '✦', social: '◎', article: '' };
+const TYPE_ICON = { video: '▶', course: '🎓', tutorial: '✎', launch: '✦', social: '◎', discussion: '💬', article: '' };
+const TYPE_ONE = { article: 'Artículo', video: 'Video', discussion: 'Comunidad', course: 'Curso', tutorial: 'Tutorial', launch: 'Lanzamiento', social: 'Redes' };
+const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></svg>';
 function ago(ts) {
   const s = Math.max(0, (Date.now() - Number(ts)) / 1000);
   if (s < 3600) return `hace ${Math.max(1, Math.round(s / 60))} min`;
@@ -1056,21 +1060,32 @@ function newsCard(C, it, { big = false } = {}) {
   const cats = ((C.news || {}).categories || []);
   const keys = String(it.categories || '').split(' ').filter(Boolean);
   const first = cats.find((c) => c.key === keys[0]) || {};
-  const typeLabel = (NEWS_TYPES.find(([k]) => k === it.type) || [, ''])[1].replace(/s$/, '').replace(/ sociale$/, '');
+  const typeLabel = TYPE_ONE[it.type] || '';
   const levelLabel = it.level ? (NEWS_LEVELS.find(([k]) => k === it.level) || [, ''])[1] : '';
-  return `<article class="nw${big ? ' nw--big' : ''}${it.status === 'pinned' ? ' nw--pinned' : ''}" style="--c:${cssColor(first.color, '#00e5e3')}">
-  <a class="nw__link" href="/noticias/ir/${esc(it.id)}" target="_blank" rel="noopener" data-cursor="Abrir">
-    <div class="nw__media${it.image ? '' : ' is-empty'}">${it.image ? `<img src="/noticias/img/${esc(it.id)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('is-empty');this.remove()">` : ''}<span class="nw__ph" aria-hidden="true"><b>${esc(String(it.sourceName || '?').trim().charAt(0).toUpperCase())}</b><small>${esc(first.label || '')}</small></span>
-      ${it.type && it.type !== 'article' ? `<span class="nw__type">${TYPE_ICON[it.type] || ''} ${esc(typeLabel)}</span>` : ''}
+  const embed = /^(yt|tt|ig|vm):[\w-]{3,40}$/.test(it.embed || '') ? it.embed : '';
+  const pv = embed.slice(0, 2);
+  const vertical = pv === 'tt' || pv === 'ig';
+  const initial = esc(String(it.sourceName || '?').trim().charAt(0).toUpperCase());
+  const pic = `${it.image ? `<img src="/noticias/img/${esc(it.id)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('is-empty');this.remove()">` : ''}<span class="nw__ph" aria-hidden="true"><b>${embed ? esc(NET_LABEL[pv]) : initial}</b><small>${esc(first.label || '')}</small></span>`;
+  const badge = it.type && it.type !== 'article' ? `<span class="nw__type">${TYPE_ICON[it.type] || ''} ${esc(embed ? NET_LABEL[pv] : typeLabel)}</span>` : '';
+  /* Los videos se reproducen aquí mismo (YouTube, TikTok, Instagram o Vimeo); el resto abre la fuente */
+  const mediaBlock = embed
+    ? `<button type="button" class="nw__media nw__media--play${it.image ? '' : ' is-empty'}${vertical ? ' is-vertical' : ''}" data-news-play="${esc(embed)}" data-id="${esc(it.id)}" data-title="${esc(it.title)}" data-href="/noticias/ir/${esc(it.id)}" aria-label="Reproducir: ${esc(it.title)}">${pic}${badge}<span class="nw__playbtn" aria-hidden="true">${PLAY_SVG}</span></button>`
+    : '';
+  const talk = it.discuss ? `<a class="nw__talk" href="${esc(it.discuss)}" target="_blank" rel="noopener nofollow">💬 ${it.comments ? `${Number(it.comments)} comentario${Number(it.comments) === 1 ? '' : 's'} · ` : ''}Ver la discusión ↗</a>` : '';
+  return `<article class="nw${big ? ' nw--big' : ''}${it.status === 'pinned' ? ' nw--pinned' : ''}${embed ? ' nw--video' : ''}" style="--c:${cssColor(first.color, '#00e5e3')}">
+  ${mediaBlock}<a class="nw__link" href="/noticias/ir/${esc(it.id)}" target="_blank" rel="noopener" data-cursor="Abrir">
+    ${embed ? '' : `<div class="nw__media${it.image ? '' : ' is-empty'}">${pic}
+      ${badge}
       <span class="nw__go">Abrir en ${esc(it.sourceName || 'la fuente')} ↗</span>
-    </div>
+    </div>`}
     <div class="nw__body">
       <div class="nw__cats">${keys.slice(0, 3).map((k) => { const c = cats.find((x) => x.key === k); return c ? `<span style="--c:${cssColor(c.color, '#00e5e3')}">${esc(c.label)}</span>` : ''; }).join('')}${it.free ? '<span class="nw__free">Gratis</span>' : ''}</div>
       <h3 class="nw__title">${esc(it.title)}</h3>
       ${it.summary ? `<p class="nw__sum">${esc(it.summary)}</p>` : ''}
       <p class="nw__meta"><span class="nw__src"><i aria-hidden="true">${esc(String(it.sourceName || '?').trim().charAt(0).toUpperCase())}</i>${esc(it.sourceName || '')}</span><span>${it.lang === 'en' ? 'EN' : 'ES'}</span>${levelLabel ? `<span>${esc(levelLabel)}</span>` : ''}<time datetime="${new Date(Number(it.published)).toISOString()}">${ago(it.published)}</time></p>
     </div>
-  </a>
+  </a>${talk}
 </article>`;
 }
 export function newsCards(C, items = []) { return items.map((it) => newsCard(C, it)).join('\n'); }
@@ -1082,13 +1097,16 @@ function pageNoticias(x) {
   const data = x.opts.news || null;
   const f = (data && data.filters) || x.opts.query || {};
   const counts = (data && data.counts) || { total: 0, cats: {}, langs: {} };
-  const qs = (patch) => { const o = { q: f.q || '', cat: f.cat || '', lang: f.lang || '', type: f.type || '', level: f.level || '', sort: f.sort || '', ...patch }; const s = Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&'); return `noticias.html${s ? `?${s}` : ''}`; };
+  const qs = (patch) => { const o = { q: f.q || '', cat: f.cat || '', lang: f.lang || '', type: f.type || '', level: f.level || '', net: f.net || '', sort: f.sort || '', ...patch }; const s = Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&'); return `noticias.html${s ? `?${s}` : ''}`; };
   const sources = (N.sources || []).filter((s) => s.enabled !== false).length;
   const updated = counts.updated ? ago(counts.updated) : '';
   const chips = [`<a class="nw-chip${!f.cat ? ' is-active' : ''}" href="${qs({ cat: '' })}" data-news-cat="">${esc(P.allLabel || 'Todo')}<small>${counts.total || ''}</small></a>`, ...(N.categories || []).map((c) => `<a class="nw-chip${f.cat === c.key ? ' is-active' : ''}" href="${qs({ cat: c.key })}" data-news-cat="${esc(c.key)}" style="--c:${cssColor(c.color, '#00e5e3')}"><i></i>${esc(c.label)}<small>${(counts.cats || {})[c.key] || ''}</small></a>`)].join('');
-  const sel = (name, opts, val) => `<select class="nw-select" name="${name}" data-news-filter="${name}" aria-label="${name === 'type' ? 'Formato' : name === 'level' ? 'Nivel' : 'Orden'}">${opts.map(([k, l]) => `<option value="${esc(k)}"${String(val || '') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const sel = (name, opts, val) => `<select class="nw-select" name="${name}" data-news-filter="${name}" aria-label="${({ type: 'Formato', level: 'Nivel', net: 'Fuente' })[name] || 'Orden'}">${opts.map(([k, l]) => `<option value="${esc(k)}"${String(val || '') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   const items = data ? data.items : [];
   const top = data ? data.top || [] : [];
+  const talk = data ? data.talk || [] : [];
+  const videos = data ? data.videos || [] : [];
+  const strip = (title, lead, list, cls) => (list.length ? `<div class="nw-best ${cls}"><h2 class="nw-h">${esc(title)}</h2>${lead ? `<p class="nw-lead">${esc(lead)}</p>` : ''}<div class="nw-best__row">${list.map((it) => newsCard(C, it, { big: true })).join('')}</div></div>` : '');
   const body = `<section class="nw-hero" data-theme="dark">
   <div class="wrap">
     <nav class="crumbs" aria-label="Ruta de navegación"><a href="${x.r}index.html">Inicio</a><span>/</span><span aria-current="page">${esc(plain(P.seoTitle || 'Noticias'))}</span></nav>
@@ -1110,18 +1128,27 @@ function pageNoticias(x) {
       <div class="nw-chips" role="group" aria-label="Categorías">${chips}</div>
       <div class="nw-filters">
         <div class="nw-seg" role="group" aria-label="Idioma">${[['', 'ES + EN'], ['es', 'Español'], ['en', 'English']].map(([k, l]) => `<a href="${qs({ lang: k })}" data-news-lang="${k}" class="${(f.lang || '') === k ? 'is-active' : ''}">${l}</a>`).join('')}</div>
-        ${sel('type', NEWS_TYPES, f.type)}${sel('level', NEWS_LEVELS, f.level)}${sel('sort', [['', 'Más recientes'], ['relevantes', 'Más relevantes']], f.sort)}
+        ${sel('type', NEWS_TYPES, f.type)}${sel('net', NEWS_NETS, f.net)}${sel('level', NEWS_LEVELS, f.level)}${sel('sort', [['', 'Más recientes'], ['relevantes', 'Más relevantes']], f.sort)}
         <span class="nw-count" role="status" aria-live="polite" data-news-count>${data ? `${data.total} resultados` : ''}</span>
       </div>
     </div>
   </div>
   <div class="wrap">
-    ${top.length ? `<div class="nw-best"><h2 class="nw-h">${esc(P.bestTitle || 'Lo mejor de hoy')}</h2><div class="nw-best__row">${top.map((it) => newsCard(C, it, { big: true })).join('')}</div></div>` : ''}
+    ${strip(P.bestTitle || 'Lo mejor de hoy', '', top, 'nw-best--top')}
+    ${strip(P.talkTitle || 'Se comenta: nuevas herramientas IA', P.talkLead || '', talk, 'nw-best--talk')}
+    ${strip(P.videosTitle || 'Videos para ver aquí', P.videosLead || '', videos, 'nw-best--videos')}
     <div class="nw-grid" data-news-grid>${items.length ? newsCards(C, items) : ''}</div>
     <p class="nw-empty" data-news-empty${items.length ? ' hidden' : ''}>${esc(data || x.opts.api === false ? P.emptyText : 'Cargando el radar…')}</p>
     <div class="nw-more"><a class="btn btn--dark" href="${qs({ page: (Number(f.page) || 1) + 1 })}" data-news-more data-page="${Number(f.page) || 1}"${data && data.pages > (Number(f.page) || 1) ? '' : ' hidden'}><span class="btn__label"><span data-text="${esc(P.moreLabel || 'Cargar más')}">${esc(P.moreLabel || 'Cargar más')}</span></span><span class="btn__icon">${ARROW_D}</span></a></div>
     ${P.note ? `<p class="note nw-note">${esc(P.note)}</p>` : ''}
   </div>
+  <dialog class="nw-player" data-news-player aria-label="Reproductor de video">
+    <div class="nw-player__box">
+      <div class="nw-player__head"><p class="nw-player__title" data-player-title></p><a class="nw-player__src" data-player-src href="#" target="_blank" rel="noopener">Abrir en la fuente ↗</a><button type="button" class="nw-player__close" data-player-close aria-label="Cerrar">✕</button></div>
+      <div class="nw-player__frame" data-player-frame></div>
+      <p class="nw-player__note" data-player-note hidden>El video se carga desde la plataforma original. <button type="button" class="nw-player__ok" data-player-consent>Aceptar contenido externo y reproducir</button></p>
+    </div>
+  </dialog>
 </section>`;
   return layout(x, { title: P.seoTitle || 'Noticias', desc: P.seoDescription || P.lead, body, cls: 'is-news' });
 }

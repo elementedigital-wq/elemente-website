@@ -25,7 +25,7 @@ Visitante ──► Cloudflare Worker (worker/index.js)
 | --- | --- |
 | `worker/index.js` | Worker: enrutado, sesiones, API REST, render en vivo con caché, respaldo estático. |
 | `worker/store.js` | Durable Object `CmsStore` (SQLite): contenido, borrador/publicado, revisiones, usuarios, sesiones, medios, comentarios, mensajes, estadísticas, auditoría. |
-| `worker/news.js` | Radar de noticias: lectura RSS/Atom/YouTube, filtros, categorías, aprendizaje por clics, verificación de enlaces y correo diario. |
+| `worker/news.js` | Radar de noticias: lectura RSS/Atom/YouTube/Reddit/Hacker News con descubrimiento automático de feeds, filtros, categorías (incl. opiniones), detección de videos de YouTube/TikTok/Instagram/Vimeo para reproducir sin API, discusiones y comentarios, aprendizaje por clics, verificación de enlaces y correo diario. |
 | `worker/crypto.js` | PBKDF2‑SHA256, tokens y códigos de recuperación (WebCrypto). |
 | `src/site/render.js` | **Renderer isomórfico**: lo usan el Worker, el build estático y la vista previa del CMS. |
 | `src/site/upgrade.js` | Migraciones del contenido guardado (añade novedades sin pisar lo editado). |
@@ -50,7 +50,7 @@ Proyecto `elemente-website` · rama `main` · deploy command `npx wrangler deplo
 El primer despliegue crea el Durable Object `CmsStore` (migración `v1`, SQLite, disponible en el plan
 gratuito) y lo inicializa con `src/content.json` y el super usuario. No hay bases de datos que crear.
 
-Tareas programadas: la **alarma del Durable Object** recolecta noticias y comprueba enlaces cada hora y envía el resumen diario a las 15:00 UTC (10:00 en Ecuador). No usa cron triggers.
+Tareas programadas: la **alarma del Durable Object** recolecta noticias y comprueba enlaces cada 20 minutos (configurable en el CMS) y envía el resumen diario a las 15:00 UTC (10:00 en Ecuador). No usa cron triggers.
 
 Secretos/variables opcionales (`RESEND_API_KEY` — necesario para el correo diario —, `MAIL_FROM`, `ADMIN_RESET_KEY`, `SITE_URL`): ver la guía del CMS.
 

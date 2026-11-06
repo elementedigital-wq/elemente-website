@@ -1,13 +1,16 @@
 /* Elemente CMS — Radar de noticias: publicaciones, fuentes, resumen diario y ajustes. */
-import { h, put, icon, clear, state, can, api, toast, modal, confirmDialog, go, fmtDate, timeAgo } from './core.js';
+import { h, put, icon, clear, state, can, api, toast, modal, confirmDialog, go, fmtDate, timeAgo, parseHash } from './core.js';
 import { renderGroups } from './fields.js';
 import { createPreview } from './preview.js';
 import { NEWS_GROUPS, PAGES } from './schema.js';
 
 const C = () => state.draft;
-const TYPES = [['article', 'Artículo'], ['video', 'Video'], ['course', 'Curso'], ['tutorial', 'Tutorial'], ['launch', 'Lanzamiento'], ['social', 'Redes sociales']];
+const TYPES = [['article', 'Artículo'], ['video', 'Video'], ['discussion', 'Comunidad / discusión'], ['course', 'Curso'], ['tutorial', 'Tutorial'], ['launch', 'Lanzamiento'], ['social', 'Redes sociales']];
 const STATUS = { visible: ['Visible', 'approved'], pinned: ['Fijada', 'read'], hidden: ['Oculta', 'pending'], broken: ['Enlace roto', 'spam'] };
 const catsOf = () => ((C().news || {}).categories || []);
+const NETS = [['', 'Todas las redes'], ['video', 'Con video reproducible'], ['youtube', 'YouTube'], ['tiktok', 'TikTok'], ['instagram', 'Instagram'], ['reddit', 'Reddit'], ['hackernews', 'Hacker News'], ['web', 'Web'], ['vimeo', 'Vimeo'], ['facebook', 'Facebook']];
+const EMBED_LABEL = { yt: 'YouTube', tt: 'TikTok', ig: 'Instagram', vm: 'Vimeo' };
+const backoffMs = (fails) => (fails >= 3 ? Math.min(24, 2 ** (fails - 2)) * 3600000 : 0);
 
 export function viewNews(main, { tab = 'publicaciones' } = {}) {
   if (!can('news')) {
@@ -17,7 +20,7 @@ export function viewNews(main, { tab = 'publicaciones' } = {}) {
   const tabs = [['publicaciones', 'Publicaciones'], ['fuentes', 'Fuentes'], ['resumen', 'Resumen diario'], ['ajustes', 'Ajustes y categorías']];
   if (tab === 'ajustes') return newsSettings(main, tabs);
   put(main,
-    h('header.vhead', h('div', h('h1', 'Radar de noticias'), h('p.muted', 'Curaduría automática de IA, diseño, multimedia, UX/UI y motion en español e inglés. Se actualiza cada hora.')),
+    h('header.vhead', h('div', h('h1', 'Radar de noticias'), h('p.muted', 'Curaduría automática de IA, diseño, multimedia, UX/UI y motion en español e inglés: sitios, blogs, YouTube, Reddit, Hacker News y videos de TikTok e Instagram. Se actualiza cada 20 minutos.')),
       h('div.vhead__actions', h('a.btn', { href: '/noticias.html', target: '_blank', rel: 'noopener' }, icon('external'), 'Ver página'))),
     h('div.tabs', tabs.map(([k, l]) => h(`a.tab${k === tab ? '.is-active' : ''}`, { href: `#/noticias/${k}` }, l))));
   const box = h('div');
@@ -29,7 +32,7 @@ export function viewNews(main, { tab = 'publicaciones' } = {}) {
 
 /* ---------- publicaciones ---------- */
 function itemsTab(box) {
-  const f = { q: '', status: 'all', cat: '', lang: '', page: 1 };
+  const f = { q: '', status: 'all', cat: '', lang: '', net: '', page: 1 };
   const q = h('input.input.input--search', { type: 'search', placeholder: 'Buscar en el radar…', oninput: debounce(() => { f.q = q.value; f.page = 1; load(); }, 350) });
   const sel = (key, opts) => h('select.input.input--sm', { style: { width: 'auto' }, onchange: (e) => { f[key] = e.target.value; f.page = 1; load(); } }, opts.map(([k, l]) => h('option', { value: k }, l)));
   const grid = h('div.news-admin');
@@ -40,9 +43,11 @@ function itemsTab(box) {
       sel('status', [['all', 'Todos los estados'], ['visible', 'Visibles'], ['pinned', 'Fijadas'], ['hidden', 'Ocultas'], ['broken', 'Enlaces rotos']]),
       sel('cat', [['', 'Todas las categorías'], ...catsOf().map((c) => [c.key, c.label])]),
       sel('lang', [['', 'ES + EN'], ['es', 'Español'], ['en', 'Inglés']]),
+      sel('net', NETS),
       info,
       h('span', { style: { flex: '1' } }),
-      h('button.btn.btn--primary', { type: 'button', onclick: addLink }, icon('plus'), 'Añadir enlace')),
+      h('button.btn', { type: 'button', onclick: addBulk }, icon('copy'), 'Añadir varios'),
+      h('button.btn.btn--primary', { type: 'button', onclick: () => addLink() }, icon('plus'), 'Añadir enlace')),
     grid, h('div.row', { style: { justifyContent: 'center', marginTop: '16px' } }, more));
   async function load(append) {
     if (!append) clear(grid).append(h('p.muted', 'Cargando…'));
@@ -50,7 +55,7 @@ function itemsTab(box) {
     try { d = await api(`/api/admin/news?${new URLSearchParams({ ...f, size: 30 })}`); } catch (e) { clear(grid).append(h('p.error', e.message)); return; }
     if (!append) clear(grid);
     info.textContent = `${d.total} publicaciones · ${d.counts.total} visibles en el sitio${d.counts.updated ? ` · última recolección ${timeAgo(d.counts.updated)}` : ''}`;
-    if (!d.items.length && !append) grid.append(h('div.empty', icon('globe'), h('p', d.counts.total ? 'Sin resultados con estos filtros.' : 'El radar aún está vacío. Ve a «Fuentes» y pulsa «Actualizar todo», o espera a la próxima recolección automática (cada hora).')));
+    if (!d.items.length && !append) grid.append(h('div.empty', icon('globe'), h('p', d.counts.total ? 'Sin resultados con estos filtros.' : 'El radar aún está vacío. Ve a «Fuentes» y pulsa «Actualizar todo», o espera a la próxima recolección automática (cada 20 minutos).')));
     d.items.forEach((it) => grid.append(card(it)));
     more.hidden = !(d.pages > f.page);
   }
@@ -58,10 +63,11 @@ function itemsTab(box) {
     const [label, tone] = STATUS[it.status] || STATUS.visible;
     const set = async (patch, msg) => { try { await api(`/api/admin/news/${it.id}`, { method: 'PATCH', body: patch }); toast(msg); f.page = 1; load(); } catch (e) { toast(e.message, 'error'); } };
     return h(`article.news-card.is-${it.status}`,
-      h('div.news-card__img', it.image ? h('img', { src: `/noticias/img/${it.id}`, alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }) : null, h('span.tag', { class: `tag--${tone}` }, label)),
+      h('div.news-card__img', it.image ? h('img', { src: `/noticias/img/${it.id}`, alt: '', loading: 'lazy', onerror: (e) => e.target.remove() }) : null, h('span.tag', { class: `tag--${tone}` }, label), it.embed ? h('span.news-card__play', { title: 'Se reproduce en la página' }, `▶ ${EMBED_LABEL[it.embed.slice(0, 2)] || 'Video'}`) : null),
       h('div.news-card__body',
         h('strong', it.title),
-        h('small.muted', `${it.sourceName} · ${it.lang.toUpperCase()} · ${(TYPES.find(([k]) => k === it.type) || [, it.type])[1]} · ${timeAgo(it.published)} · ${it.clicks} clics`),
+        h('small.muted', `${it.sourceName} · ${it.lang.toUpperCase()} · ${(TYPES.find(([k]) => k === it.type) || [, it.type])[1]} · ${timeAgo(it.published)} · ${it.clicks} clics${it.comments ? ` · ${it.comments} comentarios` : ''}`),
+        it.discuss ? h('a.small', { href: it.discuss, target: '_blank', rel: 'noopener' }, '💬 Ver discusión') : null,
         h('div.chips.chips--sm', String(it.categories || '').split(' ').filter(Boolean).map((k) => h('span.chip', ((catsOf().find((c) => c.key === k) || {}).label) || k)))),
       h('div.news-card__actions',
         h('a.iconbtn', { href: it.url, target: '_blank', rel: 'noopener', title: 'Abrir original' }, icon('external')),
@@ -84,8 +90,8 @@ function itemsTab(box) {
       actions: [{ label: 'Cancelar' }, { label: 'Guardar', primary: true, onClick: async () => { try { await api(`/api/admin/news/${it.id}`, { method: 'PATCH', body: { title: title.value, summary: summary.value, categories: [...cur].join(' '), type: type.value, lang: lang.value, free: free.checked } }); toast('Publicación actualizada'); load(); } catch (e) { toast(e.message, 'error'); return false; } } }],
     });
   }
-  function addLink() {
-    const url = h('input.input', { type: 'url', placeholder: 'https://www.instagram.com/p/… · https://www.tiktok.com/@… · cualquier enlace' });
+  function addLink(prefill = '') {
+    const url = h('input.input', { type: 'url', value: prefill, placeholder: 'https://www.tiktok.com/@…/video/… · https://www.instagram.com/reel/… · https://youtu.be/… · cualquier enlace' });
     const title = h('input.input', { placeholder: 'Opcional: se obtiene automáticamente cuando el sitio lo permite' });
     const summary = h('textarea.input', { rows: 3, placeholder: 'Opcional' });
     const cur = new Set();
@@ -95,13 +101,41 @@ function itemsTab(box) {
     modal({
       title: 'Añadir enlace al radar', wide: true,
       body: h('div.fields',
-        h('p.note', 'Ideal para publicaciones de Instagram, TikTok o Facebook, cursos o anuncios que quieras destacar. Instagram y Facebook no comparten título ni imagen con sitios externos: escríbelos tú si quieres que se vean completos.'),
+        h('p.note', 'Los videos de YouTube, TikTok, Instagram (posts y reels) y Vimeo se reproducen dentro de la página Noticias, sin salir del sitio y sin API. El título y la miniatura de YouTube, TikTok y Vimeo se obtienen solos; Instagram y Facebook no los comparten: escribe el título tú. También sirve para cursos, artículos o anuncios que quieras destacar.'),
         h('label.field', h('span.field__label', 'Enlace *'), url), h('label.field', h('span.field__label', 'Título'), title), h('label.field', h('span.field__label', 'Resumen'), summary),
         h('div.field', h('span.field__label', 'Categorías'), chips), h('div.row', h('label.field', h('span.field__label', 'Idioma'), lang), h('label.check', pin, h('span', 'Fijar (destacado y en el correo)')))),
       actions: [{ label: 'Cancelar' }, { label: 'Añadir', primary: true, onClick: async () => { try { await api('/api/admin/news', { method: 'POST', body: { url: url.value, title: title.value, summary: summary.value, categories: [...cur].join(' '), lang: lang.value, pin: pin.checked } }); toast('Enlace añadido al radar'); load(); } catch (e) { toast(e.message, 'error'); return false; } } }],
     });
   }
+  function addBulk() {
+    const lines = h('textarea.input', { rows: 9, placeholder: 'https://www.tiktok.com/@adobe/video/7300000000000000000\nhttps://www.instagram.com/reel/C1abcDEF/ | Tutorial de tipografía cinética\nhttps://youtu.be/xxxxxxxxxxx\nhttps://un-blog.com/articulo' });
+    const cur = new Set();
+    const chips = h('div.chips', catsOf().map((c) => { const i = h('input', { type: 'checkbox', onchange: () => (i.checked ? cur.add(c.key) : cur.delete(c.key)) }); return h('label.chip', i, h('span', c.label)); }));
+    const lang = h('select.input', [['es', 'Español'], ['en', 'Inglés']].map(([k, l]) => h('option', { value: k }, l)));
+    const pin = h('input', { type: 'checkbox' });
+    const out = h('div');
+    modal({
+      title: 'Añadir varios enlaces o videos', wide: true,
+      body: h('div.fields',
+        h('p.note', 'Pega hasta 25 enlaces, uno por línea. Puedes añadir un título después de una barra: enlace | título. Ideal para guardar de una vez los videos de TikTok, Instagram y YouTube que encuentres. Si no marcas categorías, se asignan automáticamente.'),
+        h('label.field', h('span.field__label', 'Enlaces'), lines),
+        h('div.field', h('span.field__label', 'Categorías (opcional)'), chips),
+        h('div.row', h('label.field', h('span.field__label', 'Idioma'), lang), h('label.check', pin, h('span', 'Fijar todos'))), out),
+      actions: [{ label: 'Cerrar' }, { label: 'Añadir', primary: true, onClick: async () => {
+        try {
+          const r = await api('/api/admin/news/bulk', { method: 'POST', body: { lines: lines.value, categories: [...cur].join(' '), lang: lang.value, pin: pin.checked } });
+          clear(out).append(h('ul.list', r.results.map((x) => h('li', x.ok ? `✓ ${x.title}` : `✗ ${x.url} — ${x.error}`))));
+          toast(`${r.added} de ${r.results.length} enlaces añadidos`);
+          load();
+        } catch (e) { toast(e.message, 'error'); }
+        return false;
+      } }],
+    });
+  }
   load();
+  /* ?add=enlace (desde el marcador «Enviar al radar») abre el formulario ya relleno */
+  const pre = parseHash().query.add;
+  if (pre) { addLink(pre); history.replaceState(null, '', '#/noticias/publicaciones'); }
 }
 
 /* ---------- fuentes ---------- */
@@ -112,7 +146,7 @@ function sourcesTab(box) {
     refreshAll.disabled = true;
     let total = 0, added = 0;
     try {
-      for (let i = 0; i < 20; i++) {
+      for (let i = 0; i < 40; i++) {
         const r = await api('/api/admin/news/refresh', { method: 'POST', body: {} });
         total += r.processed || 0; added += (r.report || []).reduce((n, x) => n + (x.added || 0), 0);
         progress.textContent = `Procesadas ${total} fuentes · ${added} publicaciones nuevas…`;
@@ -125,7 +159,10 @@ function sourcesTab(box) {
   const check = h('button.btn', { type: 'button', onclick: async () => { check.disabled = true; try { const r = await api('/api/admin/news/check', { method: 'POST' }); toast(`Enlaces comprobados: ${r.checked} · rotos: ${r.broken}`); } catch (e) { toast(e.message, 'error'); } check.disabled = false; } }, icon('link'), 'Comprobar enlaces');
   const sources = () => ((C().news || {}).sources || []);
   put(box, h('div.row', { style: { marginBottom: '16px' } }, refreshAll, check, h('button.btn', { type: 'button', onclick: () => go('/noticias/ajustes') }, icon('settings'), 'Editar fuentes'), progress),
-    h('p.note', 'Cada hora se actualizan automáticamente las fuentes con más tiempo sin revisar y se comprueban enlaces: los que devuelven 404 se ocultan solos. Las fuentes que fallan varias veces se marcan aquí para que las revises. Los cambios de fuentes se aplican al publicar.'),
+    h('p.note', 'Cada 20 minutos se leen automáticamente las fuentes con más tiempo sin revisar y se comprueban enlaces: los que devuelven 404 se ocultan solos. Si la dirección de una fuente es una página web o un canal de YouTube (youtube.com/@canal), el radar encuentra su feed solo. Las fuentes que fallan seguido se reintentan cada vez más espaciado (hasta 24 h) para no gastar recursos; revísalas o desactívalas en Ajustes. Los cambios de fuentes se aplican al publicar.'),
+    h('details.note', h('summary', h('strong', 'Marcador «Enviar al radar» (para guardar TikToks, reels y videos mientras navegas)')),
+      h('p', 'Arrastra este botón a la barra de marcadores de tu navegador. Cuando estés viendo un video de TikTok, Instagram o YouTube (o cualquier artículo), púlsalo y se abrirá el CMS con el enlace listo para añadir.'),
+      h('a.btn.btn--sm', { href: `javascript:void(open('${location.origin}/admin/#/noticias/publicaciones?add='+encodeURIComponent(location.href)))`, onclick: (e) => { e.preventDefault(); toast('Arrástralo a la barra de marcadores'); } }, '＋ Enviar al radar')),
     table);
   async function paint() {
     let st = [];
@@ -135,9 +172,10 @@ function sourcesTab(box) {
       h('thead', h('tr', h('th', 'Fuente'), h('th', 'Red'), h('th', 'Idioma'), h('th', 'Estado'), h('th', 'Última lectura'), h('th', 'Publicaciones'), h('th', 'Clics / aprendizaje'), h('th', ''))),
       h('tbody', sources().map((src) => {
         const x = byId[src.id] || {};
-        const status = src.enabled === false ? h('span.tag', 'Pausada') : !x.fetched ? h('span.tag.tag--pending', 'Pendiente') : x.ok ? h('span.tag.tag--approved', 'Funciona') : h('span.tag.tag--spam', { title: x.error }, x.fails > 2 ? `Falla (${x.fails})` : 'Error');
+        const wait = !x.ok && x.fetched ? x.fetched + backoffMs(x.fails || 0) - Date.now() : 0;
+        const status = src.enabled === false ? h('span.tag', 'Desactivada') : !x.fetched ? h('span.tag.tag--pending', 'Pendiente') : x.ok ? h('span.tag.tag--approved', 'Funciona') : h('span.tag.tag--spam', { title: x.error }, wait > 0 ? `En espera (${x.fails} fallos · reintento en ${Math.ceil(wait / 3600000)} h)` : x.fails > 2 ? `Falla (${x.fails})` : 'Error');
         return h('tr',
-          h('td', h('strong', src.name), h('br'), h('small.muted', { title: src.url }, String(src.url || '').replace(/^https?:\/\//, '').slice(0, 52)), x.error && !x.ok ? h('div', h('small.error', x.error)) : null),
+          h('td', h('strong', src.name), h('br'), h('small.muted', { title: src.url }, String(src.url || '').replace(/^https?:\/\//, '').slice(0, 52)), x.resolved && x.orig === src.url ? h('div', h('small.muted', { title: x.resolved }, `Feed encontrado: ${x.resolved.replace(/^https?:\/\//, '').slice(0, 60)}`)) : null, x.error && !x.ok ? h('div', h('small.error', x.error)) : null),
           h('td', src.network || src.kind), h('td', (src.lang || 'es').toUpperCase()), h('td', status),
           h('td', x.fetched ? timeAgo(x.fetched) : '—'), h('td', `${x.total || 0}${x.added ? ` (+${x.added})` : ''}`), h('td', `${x.clicks || 0}${x.boost ? ` · +${x.boost}` : ''}`),
           h('td.right', src.enabled !== false ? h('button.btn.btn--sm', { type: 'button', onclick: async (e) => { e.target.disabled = true; try { const r = await api('/api/admin/news/refresh', { method: 'POST', body: { source: src.id } }); const rep = (r.report || [])[0] || {}; toast(rep.error ? `${src.name}: ${rep.error}` : `${src.name}: ${rep.found} leídas, ${rep.added} nuevas`, rep.error ? 'error' : 'ok'); } catch (err) { toast(err.message, 'error'); } paint(); } }, 'Actualizar') : null));

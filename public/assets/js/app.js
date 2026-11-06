@@ -414,17 +414,17 @@
     const more = $('[data-news-more]', radar);
     const empty = $('[data-news-empty]', radar);
     const count = $('[data-news-count]', radar);
-    const best = $('.nw-best', radar);
+    const best = $$('.nw-best', radar);
     const form = $('[data-news-form]');
     const qs = new URLSearchParams(location.search);
-    const st = { q: qs.get('q') || '', cat: qs.get('cat') || '', lang: qs.get('lang') || '', type: qs.get('type') || '', level: qs.get('level') || '', sort: qs.get('sort') || '', page: Number(qs.get('page')) || 1 };
+    const st = { q: qs.get('q') || '', cat: qs.get('cat') || '', lang: qs.get('lang') || '', type: qs.get('type') || '', level: qs.get('level') || '', net: qs.get('net') || '', sort: qs.get('sort') || '', page: Number(qs.get('page')) || 1 };
     let ctrl = null;
     const params = (withPage) => Object.entries({ ...st, page: withPage ? st.page : '' }).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
     const paint = () => {
       $$('[data-news-cat]', radar).forEach((a) => a.classList.toggle('is-active', a.dataset.newsCat === st.cat));
       $$('[data-news-lang]', radar).forEach((a) => a.classList.toggle('is-active', a.dataset.newsLang === st.lang));
       $$('[data-news-filter]', radar).forEach((s) => { s.value = st[s.name] || ''; });
-      if (best) best.hidden = !!(st.q || st.cat || st.lang || st.type || st.level);
+      best.forEach((b) => { b.hidden = !!(st.q || st.cat || st.lang || st.type || st.level || st.net); });
     };
     async function load(append) {
       if (ctrl) ctrl.abort();
@@ -467,6 +467,58 @@
     }
     paint();
     if (!gridEl.children.length) load(false);
+  }
+
+  /* ---------- radar: reproductor de videos (YouTube, TikTok, Instagram, Vimeo) sin API ---------- */
+  const player = $('[data-news-player]');
+  if (player) {
+    const frame = $('[data-player-frame]', player);
+    const note = $('[data-player-note]', player);
+    const EMBED = {
+      yt: (id) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1`,
+      tt: (id) => `https://www.tiktok.com/player/v1/${id}?autoplay=1&description=1&music_info=1&rel=0`,
+      ig: (id) => `https://www.instagram.com/p/${id}/embed/captioned/`,
+      vm: (id) => `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1`,
+    };
+    let current = null;
+    const mount = () => {
+      if (!current) return;
+      const pv = current.slice(0, 2);
+      const id = current.slice(3);
+      if (!EMBED[pv] || !/^[\w-]{3,40}$/.test(id)) return;
+      note.hidden = true;
+      const f = document.createElement('iframe');
+      f.src = EMBED[pv](id);
+      f.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture; clipboard-write';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.title = $('[data-player-title]', player).textContent || 'Video';
+      frame.replaceChildren(f);
+    };
+    const reset = () => { frame.replaceChildren(); current = null; html.classList.remove('has-player'); };
+    const close = () => { reset(); if (player.open) player.close(); else player.removeAttribute('open'); };
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-news-play]');
+      if (!b) return;
+      e.preventDefault();
+      current = b.dataset.newsPlay;
+      const pv = current.slice(0, 2);
+      player.dataset.kind = pv;
+      player.classList.toggle('is-vertical', pv === 'tt' || pv === 'ig');
+      $('[data-player-title]', player).textContent = b.dataset.title || '';
+      $('[data-player-src]', player).href = b.dataset.href || '#';
+      frame.replaceChildren();
+      /* cuenta como clic para el aprendizaje del radar */
+      try { if (b.dataset.href && navigator.sendBeacon) navigator.sendBeacon(b.dataset.href); } catch (err) { /* sin beacon */ }
+      if (typeof player.showModal === 'function') player.showModal(); else player.setAttribute('open', '');
+      html.classList.add('has-player');
+      if (consent.get('media')) mount();
+      else note.hidden = false;
+    });
+    $('[data-player-consent]', player).addEventListener('click', () => { consent.set({ analytics: consent.get('analytics'), media: true }); mount(); });
+    $('[data-player-close]', player).addEventListener('click', close);
+    player.addEventListener('click', (e) => { if (e.target === player) close(); });
+    player.addEventListener('close', reset);
   }
 
   /* ---------- 404: el ojo sigue al puntero ---------- */
