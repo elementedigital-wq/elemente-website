@@ -5,7 +5,7 @@
    · /admin/  panel (archivos estáticos en public/admin).
    Si el almacenamiento falla, sirve las páginas estáticas de public/. */
 import { renderRoute, normalizePath, sanitizeSvg, newsCards } from '../src/site/render.js';
-import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, DEFAULT_ORIGIN } from './news.js';
+import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
 
 export { CmsStore };
@@ -142,7 +142,7 @@ async function authApi(req, env, url) {
 /* ---------- API del panel ---------- */
 const PERM_BY_KEY = { theme: 'design', settings: 'settings', icons: 'design', news: 'news' };
 const originOf = (env, url) => (env.SITE_URL || env.PUBLIC_URL || (url ? url.origin : '') || DEFAULT_ORIGIN).replace(/\/$/, '');
-const newsFilters = (sp) => ({ q: sp.get('q') || '', cat: sp.get('cat') || '', lang: sp.get('lang') || '', type: sp.get('type') || '', level: sp.get('level') || '', free: sp.get('free') === '1', sort: sp.get('sort') || '', page: sp.get('page') || 1, size: sp.get('size') || 24, status: sp.get('status') || '', source: sp.get('source') || '', net: sp.get('net') || '' });
+const newsFilters = (sp) => ({ q: sp.get('q') || '', cat: sp.get('cat') || '', lang: sp.get('lang') || '', type: sp.get('type') || '', level: sp.get('level') || '', free: sp.get('free') === '1', sort: sp.get('sort') || '', page: sp.get('page') || 1, size: sp.get('size') || 24, status: sp.get('status') || '', source: sp.get('source') || '', net: sp.get('net') || '', tag: (sp.get('tag') || '').replace(/[^\w-]/g, '').slice(0, 40) });
 /* Añade un enlace manual (artículo, curso o video de YouTube, TikTok, Instagram, Vimeo, Facebook) */
 async function addManual(s, C, b, who) {
   let link = cleanUrl(b.url);
@@ -157,7 +157,7 @@ async function addManual(s, C, b, who) {
   const cls = classify(item, { categories: b.categories || '', kind: network === 'web' ? 'rss' : network === 'youtube' ? 'youtube' : 'social', network }, C.news || {});
   const id = await hashId(link);
   const sourceName = b.sourceName || (meta.author ? `${meta.author} · ${netName[network] || ''}`.replace(/ · $/, '') : netName[network] || new URL(link).hostname.replace(/^www\./, ''));
-  const added = await s.upsertNews([{ ...item, id, source: 'manual', sourceName, network, lang: b.lang === 'en' ? 'en' : 'es', categories: (b.categories || cls.categories.join(' ')).trim(), type: b.type || (embed ? 'video' : cls.type), level: cls.level, free: cls.free, score: 60, published: Date.now(), manual: true }]);
+  const added = await s.upsertNews([{ ...item, id, source: 'manual', sourceName, network, lang: b.lang === 'en' ? 'en' : 'es', categories: (b.categories || cls.categories.join(' ')).trim(), type: b.type || (embed ? 'video' : cls.type), level: cls.level, free: cls.free, score: 60, published: Date.now(), manual: true, tags: tagsFor(item, C.news || {}).join(' ') }]);
   if (!added) return { error: 'Ese enlace ya está en el radar.', id };
   if (b.pin) await s.updateNews(id, { status: 'pinned' }, who);
   return { ok: true, id, item };
@@ -273,7 +273,7 @@ async function adminApi(req, env, url, session) {
     if (p === '/news/sources' && m === 'GET') return json({ ok: true, items: await s.newsSourceStates(), schedule: await s.newsSchedule() });
     if (p === '/news/digest/preview' && m === 'GET') {
       const items = await s.topNews(Date.now() - 26 * 3600000, ((C.news || {}).digest || {}).count || 12);
-      const d = digestHtml(C, items.length >= 5 ? items : await s.topNews(Date.now() - 72 * 3600000, 12), originOf(env, url));
+      const d = digestHtml(C, items.length >= 5 ? items : await s.topNews(Date.now() - 72 * 3600000, 12), originOf(env, url), await s.trendTags(C.news || {}, 8));
       return new Response(d.html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY } });
     }
     if (p === '/news/digest/send' && m === 'POST') return json({ ok: true, ...(await s.newsTask('digest', { force: true, origin: originOf(env, url) })), emailEnabled: !!env.RESEND_API_KEY });
@@ -395,10 +395,10 @@ async function servePage(req, env, ctx, url) {
   if (art) opts.comments = { [art[1]]: await s.approvedComments(art[1]) };
   if (page === 'noticias.html') {
     const f = newsFilters(url.searchParams);
-    const filtered = !!(f.q || f.cat || f.lang || f.type || f.level || f.net);
+    const filtered = !!(f.q || f.cat || f.lang || f.type || f.level || f.net || f.tag);
     const week = Date.now() - 7 * 86400000;
-    const [list, top, counts, talk, videos] = await Promise.all([s.listNews({ ...f, size: 24 }), s.topNews(Date.now() - 48 * 3600000, 6), s.newsCounts(), filtered ? [] : s.talkNews(week, 8), filtered ? [] : s.videoNews(week, 10)]);
-    opts.news = { ...list, top: filtered ? [] : top, talk, videos, counts, filters: f };
+    const [list, top, counts, talk, videos, trends, tagCounts] = await Promise.all([s.listNews({ ...f, size: 24 }), s.topNews(Date.now() - 48 * 3600000, 6), s.newsCounts(), filtered ? [] : s.talkNews(week, 8), filtered ? [] : s.videoNews(week, 10), s.trendTags(content.news || {}, 18), s.tagCounts()]);
+    opts.news = { ...list, top: filtered ? [] : top, talk, videos, counts, trends, tagCounts, filters: f };
   }
   let body = renderRoute(page, content, opts);
   let status = 200;

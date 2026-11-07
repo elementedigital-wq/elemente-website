@@ -4,7 +4,7 @@
    y el editor del CMS (vista previa instantánea en el navegador).
    Sin dependencias ni APIs de Node. */
 
-export const VERSION = '3.4.0';
+export const VERSION = '3.5.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space'];
@@ -1049,6 +1049,13 @@ const NEWS_LEVELS = [['', 'Cualquier nivel'], ['beginner', 'Principiante'], ['in
 const TYPE_ICON = { video: '▶', course: '🎓', tutorial: '✎', launch: '✦', social: '◎', discussion: '💬', article: '' };
 const TYPE_ONE = { article: 'Artículo', video: 'Video', discussion: 'Comunidad', course: 'Curso', tutorial: 'Tutorial', launch: 'Lanzamiento', social: 'Redes' };
 const PLAY_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5-12-7.5Z"/></svg>';
+const CHEV = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d === 'prev' ? 'm15 6-6 6 6 6' : 'm9 6 6 6-6 6'}"/></svg>`;
+/* Carril horizontal con flechas (categorías, tendencias, franjas destacadas) */
+const rail = (inner, { label = '', cls = '', track = '' } = {}) => `<div class="nw-rail ${cls}" data-rail>
+  <button type="button" class="nw-rail__btn nw-rail__btn--prev" data-rail-prev aria-label="Ver anteriores${label ? `: ${esc(label)}` : ''}" disabled>${CHEV('prev')}</button>
+  <div class="nw-rail__track ${track}" data-rail-track${label ? ` role="group" aria-label="${esc(label)}"` : ''}>${inner}</div>
+  <button type="button" class="nw-rail__btn nw-rail__btn--next" data-rail-next aria-label="Ver más${label ? `: ${esc(label)}` : ''}">${CHEV('next')}</button>
+</div>`;
 function ago(ts) {
   const s = Math.max(0, (Date.now() - Number(ts)) / 1000);
   if (s < 3600) return `hace ${Math.max(1, Math.round(s / 60))} min`;
@@ -1072,6 +1079,8 @@ function newsCard(C, it, { big = false } = {}) {
   const mediaBlock = embed
     ? `<button type="button" class="nw__media nw__media--play${it.image ? '' : ' is-empty'}${vertical ? ' is-vertical' : ''}" data-news-play="${esc(embed)}" data-id="${esc(it.id)}" data-title="${esc(it.title)}" data-href="/noticias/ir/${esc(it.id)}" aria-label="Reproducir: ${esc(it.title)}">${pic}${badge}<span class="nw__playbtn" aria-hidden="true">${PLAY_SVG}</span></button>`
     : '';
+  const tagDefs = (C.news || {}).trends || [];
+  const tagList = String(it.tags || '').split(' ').filter(Boolean).slice(0, 3).map((k) => tagDefs.find((t) => t.key === k)).filter(Boolean);
   const talk = it.discuss ? `<a class="nw__talk" href="${esc(it.discuss)}" target="_blank" rel="noopener nofollow">💬 ${it.comments ? `${Number(it.comments)} comentario${Number(it.comments) === 1 ? '' : 's'} · ` : ''}Ver la discusión ↗</a>` : '';
   return `<article class="nw${big ? ' nw--big' : ''}${it.status === 'pinned' ? ' nw--pinned' : ''}${embed ? ' nw--video' : ''}" style="--c:${cssColor(first.color, '#00e5e3')}">
   ${mediaBlock}<a class="nw__link" href="/noticias/ir/${esc(it.id)}" target="_blank" rel="noopener" data-cursor="Abrir">
@@ -1083,6 +1092,7 @@ function newsCard(C, it, { big = false } = {}) {
       <div class="nw__cats">${keys.slice(0, 3).map((k) => { const c = cats.find((x) => x.key === k); return c ? `<span style="--c:${cssColor(c.color, '#00e5e3')}">${esc(c.label)}</span>` : ''; }).join('')}${it.free ? '<span class="nw__free">Gratis</span>' : ''}</div>
       <h3 class="nw__title">${esc(it.title)}</h3>
       ${it.summary ? `<p class="nw__sum">${esc(it.summary)}</p>` : ''}
+      ${tagList.length ? `<p class="nw__tags">${tagList.map((t) => `<span>#${esc(t.label)}</span>`).join('')}</p>` : ''}
       <p class="nw__meta"><span class="nw__src"><i aria-hidden="true">${esc(String(it.sourceName || '?').trim().charAt(0).toUpperCase())}</i>${esc(it.sourceName || '')}</span><span>${it.lang === 'en' ? 'EN' : 'ES'}</span>${levelLabel ? `<span>${esc(levelLabel)}</span>` : ''}<time datetime="${new Date(Number(it.published)).toISOString()}">${ago(it.published)}</time></p>
     </div>
   </a>${talk}
@@ -1097,16 +1107,23 @@ function pageNoticias(x) {
   const data = x.opts.news || null;
   const f = (data && data.filters) || x.opts.query || {};
   const counts = (data && data.counts) || { total: 0, cats: {}, langs: {} };
-  const qs = (patch) => { const o = { q: f.q || '', cat: f.cat || '', lang: f.lang || '', type: f.type || '', level: f.level || '', net: f.net || '', sort: f.sort || '', ...patch }; const s = Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&'); return `noticias.html${s ? `?${s}` : ''}`; };
+  const qs = (patch) => { const o = { q: f.q || '', cat: f.cat || '', tag: f.tag || '', lang: f.lang || '', type: f.type || '', level: f.level || '', net: f.net || '', sort: f.sort || '', ...patch }; const s = Object.entries(o).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&'); return `noticias.html${s ? `?${s}` : ''}`; };
   const sources = (N.sources || []).filter((s) => s.enabled !== false).length;
   const updated = counts.updated ? ago(counts.updated) : '';
   const chips = [`<a class="nw-chip${!f.cat ? ' is-active' : ''}" href="${qs({ cat: '' })}" data-news-cat="">${esc(P.allLabel || 'Todo')}<small>${counts.total || ''}</small></a>`, ...(N.categories || []).map((c) => `<a class="nw-chip${f.cat === c.key ? ' is-active' : ''}" href="${qs({ cat: c.key })}" data-news-cat="${esc(c.key)}" style="--c:${cssColor(c.color, '#00e5e3')}"><i></i>${esc(c.label)}<small>${(counts.cats || {})[c.key] || ''}</small></a>`)].join('');
   const sel = (name, opts, val) => `<select class="nw-select" name="${name}" data-news-filter="${name}" aria-label="${({ type: 'Formato', level: 'Nivel', net: 'Fuente' })[name] || 'Orden'}">${opts.map(([k, l]) => `<option value="${esc(k)}"${String(val || '') === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  /* Temas de tendencia: carril con los que más crecen + selector con todos, agrupados */
+  const trendDefs = N.trends || [];
+  const tagCounts = (data && data.tagCounts) || {};
+  const hot = (data && data.trends) || [];
+  const trendChips = hot.map((t) => `<a class="nw-chip nw-chip--trend${f.tag === t.key ? ' is-active' : ''}${t.hot ? ' is-hot' : ''}" href="${qs({ tag: f.tag === t.key ? '' : t.key })}" data-news-tag="${esc(t.key)}">${t.hot ? '<span aria-hidden="true">🔥</span>' : '<span aria-hidden="true">#</span>'}${esc(t.label)}<small>${t.count}</small></a>`).join('');
+  const groups = [...new Set(trendDefs.map((t) => t.group || 'Otros'))];
+  const tagSelect = trendDefs.length ? `<select class="nw-select" name="tag" data-news-filter="tag" aria-label="Tema"><option value="">Todos los temas</option>${groups.map((g) => `<optgroup label="${esc(g)}">${trendDefs.filter((t) => (t.group || 'Otros') === g).map((t) => `<option value="${esc(t.key)}"${f.tag === t.key ? ' selected' : ''}>${esc(t.label)}${tagCounts[t.key] ? ` (${tagCounts[t.key]})` : ''}</option>`).join('')}</optgroup>`).join('')}</select>` : '';
   const items = data ? data.items : [];
   const top = data ? data.top || [] : [];
   const talk = data ? data.talk || [] : [];
   const videos = data ? data.videos || [] : [];
-  const strip = (title, lead, list, cls) => (list.length ? `<div class="nw-best ${cls}"><h2 class="nw-h">${esc(title)}</h2>${lead ? `<p class="nw-lead">${esc(lead)}</p>` : ''}<div class="nw-best__row">${list.map((it) => newsCard(C, it, { big: true })).join('')}</div></div>` : '');
+  const strip = (title, lead, list, cls) => (list.length ? `<div class="nw-best ${cls}"><h2 class="nw-h">${esc(title)}</h2>${lead ? `<p class="nw-lead">${esc(lead)}</p>` : ''}${rail(list.map((it) => newsCard(C, it, { big: true })).join(''), { label: title, cls: 'nw-rail--cards', track: 'nw-best__row' })}</div>` : '');
   const body = `<section class="nw-hero" data-theme="dark">
   <div class="wrap">
     <nav class="crumbs" aria-label="Ruta de navegación"><a href="${x.r}index.html">Inicio</a><span>/</span><span aria-current="page">${esc(plain(P.seoTitle || 'Noticias'))}</span></nav>
@@ -1125,10 +1142,11 @@ function pageNoticias(x) {
 <section class="nw-page" data-theme="light" data-news data-api="${x.opts.api === false ? '0' : '1'}">
   <div class="nw-bar">
     <div class="wrap">
-      <div class="nw-chips" role="group" aria-label="Categorías">${chips}</div>
+      ${rail(chips, { label: 'Categorías', track: 'nw-chips' })}
+      ${trendChips ? `<div class="nw-trends"><span class="nw-trends__label">${esc(P.trendsLabel || 'Tendencias')}</span>${rail(trendChips, { label: P.trendsLabel || 'Tendencias', cls: 'nw-rail--trends', track: 'nw-chips' })}</div>` : ''}
       <div class="nw-filters">
         <div class="nw-seg" role="group" aria-label="Idioma">${[['', 'ES + EN'], ['es', 'Español'], ['en', 'English']].map(([k, l]) => `<a href="${qs({ lang: k })}" data-news-lang="${k}" class="${(f.lang || '') === k ? 'is-active' : ''}">${l}</a>`).join('')}</div>
-        ${sel('type', NEWS_TYPES, f.type)}${sel('net', NEWS_NETS, f.net)}${sel('level', NEWS_LEVELS, f.level)}${sel('sort', [['', 'Más recientes'], ['relevantes', 'Más relevantes']], f.sort)}
+        ${tagSelect}${sel('type', NEWS_TYPES, f.type)}${sel('net', NEWS_NETS, f.net)}${sel('level', NEWS_LEVELS, f.level)}${sel('sort', [['', 'Más recientes'], ['relevantes', 'Más relevantes']], f.sort)}
         <span class="nw-count" role="status" aria-live="polite" data-news-count>${data ? `${data.total} resultados` : ''}</span>
       </div>
     </div>
