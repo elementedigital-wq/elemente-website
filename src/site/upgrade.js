@@ -88,5 +88,11 @@ export function upgradeContent(content, defaults) {
     if (DP.lead && /más de \d+ sitios/.test(P.lead || '')) P.lead = DP.lead;
     c.meta.rev = 6;
   }
+  if (Number(c.meta.rev) < 7) {
+    /* rev 7: interruptor de Noticias, desactivado por defecto (sin botón en el menú, sin recolección ni correo) */
+    c.news = c.news || JSON.parse(JSON.stringify(defaults.news || {}));
+    c.news.enabled = false;
+    c.meta.rev = 7;
+  }
   return c;
 }

@@ -456,8 +456,28 @@ export class CmsStore extends DurableObject {
     return t;
   }
   /* Tareas pesadas (leer feeds, comprobar enlaces, correo) se ejecutan aquí: más CPU que un Worker gratuito */
+  newsEnabled() { const c = (this.getPublished() || {}).content || {}; return !!(c.news && c.news.enabled !== false); }
+  /* Interruptor inmediato (sin publicar): cambia Noticias en el sitio publicado y en el borrador */
+  async setNewsEnabled(on, user) {
+    for (const key of ['content:published', 'content:draft']) {
+      const rec = this.getKV(key);
+      if (!rec || !rec.content) continue;
+      rec.content.news = rec.content.news || {};
+      rec.content.news.enabled = !!on;
+      rec.updated = now();
+      this.setKV(key, rec);
+    }
+    if (on) {
+      /* al reactivar: recolecta pronto y no envía de golpe correos atrasados */
+      this.setKV('news:nextDigest', this.nextDigestAt(Date.now()));
+      await this.ctx.storage.setAlarm(Date.now() + 15000);
+    }
+    this.log(user, on ? 'Noticias activado' : 'Noticias desactivado');
+    return { ok: true, enabled: !!on, schedule: this.newsSchedule() };
+  }
   async newsTask(kind, opts = {}) {
     const content = this.getPublished().content;
+    if (!this.newsEnabled() && ['ingest', 'check', 'digest'].includes(kind)) return { ok: false, paused: true, processed: 0, report: [], error: 'Noticias está desactivado: no se buscan fuentes ni se envía el correo.' };
     if (kind === 'ingest') { this.retagNews(content.news || {}); return ingest(this.env, this, content, opts); }
     if (kind === 'check') return checkLinks(this, opts.limit || 15);
     if (kind === 'digest') return sendDigest(this.env, this, content, opts.origin || this.origin(), { force: !!opts.force });
@@ -468,6 +488,11 @@ export class CmsStore extends DurableObject {
     let next = this.getKV('news:nextDigest') || this.nextDigestAt(now);
     try {
       const content = this.getPublished().content;
+      /* Noticias desactivado: no se buscan fuentes, no se comprueban enlaces ni se envía el correo */
+      if (!(content.news && content.news.enabled !== false)) {
+        this.setKV('news:lastRun', { ts: Date.now(), ok: true, paused: true });
+        return;
+      }
       if (now >= next - 60000) {
         if (now - this.lastDigestDay() > 20 * 3600000) await sendDigest(this.env, this, content, this.origin());
         next = this.nextDigestAt(now + 120000);
@@ -481,11 +506,12 @@ export class CmsStore extends DurableObject {
     } catch (e) {
       this.setKV('news:lastRun', { ts: Date.now(), ok: false, error: String((e && e.message) || e).slice(0, 200) });
     } finally {
-      const every = Math.min(120, Math.max(10, Number(((this.getPublished().content || {}).news || {}).intervalMin) || 20)) * 60000;
+      const N = (this.getPublished().content || {}).news || {};
+      const every = N.enabled === false ? 6 * 3600000 : Math.min(120, Math.max(10, Number(N.intervalMin) || 20)) * 60000;
       await this.ctx.storage.setAlarm(Math.min(Date.now() + every, next + 5000));
     }
   }
-  newsSchedule() { return { nextDigest: this.getKV('news:nextDigest') || this.nextDigestAt(), lastRun: this.getKV('news:lastRun') }; }
+  newsSchedule() { return { enabled: this.newsEnabled(), nextDigest: this.getKV('news:nextDigest') || this.nextDigestAt(), lastRun: this.getKV('news:lastRun') }; }
   newsSourceStates() { return this.q('SELECT * FROM news_sources'); }
   setNewsSourceState(id, st) {
     const prev = this.one('SELECT * FROM news_sources WHERE id=?', id) || {};

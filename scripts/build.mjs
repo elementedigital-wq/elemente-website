@@ -3,7 +3,7 @@
    En producción el Worker renderiza las páginas con el contenido del CMS; este
    script genera public/*.html con src/content.json para servir de respaldo.
    Uso: node scripts/build.mjs   ·   SITE_URL=https://dominio node scripts/build.mjs */
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderRoute, listRoutes } from '../src/site/render.js';
@@ -20,6 +20,7 @@ const write = (rel, data) => {
 };
 const routes = listRoutes(C);
 for (const route of routes) write(route, renderRoute(route, C, { siteUrl: SITE_URL, api: false }));
+if (!routes.includes('noticias.html')) rmSync(join(OUT, 'noticias.html'), { force: true });
 
 /* El CMS usa el mismo renderer para la vista previa en el navegador */
 mkdirSync(join(OUT, 'admin'), { recursive: true });

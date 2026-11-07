@@ -4,7 +4,7 @@
    · /media/* archivos subidos desde la biblioteca de medios.
    · /admin/  panel (archivos estáticos en public/admin).
    Si el almacenamiento falla, sirve las páginas estáticas de public/. */
-import { renderRoute, normalizePath, sanitizeSvg, newsCards } from '../src/site/render.js';
+import { renderRoute, normalizePath, sanitizeSvg, newsCards, newsOn } from '../src/site/render.js';
 import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
 
@@ -79,6 +79,7 @@ async function publicApi(req, env, ctx, url) {
   /* Radar de noticias: búsqueda pública (devuelve tarjetas ya renderizadas) */
   if (url.pathname === '/api/news' && req.method === 'GET') {
     const C = await publishedContent(env);
+    if (!newsOn(C)) return fail('Noticias está desactivado.', 404);
     const res = await s.listNews(newsFilters(url.searchParams));
     return json({ ok: true, total: res.total, page: res.page, pages: res.pages, html: newsCards(C, res.items) }, 200, { 'Cache-Control': 'public, max-age=60' });
   }
@@ -268,6 +269,13 @@ async function adminApi(req, env, url, session) {
       }
       return json({ ok: true, results, added: results.filter((x) => x.ok).length });
     }
+    if (p === '/news/active' && m === 'POST') {
+      const b = await readBody(req);
+      r = await s.setNewsEnabled(!!b.enabled, who);
+      cache.at = 0;
+      return json(r);
+    }
+    if (['/news/refresh', '/news/check', '/news/digest/send'].includes(p) && m === 'POST' && !(await s.newsEnabled())) return fail('Noticias está desactivado. Actívalo con el interruptor para leer fuentes o enviar el correo.', 409);
     if (p === '/news/refresh' && m === 'POST') { const b = await readBody(req); return json({ ok: true, ...(await s.newsTask('ingest', { limit: 10, onlyId: b.source })) }); }
     if (p === '/news/check' && m === 'POST') return json({ ok: true, ...(await s.newsTask('check', { limit: 15 })) });
     if (p === '/news/sources' && m === 'GET') return json({ ok: true, items: await s.newsSourceStates(), schedule: await s.newsSchedule() });
@@ -393,7 +401,7 @@ async function servePage(req, env, ctx, url) {
   const opts = { siteUrl: env.SITE_URL || '', query: Object.fromEntries(url.searchParams) };
   const art = page.match(/^insights\/([\w-]+)\.html$/);
   if (art) opts.comments = { [art[1]]: await s.approvedComments(art[1]) };
-  if (page === 'noticias.html') {
+  if (page === 'noticias.html' && newsOn(content)) {
     const f = newsFilters(url.searchParams);
     const filtered = !!(f.q || f.cat || f.lang || f.type || f.level || f.net || f.tag);
     const week = Date.now() - 7 * 86400000;

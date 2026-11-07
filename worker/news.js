@@ -410,6 +410,7 @@ ${trends.length ? `<tr><td style="padding:6px 32px 0"><div style="font:700 11px 
 
 export async function sendDigest(env, store, content, origin, { force = false } = {}) {
   const cfg = (content.news || {}).digest || {};
+  if ((content.news || {}).enabled === false) return { ok: false, status: 'pausado', error: 'Noticias está desactivado: no se envía el correo.' };
   if (!force && cfg.enabled === false) return { ok: false, error: 'El resumen diario está desactivado.' };
   let items = await store.topNews(Date.now() - 26 * 3600000, cfg.count || 12);
   if (items.length < 5) items = await store.topNews(Date.now() - 72 * 3600000, cfg.count || 12);
