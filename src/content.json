@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 6
+  "rev": 7
  },
  "settings": {
   "siteName": "Elemente",
@@ -2164,7 +2164,7 @@
   }
  ],
  "news": {
-  "enabled": true,
+  "enabled": false,
   "batchSize": 15,
   "perSource": 12,
   "maxAgeDays": 90,

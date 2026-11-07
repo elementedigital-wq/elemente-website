@@ -121,6 +121,12 @@ inteligencia artificial, diseño gráfico, multimedia, UX/UI y motion design, en
 **opiniones y reseñas de nuevas herramientas IA**, discusiones de comunidades, tutoriales, cursos gratis y **videos de
 YouTube, TikTok, Instagram y Vimeo que se reproducen dentro de la página** (sin API ni claves).
 
+**Interruptor general (CMS → Noticias, arriba de todo)**: viene **desactivado**. Apagado, el botón «Noticias» no aparece
+en el menú ni en el pie, la página `/noticias.html` no existe, no se busca contenido en las fuentes, no se comprueban
+enlaces y **no se envía el correo de las 10:00** (tampoco a mano). Se puede seguir configurando todo y lo guardado se
+conserva. Al activarlo, el cambio es inmediato (no hace falta pulsar Publicar): el botón vuelve al menú y el radar empieza
+a buscar contenido en unos segundos; el siguiente correo sale a las 10:00. Cada cambio queda registrado en *Actividad*.
+
 **Cómo funciona**
 1. **Recolección**: cada 20 minutos se lee un lote de 15 fuentes, 5 a la vez: sitios y blogs (RSS/Atom), canales de
    YouTube, comunidades de Reddit, Hacker News y Medium. Si una dirección es una página web o un canal

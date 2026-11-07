@@ -4,7 +4,7 @@
    y el editor del CMS (vista previa instantánea en el navegador).
    Sin dependencias ni APIs de Node. */
 
-export const VERSION = '3.5.0';
+export const VERSION = '3.6.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space'];
@@ -142,10 +142,13 @@ function icon(C, id, cls = 'i-service') {
 }
 
 /* ---------- contexto de render ---------- */
+/* Interruptor de Noticias (CMS → Noticias): apagado, el botón sale del menú y la página no existe */
+export const newsOn = (C) => !!(C && C.news && C.news.enabled !== false);
+const isNewsHref = (h) => /^(\.\.\/|\/)*noticias(\.html)?([?#].*)?$/.test(String(h || ''));
 function makeCtx(C, page, opts = {}) {
   const depth = page.split('/').length - 1;
   const r = page === '404.html' ? '/' : '../'.repeat(depth);
-  const S = C.settings;
+  const S = newsOn(C) || opts.preview ? C.settings : { ...C.settings, nav: (C.settings.nav || []).filter((n) => !isNewsHref(n.href)) };
   const svcs = C.services || [];
   return {
     C, S, page, r, opts,
@@ -1401,6 +1404,7 @@ export function normalizePath(pathname) {
 export function renderRoute(pathname, C, opts = {}) {
   const page = normalizePath(pathname);
   const m = page.match(/^(servicios|exploraciones|micrositios|insights|portafolio)\/([\w-]+)\.html$/);
+  if (page === 'noticias.html' && !newsOn(C) && !opts.preview) return null;
   if (FIXED[page]) return FIXED[page](makeCtx(C, page, opts));
   if (m) {
     const [, col, slug] = m;
@@ -1418,7 +1422,7 @@ export function renderRoute(pathname, C, opts = {}) {
 
 export function listRoutes(C) {
   return [
-    ...Object.keys(FIXED),
+    ...Object.keys(FIXED).filter((p) => p !== 'noticias.html' || newsOn(C)),
     ...(C.services || []).map((s) => `servicios/${s.slug}.html`),
     ...(C.explorations || []).map((e) => `exploraciones/${e.slug}.html`),
     ...(C.microsites || []).map((m) => `micrositios/${m.slug}.html`),

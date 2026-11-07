@@ -474,3 +474,9 @@ button.icon-tile:hover,.icon-tile.is-current{border-color:var(--navy);color:var(
 .chips--sm .chip{padding:2px 8px;font-size:11px}
 .digest-frame{width:100%;height:540px;border:1px solid var(--line);border-radius:12px;background:#eef2f6}
 .tabs a.tab{text-decoration:none}
+/* Interruptor general de Noticias */
+.news-switch{display:grid;gap:6px;margin-bottom:18px;border-left:4px solid var(--mint)}
+.news-switch.is-off{border-left-color:#c3ccd6;background:color-mix(in srgb,var(--soft) 60%,#fff)}
+.news-switch p{margin:0;max-width:80ch}
+.switch--big{font-size:16px;gap:14px}
+.switch--big .switch__ui{transform:scale(1.25);transform-origin:left center;margin-right:8px}
