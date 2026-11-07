@@ -73,5 +73,20 @@ export function upgradeContent(content, defaults) {
     }
     c.meta.rev = 5;
   }
+  if (Number(c.meta.rev) < 6) {
+    /* rev 6: temas de tendencia, fuentes pedidas (IA y diseño), más fuentes en español y comunidades de expertos */
+    const D = defaults.news || {};
+    const N = (c.news = c.news || JSON.parse(JSON.stringify(D)));
+    if (!Array.isArray(N.trends) || !N.trends.length) N.trends = JSON.parse(JSON.stringify(D.trends || []));
+    N.sources = N.sources || [];
+    const ids = new Set(N.sources.map((x) => x.id));
+    const urls = new Set(N.sources.map((x) => String(x.url || '').replace(/\/$/, '')));
+    for (const ds of D.sources || []) if (!ids.has(ds.id) && !urls.has(String(ds.url).replace(/\/$/, ''))) N.sources.push(JSON.parse(JSON.stringify(ds)));
+    const P = (c.pages = c.pages || {}).noticias = c.pages.noticias || {};
+    const DP = (defaults.pages || {}).noticias || {};
+    if (P.trendsLabel === undefined) P.trendsLabel = DP.trendsLabel || 'Tendencias';
+    if (DP.lead && /más de \d+ sitios/.test(P.lead || '')) P.lead = DP.lead;
+    c.meta.rev = 6;
+  }
   return c;
 }

@@ -5,7 +5,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import DEFAULT_CONTENT from '../src/content.json';
 import { upgradeContent } from '../src/site/upgrade.js';
-import { ingest, checkLinks, sendDigest, DEFAULT_ORIGIN } from './news.js';
+import { ingest, checkLinks, sendDigest, tagsFor, trendsSig, DEFAULT_ORIGIN } from './news.js';
 import { hashPassword, newSalt, randomId, randomToken, sha256, safeEqual, recoveryCode, PBKDF2_ITER } from './crypto.js';
 
 /* Super usuario inicial. La contraseña solo existe como hash PBKDF2. */
@@ -79,7 +79,7 @@ export class CmsStore extends DurableObject {
       const have = new Set(this.q(`PRAGMA table_info(${table})`).map((c) => c.name));
       for (const [name, def] of cols) if (!have.has(name)) this.sql.exec(`ALTER TABLE ${table} ADD COLUMN ${name} ${def}`);
     };
-    addCols('news', [['embed', "TEXT DEFAULT ''"], ['discuss', "TEXT DEFAULT ''"], ['comments', 'INTEGER DEFAULT 0']]);
+    addCols('news', [['embed', "TEXT DEFAULT ''"], ['discuss', "TEXT DEFAULT ''"], ['comments', 'INTEGER DEFAULT 0'], ['tags', "TEXT DEFAULT ''"]]);
     addCols('news_sources', [['orig', "TEXT DEFAULT ''"], ['resolved', "TEXT DEFAULT ''"]]);
     if (!this.one('SELECT id FROM users LIMIT 1')) {
       this.sql.exec('INSERT INTO users (id,email,name,role,hash,salt,iter,created,must_change,active) VALUES (?,?,?,?,?,?,?,?,1,1)',
@@ -458,7 +458,7 @@ export class CmsStore extends DurableObject {
   /* Tareas pesadas (leer feeds, comprobar enlaces, correo) se ejecutan aquí: más CPU que un Worker gratuito */
   async newsTask(kind, opts = {}) {
     const content = this.getPublished().content;
-    if (kind === 'ingest') return ingest(this.env, this, content, opts);
+    if (kind === 'ingest') { this.retagNews(content.news || {}); return ingest(this.env, this, content, opts); }
     if (kind === 'check') return checkLinks(this, opts.limit || 15);
     if (kind === 'digest') return sendDigest(this.env, this, content, opts.origin || this.origin(), { force: !!opts.force });
     return { error: 'Tarea desconocida.' };
@@ -474,6 +474,7 @@ export class CmsStore extends DurableObject {
         this.setKV('news:nextDigest', next);
       }
       if (this.getKV('news:nextDigest') == null) this.setKV('news:nextDigest', next);
+      this.retagNews(content.news || {});
       await ingest(this.env, this, content);
       await checkLinks(this, 10);
       this.setKV('news:lastRun', { ts: Date.now(), ok: true });
@@ -496,15 +497,15 @@ export class CmsStore extends DurableObject {
       id, st.ok ? 1 : 0, st.fetched, st.found || 0, st.added || 0, clean(st.error, 200), total, prev.clicks || 0, prev.boost || 0, fails, orig, resolved);
   }
   normTitle(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 120); }
-  searchText(it) { return ` ${this.normTitle(`${it.title} ${it.summary} ${it.sourceName || it.source_name || ''} ${it.categories || ''} ${it.type || ''}`)} `; }
+  searchText(it) { return ` ${this.normTitle(`${it.title} ${it.summary} ${it.sourceName || it.source_name || ''} ${it.categories || ''} ${it.type || ''} ${it.tags || ''}`)} `; }
   upsertNews(items) {
     let added = 0;
     for (const it of items || []) {
       if (!it.id || !it.url || !it.title) continue;
       const tnorm = this.normTitle(it.title);
       if (this.one('SELECT id FROM news WHERE id=? OR (tnorm=? AND published>?)', it.id, tnorm, now() - 10 * DAY)) continue;
-      this.sql.exec("INSERT INTO news (id,url,title,summary,image,published,fetched,source,source_name,network,lang,categories,type,level,free,score,clicks,status,checked,http,manual,tnorm,search,embed,discuss,comments) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,'visible',0,0,?,?,?,?,?,?)",
-        it.id, clean(it.url, 1000), clean(it.title, 200), clean(it.summary, 400), clean(it.image, 1000), Number(it.published) || now(), now(), clean(it.source, 60), clean(it.sourceName, 120), clean(it.network, 20), it.lang === 'en' ? 'en' : 'es', clean(it.categories, 200), clean(it.type, 20), clean(it.level, 20), it.free ? 1 : 0, Number(it.score) || 0, it.manual ? 1 : 0, tnorm, this.searchText(it), /^(yt|tt|ig|vm):[\w-]{3,40}$/.test(it.embed || '') ? it.embed : '', clean(it.discuss, 1000), Math.max(0, Number(it.comments) || 0));
+      this.sql.exec("INSERT INTO news (id,url,title,summary,image,published,fetched,source,source_name,network,lang,categories,type,level,free,score,clicks,status,checked,http,manual,tnorm,search,embed,discuss,comments,tags) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,0,'visible',0,0,?,?,?,?,?,?,?)",
+        it.id, clean(it.url, 1000), clean(it.title, 200), clean(it.summary, 400), clean(it.image, 1000), Number(it.published) || now(), now(), clean(it.source, 60), clean(it.sourceName, 120), clean(it.network, 20), it.lang === 'en' ? 'en' : 'es', clean(it.categories, 200), clean(it.type, 20), clean(it.level, 20), it.free ? 1 : 0, Number(it.score) || 0, it.manual ? 1 : 0, tnorm, this.searchText(it), /^(yt|tt|ig|vm):[\w-]{3,40}$/.test(it.embed || '') ? it.embed : '', clean(it.discuss, 1000), Math.max(0, Number(it.comments) || 0), clean(it.tags, 300));
       added++;
     }
     return added;
@@ -513,7 +514,7 @@ export class CmsStore extends DurableObject {
     this.sql.exec("DELETE FROM news WHERE status<>'pinned' AND manual=0 AND published<?", now() - days * DAY);
     this.sql.exec("DELETE FROM news WHERE id IN (SELECT id FROM news WHERE status<>'pinned' AND manual=0 ORDER BY published DESC LIMIT -1 OFFSET 3000)");
   }
-  newsWhere({ q, cat, lang, type, level, free, status, source, net } = {}, admin = false) {
+  newsWhere({ q, cat, lang, type, level, free, status, source, net, tag } = {}, admin = false) {
     const w = [];
     const b = [];
     if (!admin) w.push("status IN ('visible','pinned')");
@@ -524,6 +525,7 @@ export class CmsStore extends DurableObject {
     if (level) { w.push('level=?'); b.push(level); }
     if (free) w.push('free=1');
     if (source) { w.push('source=?'); b.push(source); }
+    if (tag) { w.push("(' ' || tags || ' ') LIKE ?"); b.push(`% ${String(tag).slice(0, 40)} %`); }
     if (net === 'video') w.push("embed<>''");
     else if (net) { w.push('network=?'); b.push(net); }
     for (const term of this.normTitle(q).split(' ').filter((t) => t.length > 1).slice(0, 6)) { w.push('search LIKE ?'); b.push(`%${term}%`); }
@@ -538,18 +540,52 @@ export class CmsStore extends DurableObject {
       : `(status='pinned') DESC, published DESC`;
     const ob = filters.sort === 'relevantes' ? [now()] : [];
     const total = this.one(`SELECT count(*) AS n FROM news ${sql}`, ...b).n;
-    const items = this.q(`SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,http,manual,embed,discuss,comments FROM news ${sql} ORDER BY ${order} LIMIT ? OFFSET ?`, ...b, ...ob, size, (page - 1) * size);
+    const items = this.q(`SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,http,manual,embed,discuss,comments,tags FROM news ${sql} ORDER BY ${order} LIMIT ? OFFSET ?`, ...b, ...ob, size, (page - 1) * size);
     return { items, total, page, size, pages: Math.ceil(total / size) };
   }
   topNews(since, n = 12) {
-    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,embed,discuss,comments FROM news WHERE status IN ('visible','pinned') AND published>? ORDER BY (status='pinned') DESC, (score + MIN(clicks,40)*2) DESC LIMIT ?", since, n);
+    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,embed,discuss,comments,tags FROM news WHERE status IN ('visible','pinned') AND published>? ORDER BY (status='pinned') DESC, (score + MIN(clicks,40)*2) DESC LIMIT ?", since, n);
   }
   /* Lo que se comenta: discusiones y opiniones recientes (sobre todo de herramientas IA) */
   talkNews(since, n = 8) {
-    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,embed,discuss,comments FROM news WHERE status IN ('visible','pinned') AND published>? AND ((' ' || categories || ' ') LIKE '% opiniones %' OR type='discussion' OR comments>0) ORDER BY ((' ' || categories || ' ') LIKE '% ia %') DESC, (score + MIN(comments,300)/10 + MIN(clicks,40)*2) DESC LIMIT ?", since, n);
+    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,embed,discuss,comments,tags FROM news WHERE status IN ('visible','pinned') AND published>? AND ((' ' || categories || ' ') LIKE '% opiniones %' OR type='discussion' OR comments>0) ORDER BY ((' ' || categories || ' ') LIKE '% ia %') DESC, (score + MIN(comments,300)/10 + MIN(clicks,40)*2) DESC LIMIT ?", since, n);
   }
   videoNews(since, n = 10) {
-    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,embed,discuss,comments FROM news WHERE status IN ('visible','pinned') AND published>? AND embed<>'' ORDER BY (status='pinned') DESC, (score + MIN(clicks,40)*2 - (?-published)/21600000) DESC LIMIT ?", since, now(), n);
+    return this.q("SELECT id,url,title,summary,image,published,source,source_name AS sourceName,network,lang,categories,type,level,free,score,clicks,status,embed,discuss,comments,tags FROM news WHERE status IN ('visible','pinned') AND published>? AND embed<>'' ORDER BY (status='pinned') DESC, (score + MIN(clicks,40)*2 - (?-published)/21600000) DESC LIMIT ?", since, now(), n);
+  }
+  /* Tendencias: temas con más publicaciones en 72 h, ponderados por cuánto crecen frente a las 2 semanas anteriores */
+  trendTags(cfg, n = 16) {
+    const t = now();
+    const rows = this.q("SELECT tags, published FROM news WHERE status IN ('visible','pinned') AND tags<>'' AND published>?", t - 17 * DAY);
+    const recent = {}; const base = {};
+    rows.forEach((r) => { const into = r.published > t - 3 * DAY ? recent : base; String(r.tags).split(' ').filter(Boolean).forEach((k) => { into[k] = (into[k] || 0) + 1; }); });
+    const defs = Object.fromEntries(((cfg || {}).trends || []).map((x) => [x.key, x]));
+    return Object.keys(recent).filter((k) => defs[k]).map((k) => {
+      const expected = (base[k] || 0) * (3 / 14);
+      const heat = (recent[k] + 1) / (expected + 2);
+      return { key: k, label: defs[k].label, group: defs[k].group || '', count: recent[k], hot: heat > 1.6 && recent[k] >= 3, score: recent[k] * heat };
+    }).sort((a, b) => b.score - a.score).slice(0, n);
+  }
+  tagCounts() {
+    const out = {};
+    this.q("SELECT tags FROM news WHERE status IN ('visible','pinned') AND tags<>''").forEach((r) => String(r.tags).split(' ').filter(Boolean).forEach((k) => { out[k] = (out[k] || 0) + 1; }));
+    return out;
+  }
+  /* Si cambian los temas (o en publicaciones antiguas) se vuelven a etiquetar por lotes */
+  retagNews(cfg, limit = 1500) {
+    const sig = String(trendsSig(cfg || {}));
+    let st = this.getKV('news:tagsSig') || {};
+    if (st.sig !== sig) st = { sig, cursor: '' };
+    if (st.done) return 0;
+    const rows = this.q('SELECT id,title,summary,tags,source_name,categories,type FROM news WHERE id>? ORDER BY id LIMIT ?', st.cursor || '', limit);
+    for (const r of rows) {
+      const tags = tagsFor(r, cfg || {}).join(' ');
+      if (tags !== (r.tags || '')) this.sql.exec('UPDATE news SET tags=?, search=? WHERE id=?', tags, this.searchText({ ...r, tags }), r.id);
+    }
+    st.cursor = rows.length ? rows[rows.length - 1].id : st.cursor;
+    st.done = rows.length < limit;
+    this.setKV('news:tagsSig', st);
+    return rows.length;
   }
   newsCounts() {
     const rows = this.q("SELECT categories, lang, type, network, embed FROM news WHERE status IN ('visible','pinned')");

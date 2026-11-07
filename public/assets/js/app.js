@@ -407,6 +407,43 @@
     input.addEventListener('input', () => c.style.setProperty('--pos', `${input.value}%`));
   });
 
+  /* ---------- carriles horizontales con flechas (categorías, tendencias, franjas) ---------- */
+  const initRail = (r) => {
+    if (r.dataset.railReady) return;
+    r.dataset.railReady = '1';
+    const track = $('[data-rail-track]', r);
+    const prev = $('[data-rail-prev]', r);
+    const next = $('[data-rail-next]', r);
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const p = track.scrollLeft > 4;
+      const n = track.scrollLeft < max - 4;
+      r.classList.toggle('can-prev', p);
+      r.classList.toggle('can-next', n);
+      prev.disabled = !p;
+      next.disabled = !n;
+    };
+    const go = (dir) => track.scrollBy({ left: dir * Math.max(160, track.clientWidth * 0.8), behavior: reduce ? 'auto' : 'smooth' });
+    prev.addEventListener('click', () => go(-1));
+    next.addEventListener('click', () => go(1));
+    track.addEventListener('scroll', update, { passive: true });
+    /* rueda vertical del ratón → desplazamiento horizontal mientras haya recorrido */
+    track.addEventListener('wheel', (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = track.scrollWidth - track.clientWidth;
+      if ((e.deltaY > 0 && track.scrollLeft >= max - 1) || (e.deltaY < 0 && track.scrollLeft <= 0)) return;
+      e.preventDefault();
+      track.scrollLeft += e.deltaY;
+    }, { passive: false });
+    if ('ResizeObserver' in window) new ResizeObserver(update).observe(track);
+    addEventListener('resize', update);
+    const active = $('.is-active', track);
+    if (active && active.offsetLeft + active.offsetWidth > track.clientWidth) track.scrollLeft = active.offsetLeft - track.clientWidth / 2 + active.offsetWidth / 2;
+    update();
+    setTimeout(update, 600);
+  };
+  $$('[data-rail]').forEach(initRail);
+
   /* ---------- radar de noticias: filtros, búsqueda y paginación sin recargar ---------- */
   const radar = $('[data-news]');
   if (radar && radar.dataset.api === '1' && CFG.api !== false) {
@@ -417,14 +454,15 @@
     const best = $$('.nw-best', radar);
     const form = $('[data-news-form]');
     const qs = new URLSearchParams(location.search);
-    const st = { q: qs.get('q') || '', cat: qs.get('cat') || '', lang: qs.get('lang') || '', type: qs.get('type') || '', level: qs.get('level') || '', net: qs.get('net') || '', sort: qs.get('sort') || '', page: Number(qs.get('page')) || 1 };
+    const st = { q: qs.get('q') || '', cat: qs.get('cat') || '', tag: qs.get('tag') || '', lang: qs.get('lang') || '', type: qs.get('type') || '', level: qs.get('level') || '', net: qs.get('net') || '', sort: qs.get('sort') || '', page: Number(qs.get('page')) || 1 };
     let ctrl = null;
     const params = (withPage) => Object.entries({ ...st, page: withPage ? st.page : '' }).filter(([, v]) => v).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
     const paint = () => {
       $$('[data-news-cat]', radar).forEach((a) => a.classList.toggle('is-active', a.dataset.newsCat === st.cat));
       $$('[data-news-lang]', radar).forEach((a) => a.classList.toggle('is-active', a.dataset.newsLang === st.lang));
+      $$('[data-news-tag]', radar).forEach((a) => a.classList.toggle('is-active', a.dataset.newsTag === st.tag));
       $$('[data-news-filter]', radar).forEach((s) => { s.value = st[s.name] || ''; });
-      best.forEach((b) => { b.hidden = !!(st.q || st.cat || st.lang || st.type || st.level || st.net); });
+      best.forEach((b) => { b.hidden = !!(st.q || st.cat || st.tag || st.lang || st.type || st.level || st.net); });
     };
     async function load(append) {
       if (ctrl) ctrl.abort();
@@ -453,6 +491,8 @@
     radar.addEventListener('click', (e) => {
       const c = e.target.closest('[data-news-cat]');
       const l = e.target.closest('[data-news-lang]');
+      const tg = e.target.closest('[data-news-tag]');
+      if (tg) { e.preventDefault(); apply({ tag: st.tag === tg.dataset.newsTag ? '' : tg.dataset.newsTag }); }
       const m = e.target.closest('[data-news-more]');
       if (c) { e.preventDefault(); apply({ cat: c.dataset.newsCat }); }
       if (l) { e.preventDefault(); apply({ lang: l.dataset.newsLang }); }

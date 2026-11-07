@@ -166,6 +166,13 @@ export function classify(item, source, cfg) {
   return { categories: [...cats], type, level, free: isFree, relevant: !excluded && cats.size > 0 && (!source.filter || matched), matched };
 }
 
+/* Temas de tendencia (After Effects, Figma, Sora, branding…): etiquetas finas por palabras clave */
+export function tagsFor(item, cfg) {
+  const text = norm(`${item.title} ${item.summary || ''}`);
+  return (cfg.trends || []).filter((t) => (t.keywords || []).some((k) => k && text.includes(norm(k)))).map((t) => t.key).slice(0, 8);
+}
+export const trendsSig = (cfg) => JSON.stringify((cfg.trends || []).map((t) => [t.key, t.keywords])).length + ':' + (cfg.trends || []).map((t) => `${t.key}${(t.keywords || []).join(',')}`).join('|').split('').reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7);
+
 /* Puntuación base: peso de la fuente, coincidencias, imagen, frescura y novedad */
 const BOOST = [' lanza', ' launch', ' release', ' nuevo ', ' nueva ', ' new ', ' gratis ', ' free ', ' tutorial', ' curso', ' course', ' guia', ' guide', ' ya disponible', ' now available', ' introducing'];
 export function baseScore(item, source, cls) {
@@ -176,6 +183,7 @@ export function baseScore(item, source, cls) {
   if (item.image) s += 6;
   if (cls.free) s += 5;
   if (item.embed) s += 4;
+  if (item.firstSeen) s -= 4;
   if (item.comments) s += Math.min(12, Math.round(Math.log2(1 + item.comments) * 2));
   if (item.summary && item.summary.length > 80) s += 3;
   return Math.round(s);
@@ -198,16 +206,70 @@ export function discoverFeed(html, base) {
   }
   return '';
 }
-/* Lee el feed; si la dirección es una página, descubre su feed y lo recuerda */
-async function fetchFeed(src, known) {
+/* Rutas habituales de feeds para sitios que no anuncian el suyo */
+const PROBES = ['feed', 'rss.xml', 'feed.xml', 'rss', 'atom.xml', 'index.xml'];
+function probeUrls(pageUrl) {
+  const u = new URL(pageUrl);
+  const path = u.pathname.replace(/\/+$/, '');
+  const out = [];
+  if (path) PROBES.slice(0, 3).forEach((p) => out.push(`${u.origin}${path}/${p}`));
+  PROBES.forEach((p) => out.push(`${u.origin}/${p}`));
+  return [...new Set(out)];
+}
+
+/* Páginas sin RSS: lee la lista de artículos del HTML (enlaces bajo la misma sección, con título) */
+const SKIP_PATH = /\/(tag|tags|category|categories|categoria|categorias|author|autor|page|pagina|search|buscar|login|signup|register|cart|privacy|privacidad|terms|cookies|about|contact|contacto|careers|jobs)(\/|$)|\.(jpg|png|gif|webp|svg|pdf|zip|xml)$/i;
+export function parseHtmlList(html, pageUrl, { max = 12 } = {}) {
+  html = String(html || '').slice(0, MAX_FEED_BYTES).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<nav[\s\S]*?<\/nav>|<footer[\s\S]*?<\/footer>/gi, ' ');
+  const page = new URL(pageUrl);
+  const section = page.pathname.replace(/\/+$/, '').split('/').filter(Boolean)[0] || '';
+  const seen = new Map();
+  const re = /<a\b([^>]*)>([\s\S]*?)<\/a>/gi;
+  let m;
+  let n = 0;
+  while ((m = re.exec(html)) && n++ < 3000 && seen.size < max * 3) {
+    const href = (m[1].match(/href=["']([^"'#]+)["']/i) || [])[1];
+    if (!href) continue;
+    let u;
+    try { u = new URL(decode(href), page); } catch (e) { continue; }
+    if (u.host !== page.host || SKIP_PATH.test(u.pathname)) continue;
+    const segs = u.pathname.replace(/\/+$/, '').split('/').filter(Boolean);
+    if (section && segs[0] !== section) continue;
+    if (segs.length < (section ? 2 : 1) || u.pathname.replace(/\/+$/, '') === page.pathname.replace(/\/+$/, '')) continue;
+    if (!/[a-z0-9]-[a-z0-9]|\d{3,}/i.test(segs[segs.length - 1])) continue;
+    const inner = m[2];
+    const heading = (inner.match(/<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/i) || [])[1];
+    const title = clip(stripTags(heading || inner).replace(/^(read more|leer más|ver más)$/i, ''), 180);
+    const key = cleanUrl(u.toString());
+    const img = (inner.match(/<img\b[^>]*\b(?:src|data-src)=["']([^"']+)["']/i) || [])[1] || '';
+    const prev = seen.get(key);
+    if (title.length >= 20 && title.split(' ').length >= 4) {
+      if (!prev || prev.title.length < title.length) seen.set(key, { url: key, title, summary: '', image: img && !/^data:/.test(img) ? cleanUrl(img, page) : (prev && prev.image) || '', published: Date.now(), author: '', video: '', embed: videoRef(key), discuss: '', comments: 0, firstSeen: true });
+    } else if (prev && !prev.image && img) prev.image = cleanUrl(img, page);
+  }
+  return [...seen.values()].slice(0, max);
+}
+
+/* Lee la fuente: feed directo, feed anunciado, rutas habituales o, si no hay RSS, la lista de la página. Recuerda lo encontrado. */
+async function fetchFeed(src, known, budget = { probes: 6 }) {
+  if (known && known.startsWith('html:')) return { html: await getText(known.slice(5)), url: known };
   const first = known || src.url;
   let text = await getText(first).catch((e) => { if (known) return getText(src.url); throw e; });
   if (isFeed(text)) return { text, url: first };
-  const found = discoverFeed(text, src.url);
-  if (!found) throw new Error('No es un feed RSS/Atom ni anuncia uno');
-  text = await getText(found);
-  if (!isFeed(text)) throw new Error('El feed anunciado no es válido');
-  return { text, url: found };
+  if (src.kind === 'html') return { html: text, url: `html:${src.url}` };
+  const page = text;
+  const found = discoverFeed(page, src.url);
+  if (found) {
+    const t = await getText(found).catch(() => '');
+    if (isFeed(t)) return { text: t, url: found };
+  }
+  for (const cand of probeUrls(src.url)) {
+    if (budget.probes-- <= 0) break;
+    const t = await getText(cand).catch(() => '');
+    if (isFeed(t)) return { text: t, url: cand };
+  }
+  if (parseHtmlList(page, src.url).length >= 3) return { html: page, url: `html:${src.url}` };
+  throw new Error('No se encontró RSS ni una lista de artículos en la página');
 }
 /* Fuentes con errores repetidos esperan cada vez más antes de reintentar (máx. 24 h) */
 export const backoffMs = (fails) => (fails >= 3 ? Math.min(24, 2 ** (fails - 2)) * 3600000 : 0);
@@ -222,12 +284,13 @@ export async function ingest(env, store, content, { limit, onlyId } = {}) {
   const due = sources.filter((s) => onlyId || !states[s.id] || t - (states[s.id].fetched || 0) >= backoffMs(states[s.id].fails || 0));
   const queue = due.sort((a, b) => ((states[a.id] || {}).fetched || 0) - ((states[b.id] || {}).fetched || 0)).slice(0, onlyId ? 1 : Math.min(40, limit || cfg.batchSize || 15));
   const report = [];
+  const budget = { probes: 8 };
   const one = async (src) => {
     try {
       const st = states[src.id] || {};
       const known = st.resolved && st.orig === src.url ? st.resolved : '';
-      const { text: xml, url: feedUrl } = await fetchFeed(src, known);
-      const parsed = parseFeed(xml, { max: cfg.perSource || 12, baseUrl: src.url });
+      const { text: xml, html: page, url: feedUrl } = await fetchFeed(src, known, budget);
+      const parsed = page ? parseHtmlList(page, feedUrl.slice(5), { max: cfg.perSource || 12 }) : parseFeed(xml, { max: cfg.perSource || 12, baseUrl: src.url });
       const items = [];
       const learned = Number((states[src.id] || {}).boost || 0);
       for (const it of parsed) {
@@ -238,7 +301,7 @@ export async function ingest(env, store, content, { limit, onlyId } = {}) {
           id: await hashId(it.url), url: it.url, title: it.title, summary: it.summary, image: it.image, published: Math.min(it.published, Date.now()),
           source: src.id, sourceName: src.name, network: src.network || (src.kind === 'youtube' ? 'youtube' : 'web'), lang: src.lang || 'es',
           categories: cls.categories.join(' '), type: cls.type, level: cls.level, free: cls.free ? 1 : 0, score: baseScore(it, src, cls) + learned,
-          embed: it.embed || '', discuss: it.discuss || '', comments: it.comments || 0,
+          embed: it.embed || '', discuss: it.discuss || '', comments: it.comments || 0, tags: tagsFor(it, cfg).join(' '),
         });
       }
       const added = await store.upsertNews(items);
@@ -313,7 +376,7 @@ export async function fetchMeta(url) {
 
 /* ---------- resumen diario por correo ---------- */
 const escH = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export function digestHtml(content, items, origin) {
+export function digestHtml(content, items, origin, trends = []) {
   const cfg = (content.news || {}).digest || {};
   const cats = (content.news || {}).categories || [];
   const label = (k) => (cats.find((c) => c.key === k) || {}).label || k;
@@ -336,11 +399,12 @@ export function digestHtml(content, items, origin) {
 <div style="margin-top:10px;font:600 26px/1.2 Arial,Helvetica,sans-serif;color:#ffffff">Lo mejor de IA, diseño, multimedia, UX/UI y motion</div>
 <div style="margin-top:8px;font:13px Arial,Helvetica,sans-serif;color:#94abbd;text-transform:capitalize">${escH(date)}</div></td></tr>
 <tr><td style="padding:24px 32px 8px;font:15px/1.6 Arial,Helvetica,sans-serif;color:#071c30">${escH(cfg.intro || '')}</td></tr>
+${trends.length ? `<tr><td style="padding:6px 32px 0"><div style="font:700 11px Arial,Helvetica,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#7a8b9b;margin-bottom:8px">Tendencias de hoy</div>${trends.map((t) => `<a href="${escH(origin)}/noticias.html?tag=${encodeURIComponent(t.key)}" style="display:inline-block;margin:0 6px 6px 0;padding:6px 12px;border-radius:999px;background:#eef2f6;color:#071c30;font:600 12px Arial,Helvetica,sans-serif;text-decoration:none">${t.hot ? '🔥 ' : '#'}${escH(t.label)} · ${t.count}</a>`).join('')}</td></tr>` : ''}
 <tr><td style="padding:0 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">${sections || '<tr><td style="padding:20px 0;font:14px Arial;color:#4b6377">Hoy no hubo novedades relevantes en las fuentes.</td></tr>'}</table></td></tr>
 <tr><td style="padding:28px 32px"><a href="${escH(origin)}/noticias.html" style="display:inline-block;padding:14px 22px;border-radius:999px;background:#00e5e3;color:#050d18;font:700 14px Arial,Helvetica,sans-serif;text-decoration:none">Ver todo el radar ↗</a></td></tr>
 <tr><td style="padding:18px 32px;background:#f4f6f9;font:12px/1.5 Arial,Helvetica,sans-serif;color:#7a8b9b">Resumen automático del radar de noticias de Elemente. Los enlaces llevan a las fuentes originales. Puedes cambiar los destinatarios o desactivar este correo en el CMS → Noticias → Resumen diario.</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = `${cfg.subject || 'Radar Elemente'} — ${date}\n\n${cfg.intro || ''}\n\n${Object.entries(groups).map(([k, list]) => `${label(k).toUpperCase()}\n${list.map((it) => `• ${it.title}\n  ${it.sourceName} · ${link(it)}`).join('\n')}`).join('\n\n')}\n\nVer todo: ${origin}/noticias.html`;
+  const text = `${cfg.subject || 'Radar Elemente'} — ${date}\n\n${cfg.intro || ''}\n\n${trends.length ? `Tendencias: ${trends.map((t) => `${t.label} (${t.count})`).join(', ')}\n\n` : ''}${Object.entries(groups).map(([k, list]) => `${label(k).toUpperCase()}\n${list.map((it) => `• ${it.title}\n  ${it.sourceName} · ${link(it)}`).join('\n')}`).join('\n\n')}\n\nVer todo: ${origin}/noticias.html`;
   return { html, text, subject: `${cfg.subject || 'Radar Elemente'} · ${new Date().toLocaleDateString('es-EC', { day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' })}` };
 }
 
@@ -349,7 +413,7 @@ export async function sendDigest(env, store, content, origin, { force = false } 
   if (!force && cfg.enabled === false) return { ok: false, error: 'El resumen diario está desactivado.' };
   let items = await store.topNews(Date.now() - 26 * 3600000, cfg.count || 12);
   if (items.length < 5) items = await store.topNews(Date.now() - 72 * 3600000, cfg.count || 12);
-  const mail = digestHtml(content, items, origin);
+  const mail = digestHtml(content, items, origin, await store.trendTags((content.news || {}), 8));
   const to = String(cfg.recipients || 'elemente.digital@gmail.com').split(/[,;\s]+/).filter((e) => /@/.test(e)).slice(0, 10);
   let status = 'sin-clave';
   let error = '';

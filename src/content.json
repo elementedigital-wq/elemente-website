@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 5
+  "rev": 6
  },
  "settings": {
   "siteName": "Elemente",
@@ -708,7 +708,7 @@
    "seoDescription": "Radar diario de Elemente: lo último en inteligencia artificial, diseño gráfico, multimedia, UX/UI y motion design. Noticias, cursos gratis, tutoriales y lanzamientos en español e inglés.",
    "kicker": "Radar creativo · se actualiza cada 20 minutos",
    "title": "Lo último en *IA, diseño y UX.*",
-   "lead": "Noticias, lanzamientos, opiniones, tutoriales, cursos gratuitos y videos curados automáticamente de más de 250 sitios, blogs, canales de YouTube y comunidades en español e inglés.",
+   "lead": "Noticias, lanzamientos, opiniones, tutoriales, cursos gratuitos y videos curados automáticamente de más de 320 sitios, blogs, canales de YouTube y comunidades en español e inglés.",
    "searchPlaceholder": "Busca herramientas, cursos, tutoriales…",
    "bestTitle": "Lo mejor de hoy",
    "allLabel": "Todo",
@@ -718,7 +718,8 @@
    "talkTitle": "Se comenta: nuevas herramientas IA",
    "talkLead": "Reseñas, pruebas y debates de la comunidad (Reddit, Hacker News y blogs de expertos) sobre las herramientas que se lanzan cada semana.",
    "videosTitle": "Videos para ver aquí",
-   "videosLead": "YouTube, TikTok, Instagram y Vimeo se reproducen sin salir del sitio."
+   "videosLead": "YouTube, TikTok, Instagram y Vimeo se reproducen sin salir del sitio.",
+   "trendsLabel": "Tendencias"
   }
  },
  "customPages": [],
@@ -5644,6 +5645,834 @@
     "weight": 3,
     "filter": false,
     "enabled": true
+   },
+   {
+    "id": "dribbble-popular",
+    "name": "Dribbble · Popular",
+    "url": "https://dribbble.com/shots/popular.rss",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "diseno uxui",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "behance",
+    "name": "Behance · Proyectos destacados",
+    "url": "https://www.behance.net/feeds/projects",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "diseno multimedia",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "awwwards-sites",
+    "name": "Awwwards · Sitios",
+    "url": "https://www.awwwards.com/websites/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "diseno uxui",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "designspiration",
+    "name": "Designspiration",
+    "url": "https://www.designspiration.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "diseno",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "meta-ai",
+    "name": "AI at Meta Blog",
+    "url": "https://ai.meta.com/blog/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia expertos",
+    "weight": 4,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "microsoft-ai",
+    "name": "Microsoft AI Blog",
+    "url": "https://blogs.microsoft.com/ai/feed/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia herramientas",
+    "weight": 4,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "bair",
+    "name": "The BAIR Blog (Berkeley)",
+    "url": "https://bair.berkeley.edu/blog/feed.xml",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia expertos",
+    "weight": 4,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "apple-ml",
+    "name": "Apple Machine Learning Research",
+    "url": "https://machinelearning.apple.com/rss.xml",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia expertos",
+    "weight": 4,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "aws-ml",
+    "name": "AWS Machine Learning Blog",
+    "url": "https://aws.amazon.com/blogs/machine-learning/feed/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia tutoriales",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "emergent-learn",
+    "name": "Emergent · Learn",
+    "url": "https://emergent.sh/learn",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia tutoriales herramientas",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "digitalocean",
+    "name": "DigitalOcean Community",
+    "url": "https://www.digitalocean.com/community/tutorials",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "tutoriales ia",
+    "weight": 3,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "kdnuggets",
+    "name": "KDnuggets",
+    "url": "https://www.kdnuggets.com/feed",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia tutoriales",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "towardsdatascience",
+    "name": "Towards Data Science",
+    "url": "https://towardsdatascience.com/feed",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia tutoriales expertos",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "hf-community",
+    "name": "Hugging Face · Community Blog",
+    "url": "https://huggingface.co/blog/community",
+    "kind": "html",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia tutoriales",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "towardsai",
+    "name": "Towards AI",
+    "url": "https://pub.towardsai.net/feed",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia tutoriales",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "holisticai",
+    "name": "Holistic AI Blog",
+    "url": "https://www.holisticai.com/blog",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia expertos",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "analyticsvidhya",
+    "name": "Analytics Vidhya",
+    "url": "https://www.analyticsvidhya.com/feed/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia tutoriales cursos",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "mlmastery",
+    "name": "Machine Learning Mastery",
+    "url": "https://machinelearningmastery.com/feed/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia tutoriales",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "anthropic-news",
+    "name": "Anthropic · News",
+    "url": "https://www.anthropic.com/news",
+    "kind": "html",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia herramientas",
+    "weight": 5,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "claude-blog",
+    "name": "Claude Blog",
+    "url": "https://claude.com/blog",
+    "kind": "html",
+    "network": "web",
+    "lang": "en",
+    "categories": "ia herramientas tutoriales",
+    "weight": 5,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "thepower-ia",
+    "name": "ThePower Education · Blog de IA",
+    "url": "https://thepower.education/blog",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia cursos",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "coderhouse-ia",
+    "name": "Coderhouse · Blog de IA",
+    "url": "https://www.coderhouse.com/coderlibrary/articles",
+    "kind": "html",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia cursos tutoriales",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "praxilia",
+    "name": "Blog de Praxilia",
+    "url": "https://praxilia.com/blog",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "timia",
+    "name": "Timia · IA y datos",
+    "url": "https://timia.ai/blog",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia expertos",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "academia-ia",
+    "name": "Academia de IA",
+    "url": "https://www.skool.com/academia-de-ia-4088/about",
+    "kind": "html",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia cursos",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "yorokobu",
+    "name": "Yorokobu",
+    "url": "https://www.yorokobu.es/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "diseno expertos",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "experimenta",
+    "name": "Experimenta",
+    "url": "https://www.experimenta.es/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "diseno",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "unostiposduros",
+    "name": "Unos Tipos Duros",
+    "url": "https://www.unostiposduros.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "diseno",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "reasonwhy",
+    "name": "Reason Why",
+    "url": "https://www.reasonwhy.es/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "diseno expertos",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "controlpublicidad",
+    "name": "Control Publicidad",
+    "url": "https://controlpublicidad.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "diseno multimedia",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "torresburriel",
+    "name": "Torresburriel Estudio (UX)",
+    "url": "https://www.torresburriel.com/weblog/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "uxui expertos",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "nosinmiscookies",
+    "name": "No Sin Mis Cookies (UX)",
+    "url": "https://www.nosinmiscookies.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "uxui",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "trecebits",
+    "name": "TreceBits",
+    "url": "https://www.trecebits.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "herramientas ia",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "ticbeat",
+    "name": "TICbeat",
+    "url": "https://www.ticbeat.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia herramientas",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "digitaltrends-es",
+    "name": "Digital Trends Español",
+    "url": "https://es.digitaltrends.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia herramientas",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "lavanguardia-tec",
+    "name": "La Vanguardia · Tecnología",
+    "url": "https://www.lavanguardia.com/rss/tecnologia.xml",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "abc-tec",
+    "name": "ABC · Tecnología",
+    "url": "https://www.abc.es/rss/2.0/tecnologia/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "iartificial",
+    "name": "IArtificial.net",
+    "url": "https://www.iartificial.net/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia tutoriales",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "aprendeml",
+    "name": "Aprende Machine Learning",
+    "url": "https://www.aprendemachinelearning.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia tutoriales",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "bbvaopenmind",
+    "name": "BBVA OpenMind",
+    "url": "https://www.bbvaopenmind.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia expertos",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "hubspot-es",
+    "name": "HubSpot Blog (ES)",
+    "url": "https://blog.hubspot.es/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "herramientas ia",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "40defiebre",
+    "name": "40deFiebre",
+    "url": "https://www.40defiebre.com/",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "herramientas ia",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "picassoia",
+    "name": "Picasso IA · Blog",
+    "url": "https://blog.picassoia.com/es",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia herramientas",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "dev-to-ia",
+    "name": "DEV Community · #ia (español)",
+    "url": "https://dev.to/feed/tag/ia",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "ia tutoriales",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "medium-ux-es",
+    "name": "Medium · UX en español",
+    "url": "https://medium.com/feed/tag/ux-en-espanol",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "uxui",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "medium-diseno-grafico",
+    "name": "Medium · Diseño gráfico",
+    "url": "https://medium.com/feed/tag/dise%C3%B1o-gr%C3%A1fico",
+    "kind": "rss",
+    "network": "web",
+    "lang": "es",
+    "categories": "diseno",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "medium-motion-es",
+    "name": "Medium · Motion graphics",
+    "url": "https://medium.com/feed/tag/motion-graphics",
+    "kind": "rss",
+    "network": "web",
+    "lang": "en",
+    "categories": "motion",
+    "weight": 3,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-machinelearning",
+    "name": "r/MachineLearning",
+    "url": "https://www.reddit.com/r/MachineLearning/top/.rss?t=day",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "ia expertos opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-artificialinteligence",
+    "name": "r/ArtificialInteligence",
+    "url": "https://www.reddit.com/r/ArtificialInteligence/top/.rss?t=day",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "ia opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-promptengineering",
+    "name": "r/PromptEngineering",
+    "url": "https://www.reddit.com/r/PromptEngineering/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "ia tutoriales opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-comfyui",
+    "name": "r/comfyui",
+    "url": "https://www.reddit.com/r/comfyui/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "ia multimedia tutoriales",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-aiart",
+    "name": "r/aiArt",
+    "url": "https://www.reddit.com/r/aiArt/top/.rss?t=day",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "ia diseno",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-n8n",
+    "name": "r/n8n",
+    "url": "https://www.reddit.com/r/n8n/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "ia herramientas tutoriales",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-ui-design",
+    "name": "r/UI_Design",
+    "url": "https://www.reddit.com/r/UI_Design/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "uxui opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-productdesign",
+    "name": "r/ProductDesign",
+    "url": "https://www.reddit.com/r/ProductDesign/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "uxui opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-typography",
+    "name": "r/typography",
+    "url": "https://www.reddit.com/r/typography/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "diseno opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-logodesign",
+    "name": "r/logodesign",
+    "url": "https://www.reddit.com/r/logodesign/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "diseno opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-branding",
+    "name": "r/branding",
+    "url": "https://www.reddit.com/r/branding/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "diseno opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-photoshop",
+    "name": "r/photoshop",
+    "url": "https://www.reddit.com/r/photoshop/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "diseno tutoriales",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-adobeillustrator",
+    "name": "r/AdobeIllustrator",
+    "url": "https://www.reddit.com/r/AdobeIllustrator/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "diseno tutoriales",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-cinema4d",
+    "name": "r/Cinema4D",
+    "url": "https://www.reddit.com/r/Cinema4D/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "multimedia motion",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-vfx",
+    "name": "r/vfx",
+    "url": "https://www.reddit.com/r/vfx/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "multimedia opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-premiere",
+    "name": "r/premiere",
+    "url": "https://www.reddit.com/r/premiere/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "multimedia tutoriales",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-davinciresolve",
+    "name": "r/davinciresolve",
+    "url": "https://www.reddit.com/r/davinciresolve/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "multimedia tutoriales",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-webflow",
+    "name": "r/webflow",
+    "url": "https://www.reddit.com/r/webflow/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "uxui herramientas",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
+   },
+   {
+    "id": "r-frontend",
+    "name": "r/Frontend",
+    "url": "https://www.reddit.com/r/Frontend/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "en",
+    "categories": "uxui opiniones",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "r-programacion",
+    "name": "r/programacion",
+    "url": "https://www.reddit.com/r/programacion/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "es",
+    "categories": "ia opiniones",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "r-devsarg",
+    "name": "r/devsarg",
+    "url": "https://www.reddit.com/r/devsarg/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "es",
+    "categories": "ia opiniones",
+    "weight": 2,
+    "filter": true,
+    "enabled": true
+   },
+   {
+    "id": "r-inteligenciaartificial",
+    "name": "r/InteligenciaArtificial",
+    "url": "https://www.reddit.com/r/InteligenciaArtificial/top/.rss?t=week",
+    "kind": "rss",
+    "network": "reddit",
+    "lang": "es",
+    "categories": "ia opiniones",
+    "weight": 2,
+    "filter": false,
+    "enabled": true
    }
   ],
   "exclude": [
@@ -5666,6 +6495,854 @@
    "intro": "Buenos días. Esto es lo más relevante de las últimas 24 horas en inteligencia artificial, diseño, multimedia, UX/UI y motion design."
   },
   "manual": [],
-  "intervalMin": 20
+  "intervalMin": 20,
+  "trends": [
+   {
+    "key": "chatgpt",
+    "label": "ChatGPT",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "chatgpt",
+     "gpt 5",
+     "gpt 4o",
+     "openai"
+    ]
+   },
+   {
+    "key": "claude",
+    "label": "Claude",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "claude",
+     "anthropic",
+     "claude code"
+    ]
+   },
+   {
+    "key": "gemini",
+    "label": "Gemini",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "gemini",
+     "google ai studio",
+     "notebooklm",
+     "nano banana"
+    ]
+   },
+   {
+    "key": "midjourney",
+    "label": "Midjourney",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "midjourney"
+    ]
+   },
+   {
+    "key": "video-ia",
+    "label": "Sora y video IA",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "sora",
+     "veo 3",
+     "google veo",
+     "kling",
+     "runway",
+     "pika",
+     "luma ai",
+     "hailuo",
+     "text to video",
+     "texto a video",
+     "video generativo",
+     "ai video",
+     "video con ia"
+    ]
+   },
+   {
+    "key": "imagen-ia",
+    "label": "Imagen IA",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "text to image",
+     "texto a imagen",
+     "image generation",
+     "generacion de imagenes",
+     "imagen 4",
+     "ideogram",
+     "flux",
+     "dall e",
+     "recraft",
+     "krea"
+    ]
+   },
+   {
+    "key": "comfyui",
+    "label": "Stable Diffusion y ComfyUI",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "stable diffusion",
+     "comfyui",
+     "sdxl",
+     "lora",
+     "controlnet"
+    ]
+   },
+   {
+    "key": "adobe-firefly",
+    "label": "Adobe Firefly",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "firefly"
+    ]
+   },
+   {
+    "key": "audio-ia",
+    "label": "Voz y música IA",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "elevenlabs",
+     "suno",
+     "udio",
+     "text to speech",
+     "voz sintetica",
+     "voice cloning",
+     "clonacion de voz",
+     "ai music",
+     "musica con ia"
+    ]
+   },
+   {
+    "key": "agentes",
+    "label": "Agentes IA",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "agente",
+     "agentes",
+     "agent",
+     "agents",
+     "agentic",
+     "mcp",
+     "model context protocol",
+     "automatizacion",
+     "automation",
+     "n8n",
+     "zapier",
+     "make com"
+    ]
+   },
+   {
+    "key": "prompts",
+    "label": "Prompts",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "prompt",
+     "prompts",
+     "prompting",
+     "prompt engineering",
+     "ingenieria de prompts"
+    ]
+   },
+   {
+    "key": "vibe-coding",
+    "label": "Vibe coding",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "vibe coding",
+     "cursor",
+     "lovable",
+     "bolt new",
+     "v0",
+     "windsurf",
+     "replit",
+     "github copilot",
+     "codex",
+     "emergent sh"
+    ]
+   },
+   {
+    "key": "modelos-abiertos",
+    "label": "Modelos abiertos",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "open source",
+     "codigo abierto",
+     "open weights",
+     "mistral",
+     "deepseek",
+     "qwen",
+     "hugging face",
+     "local llm",
+     "ollama",
+     "llama 3",
+     "llama 4"
+    ]
+   },
+   {
+    "key": "etica-ia",
+    "label": "Ética y regulación IA",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "regulacion",
+     "regulation",
+     "ai act",
+     "ley de ia",
+     "copyright",
+     "derechos de autor",
+     "etica",
+     "ethics",
+     "deepfake",
+     "safety",
+     "seguridad de la ia",
+     "responsible ai",
+     "ia responsable"
+    ]
+   },
+   {
+    "key": "ia-empresas",
+    "label": "IA en empresas",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "enterprise",
+     "ia en empresas",
+     "ai for business",
+     "ia para negocios",
+     "adopcion de ia",
+     "ai adoption"
+    ]
+   },
+   {
+    "key": "machine-learning",
+    "label": "Machine learning",
+    "group": "Inteligencia artificial",
+    "keywords": [
+     "machine learning",
+     "aprendizaje automatico",
+     "deep learning",
+     "neural network",
+     "red neuronal",
+     "transformer",
+     "fine tuning",
+     "rag",
+     "embeddings",
+     "data science",
+     "ciencia de datos"
+    ]
+   },
+   {
+    "key": "branding",
+    "label": "Branding",
+    "group": "Diseño",
+    "keywords": [
+     "branding",
+     "brand identity",
+     "identidad de marca",
+     "identidad visual",
+     "visual identity",
+     "rebrand",
+     "rebranding"
+    ]
+   },
+   {
+    "key": "logos",
+    "label": "Logos",
+    "group": "Diseño",
+    "keywords": [
+     "logo",
+     "logos",
+     "logotipo",
+     "logotype",
+     "isotipo",
+     "imagotipo"
+    ]
+   },
+   {
+    "key": "tipografia",
+    "label": "Tipografía",
+    "group": "Diseño",
+    "keywords": [
+     "tipografia",
+     "typography",
+     "typeface",
+     "font",
+     "fonts",
+     "fuente tipografica",
+     "lettering",
+     "variable font"
+    ]
+   },
+   {
+    "key": "packaging",
+    "label": "Packaging",
+    "group": "Diseño",
+    "keywords": [
+     "packaging",
+     "empaque",
+     "envase",
+     "label design"
+    ]
+   },
+   {
+    "key": "ilustracion",
+    "label": "Ilustración",
+    "group": "Diseño",
+    "keywords": [
+     "ilustracion",
+     "illustration",
+     "illustrator",
+     "dibujo",
+     "drawing",
+     "procreate"
+    ]
+   },
+   {
+    "key": "color",
+    "label": "Color",
+    "group": "Diseño",
+    "keywords": [
+     "color",
+     "colores",
+     "colour",
+     "paleta",
+     "palette",
+     "pantone"
+    ]
+   },
+   {
+    "key": "editorial",
+    "label": "Diseño editorial",
+    "group": "Diseño",
+    "keywords": [
+     "editorial",
+     "revista",
+     "magazine",
+     "layout",
+     "maquetacion",
+     "indesign",
+     "poster",
+     "cartel"
+    ]
+   },
+   {
+    "key": "mockups",
+    "label": "Mockups",
+    "group": "Diseño",
+    "keywords": [
+     "mockup",
+     "mockups",
+     "maqueta"
+    ]
+   },
+   {
+    "key": "diseno-3d",
+    "label": "Diseño 3D",
+    "group": "Diseño",
+    "keywords": [
+     "3d",
+     "blender",
+     "cinema 4d",
+     "c4d",
+     "render",
+     "octane",
+     "redshift",
+     "houdini",
+     "zbrush",
+     "spline"
+    ]
+   },
+   {
+    "key": "figma",
+    "label": "Figma",
+    "group": "UX / UI",
+    "keywords": [
+     "figma",
+     "figjam",
+     "figma make",
+     "figma config"
+    ]
+   },
+   {
+    "key": "design-systems",
+    "label": "Design systems",
+    "group": "UX / UI",
+    "keywords": [
+     "design system",
+     "design systems",
+     "sistema de diseno",
+     "design tokens",
+     "component library",
+     "libreria de componentes"
+    ]
+   },
+   {
+    "key": "accesibilidad",
+    "label": "Accesibilidad",
+    "group": "UX / UI",
+    "keywords": [
+     "accesibilidad",
+     "accessibility",
+     "a11y",
+     "wcag",
+     "inclusive design",
+     "diseno inclusivo"
+    ]
+   },
+   {
+    "key": "ux-research",
+    "label": "UX research",
+    "group": "UX / UI",
+    "keywords": [
+     "user research",
+     "investigacion de usuarios",
+     "ux research",
+     "usability testing",
+     "pruebas de usabilidad",
+     "user personas",
+     "journey map"
+    ]
+   },
+   {
+    "key": "prototipado",
+    "label": "Prototipado",
+    "group": "UX / UI",
+    "keywords": [
+     "prototype",
+     "prototipo",
+     "prototyping",
+     "prototipado",
+     "wireframe",
+     "wireframes"
+    ]
+   },
+   {
+    "key": "microinteracciones",
+    "label": "Microinteracciones",
+    "group": "UX / UI",
+    "keywords": [
+     "microinteraccion",
+     "microinteracciones",
+     "microinteraction",
+     "microinteractions",
+     "ui animation",
+     "animacion de interfaz"
+    ]
+   },
+   {
+    "key": "diseno-web",
+    "label": "Diseño web",
+    "group": "UX / UI",
+    "keywords": [
+     "web design",
+     "diseno web",
+     "landing page",
+     "sitio web",
+     "website",
+     "responsive",
+     "css",
+     "html"
+    ]
+   },
+   {
+    "key": "apps-moviles",
+    "label": "Apps móviles",
+    "group": "UX / UI",
+    "keywords": [
+     "ios",
+     "android",
+     "mobile app",
+     "mobile apps",
+     "app movil",
+     "apps moviles",
+     "aplicacion movil"
+    ]
+   },
+   {
+    "key": "ux-writing",
+    "label": "UX writing",
+    "group": "UX / UI",
+    "keywords": [
+     "ux writing",
+     "microcopy",
+     "content design"
+    ]
+   },
+   {
+    "key": "dashboards",
+    "label": "Dashboards y datos",
+    "group": "UX / UI",
+    "keywords": [
+     "dashboard",
+     "dashboards",
+     "data visualization",
+     "visualizacion de datos",
+     "dataviz",
+     "infografia",
+     "infographic"
+    ]
+   },
+   {
+    "key": "after-effects",
+    "label": "After Effects",
+    "group": "Motion",
+    "keywords": [
+     "after effects",
+     "aftereffects",
+     " ae "
+    ]
+   },
+   {
+    "key": "motion-graphics",
+    "label": "Motion graphics",
+    "group": "Motion",
+    "keywords": [
+     "motion graphics",
+     "motion design",
+     "mograph",
+     "animacion",
+     "animation",
+     "animated"
+    ]
+   },
+   {
+    "key": "tipografia-cinetica",
+    "label": "Tipografía cinética",
+    "group": "Motion",
+    "keywords": [
+     "kinetic typography",
+     "kinetic type",
+     "tipografia cinetica",
+     "text animation",
+     "animacion de texto"
+    ]
+   },
+   {
+    "key": "lottie-rive",
+    "label": "Lottie y Rive",
+    "group": "Motion",
+    "keywords": [
+     "lottie",
+     "rive",
+     "bodymovin",
+     "dotlottie"
+    ]
+   },
+   {
+    "key": "animacion-web",
+    "label": "Animación web",
+    "group": "Motion",
+    "keywords": [
+     "gsap",
+     "scroll animation",
+     "scrolltrigger",
+     "three js",
+     "webgl",
+     "framer motion",
+     "css animation",
+     "view transitions"
+    ]
+   },
+   {
+    "key": "cavalry-jitter",
+    "label": "Cavalry y Jitter",
+    "group": "Motion",
+    "keywords": [
+     "cavalry",
+     "jitter",
+     "motion canvas",
+     "fable app"
+    ]
+   },
+   {
+    "key": "vfx",
+    "label": "VFX",
+    "group": "Motion",
+    "keywords": [
+     "vfx",
+     "compositing",
+     "composicion",
+     "nuke",
+     "visual effects",
+     "efectos visuales"
+    ]
+   },
+   {
+    "key": "adobe",
+    "label": "Adobe",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "adobe",
+     "creative cloud",
+     "adobe max",
+     "photoshop",
+     "illustrator",
+     "premiere",
+     "lightroom",
+     "adobe express"
+    ]
+   },
+   {
+    "key": "photoshop",
+    "label": "Photoshop",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "photoshop"
+    ]
+   },
+   {
+    "key": "canva",
+    "label": "Canva",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "canva",
+     "affinity"
+    ]
+   },
+   {
+    "key": "framer",
+    "label": "Framer",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "framer"
+    ]
+   },
+   {
+    "key": "webflow",
+    "label": "Webflow",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "webflow"
+    ]
+   },
+   {
+    "key": "edicion-video",
+    "label": "Premiere y DaVinci",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "premiere pro",
+     "davinci",
+     "final cut",
+     "capcut",
+     "edicion de video",
+     "video editing"
+    ]
+   },
+   {
+    "key": "blender",
+    "label": "Blender",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "blender"
+    ]
+   },
+   {
+    "key": "unreal",
+    "label": "Unreal y tiempo real",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "unreal",
+     "unity",
+     "real time",
+     "tiempo real",
+     "game engine",
+     "motor de juego"
+    ]
+   },
+   {
+    "key": "apple",
+    "label": "Apple",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "apple",
+     "iphone",
+     "ipad",
+     "vision pro",
+     "macos",
+     "liquid glass"
+    ]
+   },
+   {
+    "key": "google",
+    "label": "Google",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "google",
+     "android",
+     "material design",
+     "material 3"
+    ]
+   },
+   {
+    "key": "microsoft",
+    "label": "Microsoft",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "microsoft",
+     "copilot",
+     "azure"
+    ]
+   },
+   {
+    "key": "meta",
+    "label": "Meta",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "meta ai",
+     "facebook",
+     "threads",
+     "whatsapp",
+     "llama 4"
+    ]
+   },
+   {
+    "key": "productividad",
+    "label": "Notion y productividad",
+    "group": "Plataformas y apps",
+    "keywords": [
+     "notion",
+     "obsidian",
+     "miro",
+     "productividad",
+     "productivity"
+    ]
+   },
+   {
+    "key": "creadores",
+    "label": "Creadores de contenido",
+    "group": "Creativos y comunidad",
+    "keywords": [
+     "creator",
+     "creators",
+     "creador",
+     "creadores",
+     "influencer",
+     "content creator",
+     "creador de contenido",
+     "youtuber",
+     "tiktoker"
+    ]
+   },
+   {
+    "key": "carrera",
+    "label": "Carrera y portafolio",
+    "group": "Creativos y comunidad",
+    "keywords": [
+     "portfolio",
+     "portafolio",
+     "career",
+     "carrera",
+     "empleo",
+     "hiring",
+     "salario",
+     "salary",
+     "junior",
+     "senior",
+     "freelance",
+     "freelancer"
+    ]
+   },
+   {
+    "key": "publicidad",
+    "label": "Publicidad y campañas",
+    "group": "Creativos y comunidad",
+    "keywords": [
+     "publicidad",
+     "advertising",
+     "campana",
+     "campaign",
+     "anuncio",
+     "ads",
+     "agencia",
+     "agency",
+     "marketing"
+    ]
+   },
+   {
+    "key": "premios",
+    "label": "Premios y festivales",
+    "group": "Creativos y comunidad",
+    "keywords": [
+     "award",
+     "awards",
+     "premio",
+     "premios",
+     "festival",
+     "cannes lions",
+     "awwwards",
+     "site of the day",
+     "red dot"
+    ]
+   },
+   {
+    "key": "inspiracion",
+    "label": "Inspiración",
+    "group": "Creativos y comunidad",
+    "keywords": [
+     "inspiration",
+     "inspiracion",
+     "showcase",
+     "case study",
+     "caso de estudio",
+     "portfolio review",
+     "best of",
+     "lo mejor de",
+     "roundup"
+    ]
+   },
+   {
+    "key": "expertos-opinan",
+    "label": "Opinión de expertos",
+    "group": "Creativos y comunidad",
+    "keywords": [
+     "opinion",
+     "interview",
+     "entrevista",
+     "podcast",
+     "keynote",
+     "charla",
+     "expert",
+     "experto",
+     "my take"
+    ]
+   },
+   {
+    "key": "tiktok",
+    "label": "TikTok",
+    "group": "Redes y video",
+    "keywords": [
+     "tiktok"
+    ]
+   },
+   {
+    "key": "instagram",
+    "label": "Instagram",
+    "group": "Redes y video",
+    "keywords": [
+     "instagram",
+     "reels",
+     "reel"
+    ]
+   },
+   {
+    "key": "youtube",
+    "label": "YouTube",
+    "group": "Redes y video",
+    "keywords": [
+     "youtube",
+     "shorts"
+    ]
+   },
+   {
+    "key": "fotograf-a",
+    "label": "Fotografía",
+    "group": "Redes y video",
+    "keywords": [
+     "fotografia",
+     "photography",
+     "foto",
+     "photo",
+     "camara",
+     "camera",
+     "lightroom"
+    ]
+   }
+  ]
  }
 }

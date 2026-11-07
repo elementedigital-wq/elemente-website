@@ -25,7 +25,7 @@ Visitante ──► Cloudflare Worker (worker/index.js)
 | --- | --- |
 | `worker/index.js` | Worker: enrutado, sesiones, API REST, render en vivo con caché, respaldo estático. |
 | `worker/store.js` | Durable Object `CmsStore` (SQLite): contenido, borrador/publicado, revisiones, usuarios, sesiones, medios, comentarios, mensajes, estadísticas, auditoría. |
-| `worker/news.js` | Radar de noticias: lectura RSS/Atom/YouTube/Reddit/Hacker News con descubrimiento automático de feeds, filtros, categorías (incl. opiniones), detección de videos de YouTube/TikTok/Instagram/Vimeo para reproducir sin API, discusiones y comentarios, aprendizaje por clics, verificación de enlaces y correo diario. |
+| `worker/news.js` | Radar de noticias: lectura RSS/Atom/YouTube/Reddit/Hacker News con descubrimiento automático de feeds (y lectura de páginas sin RSS), temas de tendencia, filtros, categorías (incl. opiniones), detección de videos de YouTube/TikTok/Instagram/Vimeo para reproducir sin API, discusiones y comentarios, aprendizaje por clics, verificación de enlaces y correo diario. |
 | `worker/crypto.js` | PBKDF2‑SHA256, tokens y códigos de recuperación (WebCrypto). |
 | `src/site/render.js` | **Renderer isomórfico**: lo usan el Worker, el build estático y la vista previa del CMS. |
 | `src/site/upgrade.js` | Migraciones del contenido guardado (añade novedades sin pisar lo editado). |

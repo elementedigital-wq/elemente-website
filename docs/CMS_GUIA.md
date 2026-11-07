@@ -125,7 +125,9 @@ YouTube, TikTok, Instagram y Vimeo que se reproducen dentro de la página** (sin
 1. **Recolección**: cada 20 minutos se lee un lote de 15 fuentes, 5 a la vez: sitios y blogs (RSS/Atom), canales de
    YouTube, comunidades de Reddit, Hacker News y Medium. Si una dirección es una página web o un canal
    (`https://www.youtube.com/@canal`), el radar **descubre su feed solo**. Las fuentes que fallan seguido se reintentan
-   cada vez más espaciado (hasta 24 h) y se marcan en el CMS.
+   cada vez más espaciado (hasta 24 h) y se marcan en el CMS. Si una página no anuncia su feed, se prueban las rutas
+   habituales (`/feed`, `/rss.xml`…) y, si no tiene RSS (p. ej. Anthropic, AI at Meta), **se lee la lista de artículos
+   de la propia página** (tipo de fuente «Página sin RSS»).
 2. **Filtro**: descarta lo que no trata de IA, diseño, multimedia, UX/UI o motion (en medios generales), lo que contiene
    palabras excluidas (casino, cripto…) y los duplicados (mismo enlace o mismo título).
 3. **Categorías**: asigna categorías por palabras clave en ambos idiomas (IA, Diseño gráfico, Multimedia y video,
@@ -133,6 +135,12 @@ YouTube, TikTok, Instagram y Vimeo que se reproducen dentro de la página** (sin
    (artículo, video, curso, tutorial, lanzamiento, redes), el nivel (principiante, intermedio, avanzado) y si es gratis.
 4. **Aprendizaje continuo**: las publicaciones y fuentes cuyos enlaces más se abren (o cuyos videos más se reproducen)
    ganan peso automáticamente; también suman las que tienen más comentarios en su comunidad.
+4a. **Tendencias**: además de las categorías, cada publicación recibe **temas** finos (65 de serie, en 7 grupos: IA,
+   Diseño, UX/UI, Motion, Plataformas y apps, Creativos y comunidad, Redes y video; p. ej. *After Effects*, *Figma*,
+   *Sora y video IA*, *Branding*, *Agentes IA*, *Vibe coding*). La barra «Tendencias» muestra los que más publicaciones
+   tienen en las últimas 72 horas (🔥 = crecen rápido frente a las dos semanas anteriores) y el selector «Todos los temas»
+   los lista todos. Se editan en *Ajustes y categorías → Temas de tendencia*; al cambiarlos se re‑etiqueta todo lo guardado.
+   El correo diario incluye las tendencias del día.
 4b. **Lo que se comenta**: de Reddit, Hacker News y los blogs se guarda el enlace a la discusión y el número de
    comentarios. La franja «Se comenta: nuevas herramientas IA» reúne reseñas, pruebas y debates (categoría
    *Opiniones y reseñas*), con las de IA primero.
