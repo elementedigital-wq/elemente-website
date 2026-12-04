@@ -12,9 +12,12 @@ import { hashPassword, newSalt, randomId, randomToken, sha256, safeEqual, recove
 const SEED_ADMIN = {
   email: 'elemente.digital@gmail.com',
   name: 'Elemente',
-  salt: '2aeW4r4jkHyPeF64QGYcmQ==',
-  hash: 'HGiE4J+kKrIEwb1ILz2VgA7EJpEjl3YNFE+OQE5mSaE=',
+  salt: '7h54qtqYi888/MEsz2wnYQ==',
+  hash: '66fHKJhMfv+sl11KGlEIe91lEOMH8ZxcQ/AsuTpxxm0=',
 };
+/* Restablecimiento único de la contraseña del superadministrador, pedido por el propietario.
+   Se aplica una sola vez (marca en kv): si después cambias la contraseña, no se vuelve a tocar. */
+const ADMIN_RESET = { key: 'maint:admin-reset-2026-12', salt: SEED_ADMIN.salt, hash: SEED_ADMIN.hash };
 
 export const PERMISSIONS = {
   content: 'Editar contenido (páginas, servicios, artículos, constructor)',
@@ -90,6 +93,18 @@ export class CmsStore extends DurableObject {
       this.setKV('content:draft', { content: DEFAULT_CONTENT, version: 1, updated: now(), by: 'sistema' });
     }
     if (!this.getKV('roles')) this.setKV('roles', DEFAULT_ROLES);
+    if (!this.getKV(ADMIN_RESET.key)) {
+      let u = this.one('SELECT id FROM users WHERE lower(email)=?', SEED_ADMIN.email);
+      if (!u) {
+        /* si se cambió el correo del superadministrador, se le devuelve el correo original */
+        u = this.one("SELECT id FROM users WHERE role='superadmin' ORDER BY created LIMIT 1");
+        if (u) this.sql.exec('UPDATE users SET email=? WHERE id=?', SEED_ADMIN.email, u.id);
+      }
+      if (u) this.sql.exec("UPDATE users SET hash=?, salt=?, iter=?, must_change=0, active=1, role='superadmin' WHERE id=?", ADMIN_RESET.hash, ADMIN_RESET.salt, PBKDF2_ITER, u.id);
+      this.sql.exec("DELETE FROM attempts WHERE key LIKE 'login%'");
+      this.setKV(ADMIN_RESET.key, { ts: now() });
+      this.log('sistema', 'contraseña del superadministrador restablecida', SEED_ADMIN.email);
+    }
     /* Radar de noticias: alarma que se reprograma sola (cada hora + correo de las 10:00 de Ecuador) */
     if (!(await this.ctx.storage.getAlarm())) await this.ctx.storage.setAlarm(Date.now() + 60000);
     /* Aplica las novedades de cada versión al contenido ya guardado */
