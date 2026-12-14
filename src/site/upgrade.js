@@ -144,5 +144,25 @@ export function upgradeContent(content, defaults) {
     after('manifesto', def('heatmap'));
     c.meta.rev = 11;
   }
+  if (Number(c.meta.rev) < 12) {
+    /* rev 12: estilo «Creative Lab» — interfaz oscura modular, Monument Extended, glitch y HUD */
+    const T = (c.theme = c.theme || {});
+    const DT = JSON.parse(JSON.stringify(defaults.theme || {}));
+    T.style = 'lab';
+    T.colors = { ...(T.colors || {}), bgDark: (DT.colors || {}).bgDark || '#03070c', bgDark2: (DT.colors || {}).bgDark2 || '#0a1622' };
+    T.fonts = { ...(T.fonts || {}), ...(DT.fonts || {}) };
+    T.headingWeight = DT.headingWeight;
+    T.headingTracking = DT.headingTracking;
+    T.buttons = { ...(T.buttons || {}), style: 'square', uppercase: true };
+    T.effects = { ...(T.effects || {}), glitch: true, hud: true, crt: true };
+    const dh = ((defaults.home || {}).sections || []).find((x) => x.type === 'webhero') || {};
+    ((c.home || {}).sections || []).forEach((sec) => {
+      if (sec && sec.type === 'webhero') {
+        if (!Array.isArray(sec.notes)) sec.notes = JSON.parse(JSON.stringify(dh.notes || []));
+        if (!sec.windowLabel) sec.windowLabel = dh.windowLabel || '';
+      }
+    });
+    c.meta.rev = 12;
+  }
   return c;
 }
