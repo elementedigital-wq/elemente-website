@@ -585,6 +585,169 @@
     player.addEventListener('close', reset);
   }
 
+  /* =========================================================
+     Efectos creativos: partículas, profundidad con mouse, foco de luz,
+     Sky Box 3D, mapa de calor y cursor ojo. Se pausan fuera de pantalla
+     y respetan «reducir movimiento».
+     ========================================================= */
+  const inView = (el, cb) => { if (!('IntersectionObserver' in window)) { cb(true); return; } new IntersectionObserver((ents) => ents.forEach((e) => cb(e.isIntersecting)), { rootMargin: '120px' }).observe(el); };
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+
+  /* --- partículas interactivas (constelación que reacciona al cursor) --- */
+  $$('[data-particles]').forEach((cv) => {
+    const host = cv.parentElement;
+    const ctx = cv.getContext('2d');
+    const density = Number(cv.dataset.density) || 1;
+    let W = 0, H = 0, pts = [], running = false, raf = 0;
+    const mouse = { x: -9999, y: -9999, on: false };
+    const COLORS = ['0,229,227', '63,169,255', '191,252,251'];
+    const size = () => {
+      const r = host.getBoundingClientRect();
+      W = r.width; H = r.height;
+      cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      const n = Math.min(150, Math.round((W * H) / 11000 * density));
+      pts = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, r: Math.random() * 1.6 + 0.6, c: COLORS[Math.random() < 0.7 ? 0 : Math.random() < 0.6 ? 1 : 2] }));
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of pts) {
+        if (!reduce) {
+          if (mouse.on) {
+            const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+            if (d2 < 22000 && d2 > 1) { const f = (22000 - d2) / 22000 * 0.6; const d = Math.sqrt(d2); p.vx += (dx / d) * f; p.vy += (dy / d) * f; }
+          }
+          p.vx *= 0.96; p.vy *= 0.96;
+          p.vx += (Math.random() - 0.5) * 0.03; p.vy += (Math.random() - 0.5) * 0.03;
+          p.x += p.vx + 0.05; p.y += p.vy;
+          if (p.x < -10) p.x = W + 10; if (p.x > W + 10) p.x = -10; if (p.y < -10) p.y = H + 10; if (p.y > H + 10) p.y = -10;
+        }
+      }
+      for (let i = 0; i < pts.length; i++) {
+        const a = pts[i];
+        for (let j = i + 1; j < pts.length; j++) {
+          const b = pts[j]; const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+          if (d2 < 12000) { ctx.strokeStyle = `rgba(0,229,227,${(1 - d2 / 12000) * 0.22})`; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+        }
+        if (mouse.on) {
+          const dx = a.x - mouse.x, dy = a.y - mouse.y, d2 = dx * dx + dy * dy;
+          if (d2 < 30000) { ctx.strokeStyle = `rgba(127,252,251,${(1 - d2 / 30000) * 0.55})`; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke(); }
+        }
+        ctx.fillStyle = `rgba(${a.c},.85)`; ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, 6.283); ctx.fill();
+      }
+    };
+    const loop = () => { draw(); raf = running ? requestAnimationFrame(loop) : 0; };
+    const start = () => { if (running || reduce) return; running = true; raf = requestAnimationFrame(loop); };
+    const stop = () => { running = false; cancelAnimationFrame(raf); };
+    host.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.on = true; }, { passive: true });
+    host.addEventListener('pointerleave', () => { mouse.on = false; });
+    host.addEventListener('pointerdown', (e) => { const r = cv.getBoundingClientRect(); const mx = e.clientX - r.left, my = e.clientY - r.top; pts.forEach((p) => { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1; if (d < 260) { p.vx += (dx / d) * (260 - d) / 40; p.vy += (dy / d) * (260 - d) / 40; } }); });
+    size(); draw();
+    if ('ResizeObserver' in window) new ResizeObserver(() => { size(); draw(); }).observe(host);
+    inView(host, (v) => (v ? start() : stop()));
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+  });
+
+  /* --- profundidad con el mouse: cada capa se desplaza según su data-depth --- */
+  if (fine && !reduce) $$('[data-depth-scene]').forEach((scene) => {
+    const area = scene.closest('section') || scene;
+    const layers = [...scene.children].map((el, k) => ({ el, d: Number(el.dataset.depth) || 10 + (k % 3) * 8 }));
+    area.addEventListener('pointermove', (e) => {
+      const r = area.getBoundingClientRect();
+      const mx = (e.clientX - r.left) / r.width - 0.5, my = (e.clientY - r.top) / r.height - 0.5;
+      layers.forEach(({ el, d }) => { el.style.translate = `${(-mx * d).toFixed(1)}px ${(-my * d).toFixed(1)}px`; });
+    }, { passive: true });
+    area.addEventListener('pointerleave', () => layers.forEach(({ el }) => { el.style.translate = '0 0'; }));
+  });
+
+  /* --- foco de luz que sigue al cursor en las tarjetas --- */
+  if (fine) $$('[data-spotlight]').forEach((card) => card.addEventListener('pointermove', (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', `${e.clientX - r.left}px`); card.style.setProperty('--my', `${e.clientY - r.top}px`);
+  }, { passive: true }));
+
+  /* --- Elemente Sky Box: la cámara gira con el scroll y se inclina con el mouse --- */
+  $$('[data-sky]').forEach((sky) => {
+    const box = $('[data-sky-box]', sky);
+    const sticky = $('.sky__sticky', sky);
+    if (!box) return;
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const ease = (t) => 1 - Math.pow(1 - t, 3);
+    let mx = 0, my = 0, tx = 0, ty = 0, running = false, raf = 0;
+    if (reduce) { sticky.style.setProperty('--copy', 1); return; }
+    const frame = () => {
+      const r = sky.getBoundingClientRect();
+      const total = Math.max(1, r.height - innerHeight);
+      const p = clamp01(-r.top / total);
+      const e = ease(clamp01(p / 0.72));
+      mx += (tx - mx) * 0.08; my += (ty - my) * 0.08;
+      box.style.setProperty('--rx', `${(lerp(54, 6, e) + my * 9).toFixed(2)}deg`);
+      box.style.setProperty('--ry', `${(mx * 14).toFixed(2)}deg`);
+      box.style.setProperty('--rz', `${lerp(-17, 0, e).toFixed(2)}deg`);
+      box.style.setProperty('--sc', lerp(0.56, 0.9, e).toFixed(3));
+      box.style.setProperty('--ty', `${(lerp(-4, -10, e) - clamp01((p - 0.5) / 0.25) * 8).toFixed(2)}vh`);
+      sticky.style.setProperty('--copy', clamp01((p - 0.5) / 0.25).toFixed(3));
+      raf = running ? requestAnimationFrame(frame) : 0;
+    };
+    sky.addEventListener('pointermove', (e) => { tx = e.clientX / innerWidth - 0.5; ty = e.clientY / innerHeight - 0.5; }, { passive: true });
+    inView(sky, (v) => { if (v && !running) { running = true; raf = requestAnimationFrame(frame); } else if (!v) { running = false; cancelAnimationFrame(raf); } });
+    frame();
+  });
+
+  /* --- mapa de calor: acumula «atención» donde pasa el cursor y la pinta con los colores de Elemente --- */
+  $$('[data-heatmap]').forEach((stage) => {
+    const cv = $('.hm__canvas', stage);
+    const ctx = cv.getContext('2d');
+    const SCALE = 4;
+    let W = 0, H = 0, buf = null, img = null, running = false, raf = 0, last = 0;
+    const stops = [[0, [5, 13, 24, 0]], [0.18, [15, 50, 83, 150]], [0.42, [0, 78, 140, 215]], [0.7, [0, 229, 227, 235]], [1, [233, 255, 254, 255]]];
+    const LUT = new Uint8ClampedArray(256 * 4);
+    for (let i = 0; i < 256; i++) {
+      const t = i / 255; let k = 0; while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+      const [t0, c0] = stops[k], [t1, c1] = stops[k + 1]; const f = (t - t0) / (t1 - t0 || 1);
+      for (let c = 0; c < 4; c++) LUT[i * 4 + c] = c0[c] + (c1[c] - c0[c]) * Math.max(0, Math.min(1, f));
+    }
+    const size = () => {
+      const r = stage.getBoundingClientRect();
+      W = Math.max(40, Math.round(r.width / SCALE)); H = Math.max(30, Math.round(r.height / SCALE));
+      cv.width = W; cv.height = H; buf = new Float32Array(W * H); img = ctx.createImageData(W, H);
+    };
+    const add = (x, y, rad, amt) => {
+      const r = Math.ceil(rad), x0 = Math.round(x), y0 = Math.round(y), r2 = rad * rad;
+      for (let j = -r; j <= r; j++) { const yy = y0 + j; if (yy < 0 || yy >= H) continue; for (let i = -r; i <= r; i++) { const xx = x0 + i; if (xx < 0 || xx >= W) continue; const d2 = i * i + j * j; if (d2 > r2) continue; const k = yy * W + xx; buf[k] = Math.min(1.25, buf[k] + amt * Math.exp(-d2 / (r2 * 0.35))); } }
+    };
+    const paint = () => {
+      const d = img.data;
+      for (let k = 0; k < buf.length; k++) { const v = Math.min(255, Math.round(Math.min(1, buf[k]) * 255)) * 4; d[k * 4] = LUT[v]; d[k * 4 + 1] = LUT[v + 1]; d[k * 4 + 2] = LUT[v + 2]; d[k * 4 + 3] = LUT[v + 3]; }
+      ctx.putImageData(img, 0, 0);
+    };
+    /* «visitantes» simulados: miran el titular, el botón y el formulario */
+    const HOT = [[0.5, 0.36, 0.35], [0.5, 0.5, 0.3], [0.5, 0.64, 0.25], [0.3, 0.22, 0.1], [0.72, 0.78, 0.08]];
+    const gaze = { x: 0.5, y: 0.4, tx: 0.5, ty: 0.4, t: 0 };
+    const pick = () => { let r = Math.random(), acc = 0; for (const [x, y, w] of HOT) { acc += w; if (r <= acc) return [x + (Math.random() - 0.5) * 0.25, y + (Math.random() - 0.5) * 0.08]; } return [Math.random(), Math.random()]; };
+    const seed = () => { for (let n = 0; n < 220; n++) { const [x, y] = pick(); add(x * W, y * H, 5 + Math.random() * 7, 0.3); } };
+    let pointer = null;
+    stage.addEventListener('pointermove', (e) => { const r = stage.getBoundingClientRect(); pointer = { x: (e.clientX - r.left) / SCALE, y: (e.clientY - r.top) / SCALE }; last = performance.now(); }, { passive: true });
+    stage.addEventListener('pointerleave', () => { pointer = null; });
+    stage.addEventListener('pointerdown', (e) => { const r = stage.getBoundingClientRect(); add((e.clientX - r.left) / SCALE, (e.clientY - r.top) / SCALE, 12, 0.9); });
+    const loop = () => {
+      for (let k = 0; k < buf.length; k++) buf[k] *= 0.996;
+      if (pointer) add(pointer.x, pointer.y, 9, 0.16);
+      else if (performance.now() - last > 1200) {
+        if (--gaze.t <= 0) { [gaze.tx, gaze.ty] = pick(); gaze.t = 40 + Math.random() * 60; }
+        gaze.x += (gaze.tx - gaze.x) * 0.06; gaze.y += (gaze.ty - gaze.y) * 0.06;
+        add(gaze.x * W, gaze.y * H, 7, 0.1);
+      }
+      paint();
+      raf = running ? requestAnimationFrame(loop) : 0;
+    };
+    size(); seed(); paint();
+    if ('ResizeObserver' in window) new ResizeObserver(() => { size(); seed(); paint(); }).observe(stage);
+    if (reduce) return;
+    inView(stage, (v) => { if (v && !running) { running = true; raf = requestAnimationFrame(loop); } else if (!v) { running = false; cancelAnimationFrame(raf); } });
+  });
+
   /* ---------- 404: el ojo sigue al puntero ---------- */
   const iris = $('[data-eye-iris]');
   if (iris && fine && !reduce) {
@@ -786,6 +949,24 @@
     d.addEventListener('mouseleave', () => cursor.classList.add('is-hidden'));
     addEventListener('mousedown', () => cursor.classList.add('is-down'));
     addEventListener('mouseup', () => cursor.classList.remove('is-down'));
+    /* cursor ojo: el iris mira hacia donde te mueves y parpadea al hacer clic (y de vez en cuando) */
+    if (cursor.classList.contains('cursor--eye')) {
+      const iris = $('.eye__iris', cursor);
+      let lx = innerWidth / 2, ly = innerHeight / 2, ix = 0, iy = 0, vx = 0, vy = 0, eraf = 0;
+      const tick = () => {
+        const m = Math.hypot(vx, vy);
+        const k = Math.min(1, m / 16);
+        const gx = m ? (vx / m) * 7.5 * k : 0, gy = m ? (vy / m) * 4.5 * k : 0;
+        ix += (gx - ix) * 0.22; iy += (gy - iy) * 0.22; vx *= 0.82; vy *= 0.82;
+        iris.setAttribute('transform', `translate(${ix.toFixed(2)} ${iy.toFixed(2)})`);
+        eraf = Math.abs(ix) + Math.abs(iy) > 0.04 || m > 0.4 ? requestAnimationFrame(tick) : 0;
+      };
+      addEventListener('mousemove', (e) => { vx = e.clientX - lx; vy = e.clientY - ly; lx = e.clientX; ly = e.clientY; if (!eraf) eraf = requestAnimationFrame(tick); }, { passive: true });
+      const blink = () => { cursor.classList.add('is-blink'); setTimeout(() => cursor.classList.remove('is-blink'), 140); };
+      addEventListener('mousedown', blink);
+      const idle = () => setTimeout(() => { if (!document.hidden && !reduce) blink(); idle(); }, 2600 + Math.random() * 3800);
+      idle();
+    }
     d.addEventListener('mouseover', (e) => {
       const lab = e.target.closest('[data-cursor]');
       const link = e.target.closest('a,button,summary,label,select,input,textarea,[data-goto]');

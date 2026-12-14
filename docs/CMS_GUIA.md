@@ -195,6 +195,25 @@ El sitio está orientado a vender **sitios web, tiendas en línea, catálogos di
 - Al publicar esta versión se guardó una **copia automática del sitio anterior** en *Copias y revisiones*; desde ahí
   puedes revisarla o restaurarla.
 
+## 5g. Efectos creativos y tipografía tecnológica
+- **Tipografía** (*Apariencia → Tipografía*): titulares en *Space Grotesk*, textos en *Inter* y una tercera fuente
+  **monoespaciada** («Etiquetas y datos») para etiquetas, números y palabras destacadas (*JetBrains Mono* por defecto;
+  también Space Mono, IBM Plex Mono, Chakra Petch, Orbitron, Exo 2, Rajdhani o Michroma).
+- **Efectos** (*Apariencia → Efectos*), cada uno con su interruptor:
+  - *Cursor en forma de ojo*: el iris sigue el movimiento del mouse y parpadea al hacer clic (solo en computadora).
+  - *Partículas interactivas*: constelación en la portada y en «¿Lo conversamos?» que se une al cursor, se aparta
+    a su paso y estalla al hacer clic.
+  - El parallax por profundidad (mosaico, ilustraciones) y el brillo que sigue al cursor en las tarjetas se apagan
+    junto con las animaciones generales.
+- **Nuevos bloques del Constructor de inicio**:
+  - *Universo 3D (Sky Box)*: un diorama en perspectiva con estrellas, olas, cubos flotantes, un ojo y las pantallas de
+    tus soluciones. El mouse lo inclina y al desplazarte gira hasta quedar de frente. Editable: etiqueta, título,
+    texto, botón, rótulo del marco y pista.
+  - *Mapa de calor*: una página de ejemplo donde el cursor «pinta» la atención en los colores de Elemente (azul → menta
+    → blanco). Si nadie mueve el mouse, simula miradas sobre el titular, el botón y el formulario.
+- Quien tenga activada la opción del sistema «reducir movimiento» ve versiones estáticas de todos los efectos.
+- Antes de esta actualización se guardó otra **copia automática** en *Copias y revisiones*.
+
 ## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
 Página `/cotizador.html` («Cotiza tu proyecto»). El primer paso muestra las 7 soluciones web (se pueden elegir varias) y
 las preguntas siguientes se adaptan a lo elegido. Con *Mostrar el precio al terminar* y *estimación en vivo* desactivados
