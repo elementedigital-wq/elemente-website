@@ -18,6 +18,16 @@ const ANCHOR = T('id', 'Ancla (ID)', 'Permite enlazar a esta sección con #ancla
 
 /* ---------- secciones del constructor ---------- */
 export const SECTION_DEFS = {
+  skybox: {
+    label: 'Sky Box 3D (universo)', icon: 'layers', desc: 'Diorama 3D con estrellas, ondas, cubos flotantes, el ojo de Elemente y tus soluciones. Se inclina con el mouse y se acerca con el scroll.',
+    fields: [NUMBER, EYEBROW, TI('title'), TA('text', 'Texto'), T('buttonLabel', 'Texto del botón'), LINK('buttonHref', 'Enlace del botón'), T('frameLabel', 'Texto del marco'), T('hint', 'Indicación superior'), ANCHOR],
+    defaults: () => ({ type: 'skybox', eyebrow: 'Universo Elemente', title: 'Tu negocio en *otra dimensión.*', buttonLabel: 'Cotiza tu proyecto', buttonHref: 'cotizador.html' }),
+  },
+  heatmap: {
+    label: 'Mapa de calor interactivo', icon: 'activity', desc: 'Página de ejemplo con un mapa de calor que reacciona al cursor (colores de Elemente).',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), TA('text', 'Texto'), { key: 'points', label: 'Puntos', type: 'strings', addLabel: 'Añadir punto' }, T('buttonLabel', 'Texto del botón'), LINK('buttonHref', 'Enlace del botón'), T('liveLabel', 'Etiqueta «en vivo»'), T('lowLabel', 'Leyenda: poca atención'), T('highLabel', 'Leyenda: mucha atención'), ANCHOR],
+    defaults: () => ({ type: 'heatmap', theme: 'dark', eyebrow: 'Diseño basado en datos', title: 'Diseñamos donde *miran tus clientes.*', buttonLabel: 'Cotiza tu proyecto', buttonHref: 'cotizador.html' }),
+  },
   webhero: {
     label: 'Portada de ventas', icon: 'rocket', desc: 'Titular con palabra que rota (tus soluciones), dos botones, sellos de confianza e ilustración. Tres estilos visuales.',
     fields: [
@@ -383,6 +393,8 @@ export const EFFECTS = [
   ['themeSwitch', 'Cambio de tema al hacer scroll', 'El fondo pasa de oscuro a claro según la sección.'],
   ['parallax', 'Parallax de imágenes', 'Las imágenes se desplazan con profundidad.'],
   ['cursor', 'Cursor personalizado', 'Cursor con etiquetas (“Ver”, “Explorar”…).'],
+  ['eyeCursor', 'Cursor en forma de ojo', 'El iris mira hacia donde mueves el mouse y parpadea al hacer clic.'],
+  ['particles', 'Partículas interactivas', 'Constelación de partículas que reacciona al cursor en la portada y en «¿Lo conversamos?».'],
   ['magnetic', 'Botones magnéticos', 'Los botones siguen ligeramente al cursor; tarjetas con inclinación 3D.'],
   ['lens', 'Lente en el slider', 'Retícula con coordenadas que sigue al cursor.'],
   ['marquees', 'Cintas de texto', 'Palabras gigantes en movimiento.'],

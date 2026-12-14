@@ -130,5 +130,19 @@ export function upgradeContent(content, defaults) {
     ((c.home || {}).sections || []).forEach((sec) => { if (sec && sec.type === 'webhero') sec.variant = 'mosaic'; });
     c.meta.rev = 10;
   }
+  if (Number(c.meta.rev) < 11) {
+    /* rev 11: tipografía tecnológica, cursor ojo, partículas, Sky Box 3D y mapa de calor */
+    const T = (c.theme = c.theme || {});
+    const DT = defaults.theme || {};
+    T.fonts = { ...(T.fonts || {}), ...JSON.parse(JSON.stringify(DT.fonts || {})) };
+    T.headingTracking = DT.headingTracking;
+    T.effects = { ...(T.effects || {}), eyeCursor: true, particles: true };
+    const secs = ((c.home = c.home || {}).sections = (c.home.sections || []));
+    const def = (type) => JSON.parse(JSON.stringify(((defaults.home || {}).sections || []).find((x) => x.type === type) || null));
+    const after = (type, sec) => { if (!sec || secs.some((x) => x.type === sec.type)) return; const i = secs.findIndex((x) => x.type === type); secs.splice(i >= 0 ? i + 1 : secs.length, 0, sec); };
+    after('solutions', def('skybox'));
+    after('manifesto', def('heatmap'));
+    c.meta.rev = 11;
+  }
   return c;
 }

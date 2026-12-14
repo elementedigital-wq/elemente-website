@@ -277,7 +277,7 @@ export function viewAppearance(main, { key }) {
     }],
     tipografia: ['Tipografía', () => {
       T.fonts = T.fonts || {};
-      return [renderFields([{ key: 'display', label: 'Titulares', type: 'font' }, { key: 'body', label: 'Texto', type: 'font' }, { key: 'accent', label: 'Énfasis (palabras destacadas)', type: 'font' }, { key: 'accentItalic', label: 'Énfasis en cursiva', type: 'toggle' }], T.fonts),
+      return [renderFields([{ key: 'display', label: 'Titulares', type: 'font' }, { key: 'body', label: 'Texto', type: 'font' }, { key: 'accent', label: 'Énfasis (palabras destacadas)', type: 'font' }, { key: 'accentItalic', label: 'Énfasis en cursiva', type: 'toggle' }, { key: 'mono', label: 'Etiquetas y datos (monoespaciada)', type: 'font' }], T.fonts),
         renderFields([{ key: 'typeScale', label: 'Tamaño de titulares', type: 'range', min: 0.75, max: 1.3, step: 0.05, unit: '×' }, { key: 'headingWeight', label: 'Grosor de titulares', type: 'range', min: 300, max: 800, step: 100 }, { key: 'headingTracking', label: 'Espaciado entre letras', type: 'range', min: -0.08, max: 0.04, step: 0.005, unit: 'em' }], T)];
     }],
     botones: ['Botones y formas', () => {

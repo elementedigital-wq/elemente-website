@@ -5,7 +5,7 @@
    Sin dependencias ni APIs de Node. */
 import { steps as qSteps, questionsOf as qQuestions, optionsOf as qOptions, optionHint } from './quote.js';
 
-export const VERSION = '3.8.0';
+export const VERSION = '3.9.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space'];
@@ -35,6 +35,15 @@ export const FONT_LIBRARY = {
   'DM Serif Display': { google: 'DM+Serif+Display:ital@0;1', stack: "'DM Serif Display',serif" },
   'Lora': { google: 'Lora:ital,wght@0,400..700;1,400..700', stack: 'Lora,serif' },
   'Libre Caslon Text': { google: 'Libre+Caslon+Text:ital,wght@0,400;0,700;1,400', stack: "'Libre Caslon Text',serif" },
+  /* tecnológicas */
+  'JetBrains Mono': { google: 'JetBrains+Mono:ital,wght@0,300..700;1,400', stack: "'JetBrains Mono',ui-monospace,monospace" },
+  'Space Mono': { google: 'Space+Mono:ital,wght@0,400;0,700;1,400', stack: "'Space Mono',ui-monospace,monospace" },
+  'IBM Plex Mono': { google: 'IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400', stack: "'IBM Plex Mono',ui-monospace,monospace" },
+  'Chakra Petch': { google: 'Chakra+Petch:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400', stack: "'Chakra Petch',sans-serif" },
+  'Orbitron': { google: 'Orbitron:wght@400..900', stack: 'Orbitron,sans-serif' },
+  'Exo 2': { google: 'Exo+2:ital,wght@0,300..800;1,400', stack: "'Exo 2',sans-serif" },
+  'Rajdhani': { google: 'Rajdhani:wght@400;500;600;700', stack: 'Rajdhani,sans-serif' },
+  'Michroma': { google: 'Michroma', stack: 'Michroma,sans-serif' },
 };
 
 /* Iconos de trazo 24×24 (editables y ampliables con SVG propios desde el CMS) */
@@ -175,13 +184,13 @@ function themeStyle(C) {
   const rad = T.radius || {};
   const b = T.buttons || {};
   const btnR = b.style === 'square' ? 0 : b.style === 'rounded' ? 12 : num(rad.button, 999, 0, 999);
-  const css = `:root{--navy-950:${cssColor(c.bgDark, '#050d18')};--navy-900:${cssColor(c.bgDark2, '#071c30')};--paper:${cssColor(c.bgLight, '#eef2f6')};--white:${cssColor(c.surfaceLight, '#fff')};--mint:${cssColor(c.accent, '#00e5e3')};--blue-brand:${cssColor(c.accentLight, '#004e8c')};--c-on-dark:${cssColor(c.textOnDark, '#eaf3f8')};--c-muted-dark:${cssColor(c.mutedOnDark, '#94abbd')};--c-on-light:${cssColor(c.textOnLight, '#071c30')};--c-muted-light:${cssColor(c.mutedOnLight, '#4b6377')};--c-btn-text:${cssColor(c.buttonText, '#050d18')};--f-display:${font(f.display, 'Inter Tight')};--f-body:${font(f.body, 'Inter')};--f-serif:${font(f.accent, 'Instrument Serif')};--em-style:${f.accentItalic === false ? 'normal' : 'italic'};--type-scale:${num(T.typeScale, 1, 0.7, 1.4)};--h-weight:${num(T.headingWeight, 500, 300, 800)};--h-track:${num(T.headingTracking, -0.038, -0.08, 0.05)}em;--r-md:${num(rad.card, 14, 0, 60)}px;--r-lg:${num(rad.large, 28, 0, 80)}px;--btn-r:${btnR}px;--btn-h:${num(b.size, 58, 40, 72)}px;--btn-case:${b.uppercase ? 'uppercase' : 'none'}}${b.showIcon === false ? '.btn__icon{display:none}.btn{padding-right:28px}' : ''}`;
+  const css = `:root{--navy-950:${cssColor(c.bgDark, '#050d18')};--navy-900:${cssColor(c.bgDark2, '#071c30')};--paper:${cssColor(c.bgLight, '#eef2f6')};--white:${cssColor(c.surfaceLight, '#fff')};--mint:${cssColor(c.accent, '#00e5e3')};--blue-brand:${cssColor(c.accentLight, '#004e8c')};--c-on-dark:${cssColor(c.textOnDark, '#eaf3f8')};--c-muted-dark:${cssColor(c.mutedOnDark, '#94abbd')};--c-on-light:${cssColor(c.textOnLight, '#071c30')};--c-muted-light:${cssColor(c.mutedOnLight, '#4b6377')};--c-btn-text:${cssColor(c.buttonText, '#050d18')};--f-display:${font(f.display, 'Inter Tight')};--f-body:${font(f.body, 'Inter')};--f-serif:${font(f.accent, 'Instrument Serif')};--f-mono:${font(f.mono, 'JetBrains Mono')};--em-style:${f.accentItalic === false ? 'normal' : 'italic'};--type-scale:${num(T.typeScale, 1, 0.7, 1.4)};--h-weight:${num(T.headingWeight, 500, 300, 800)};--h-track:${num(T.headingTracking, -0.038, -0.08, 0.05)}em;--r-md:${num(rad.card, 14, 0, 60)}px;--r-lg:${num(rad.large, 28, 0, 80)}px;--btn-r:${btnR}px;--btn-h:${num(b.size, 58, 40, 72)}px;--btn-case:${b.uppercase ? 'uppercase' : 'none'}}${b.showIcon === false ? '.btn__icon{display:none}.btn{padding-right:28px}' : ''}`;
   const custom = String(T.customCss || '').replace(/<\/?style/gi, '');
   return `<style id="theme">${css}${custom ? `\n/* CSS personalizado */\n${custom}` : ''}</style>`;
 }
 function fontLinks(C) {
   const f = (C.theme || {}).fonts || {};
-  const fams = [...new Set([f.display, f.body, f.accent])].map((n) => FONT_LIBRARY[n]).filter((x) => x && x.google).map((x) => `family=${x.google}`);
+  const fams = [...new Set([f.display, f.body, f.accent, f.mono])].map((n) => FONT_LIBRARY[n]).filter((x) => x && x.google).map((x) => `family=${x.google}`);
   return fams.length ? `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fams.join('&')}&display=swap">\n` : '';
 }
 
@@ -314,7 +323,7 @@ ${body}
 </main>
 ${footer(x)}
 ${E.whatsappFloat !== false ? `<a class="wa-float" href="${esc(x.wa())}" target="_blank" rel="noopener noreferrer" aria-label="Conversar con ${esc(S.siteName)} por WhatsApp" data-magnetic>${WA_ICON}</a>` : ''}
-${cookieBar(x)}<div class="cursor" aria-hidden="true"><div class="cursor__ring"><span class="cursor__label"></span></div><div class="cursor__dot"></div></div>
+${cookieBar(x)}<div class="cursor${E.eyeCursor !== false ? ' cursor--eye' : ''}" aria-hidden="true"><div class="cursor__ring"><span class="cursor__label"></span></div><div class="cursor__dot">${E.eyeCursor !== false ? EYE_CURSOR : ''}</div></div>
 ${E.grain === false ? '' : '<div class="grain" aria-hidden="true"></div>'}
 <script src="${r}assets/vendor/gsap.min.js" defer></script>
 <script src="${r}assets/vendor/ScrollTrigger.min.js" defer></script>
@@ -328,6 +337,8 @@ ${modules.map((m) => `<script type="module" src="${r}assets/js/${m}?v=${VERSION}
 }
 
 /* En la vista previa del CMS: clic en una sección → seleccionarla en el editor */
+/* Cursor en forma de ojo (el isotipo de Elemente): el iris mira hacia donde te mueves y parpadea al hacer clic */
+const EYE_CURSOR = '<svg class="eye" viewBox="0 0 64 40"><defs><clipPath id="eyeClip"><path d="M2 20C11 7 21 2 32 2s21 5 30 18c-9 13-19 18-30 18S11 33 2 20Z"/></clipPath></defs><path class="eye__shape" d="M2 20C11 7 21 2 32 2s21 5 30 18c-9 13-19 18-30 18S11 33 2 20Z"/><g clip-path="url(#eyeClip)"><g class="eye__iris"><circle r="11" cx="32" cy="20"/><circle class="eye__pupil" r="5" cx="32" cy="20"/><circle class="eye__shine" r="2" cx="35" cy="16"/></g><rect class="eye__lid" x="0" y="-40" width="64" height="40"/></g></svg>';
 const PREVIEW_SCRIPT = `<style>[data-cms-section]{position:relative}[data-cms-section]:hover{outline:2px dashed var(--mint);outline-offset:-2px;cursor:pointer}[data-cms-section].cms-active{outline:2px solid var(--mint);outline-offset:-2px}</style>
 <script>(function(){document.addEventListener('click',function(e){var a=e.target.closest('a');var s=e.target.closest('[data-cms-section]');if(a&&!a.closest('[data-menu]'))e.preventDefault();if(s){e.preventDefault();parent.postMessage({type:'cms-select',section:+s.dataset.cmsSection},'*')}},true);window.addEventListener('message',function(e){if(e.data&&e.data.type==='cms-highlight'){document.querySelectorAll('.cms-active').forEach(function(n){n.classList.remove('cms-active')});var n=document.querySelector('[data-cms-section="'+e.data.section+'"]');if(n){n.classList.add('cms-active');if(e.data.scroll)n.scrollIntoView({behavior:'smooth',block:'start'})}}})})()</script>
 `;
@@ -417,7 +428,7 @@ function stepsBlock(x, { theme = 'light', eyebrowTxt, n, title, items, button, c
 const MOCK_KINDS = ['web', 'shop', 'catalog', 'landing', 'crm', 'erp', 'app'];
 const lines = (n, cls = '') => Array.from({ length: n }, (_, k) => `<i class="mk__l${cls}" style="--w:${[92, 74, 58, 84, 66, 48][k % 6]}%"></i>`).join('');
 const chrome = (url) => `<div class="mk__bar"><span></span><span></span><span></span><em>${esc(url)}</em></div>`;
-export function mock(kind, { label = '' } = {}) {
+export function mock(kind, { label = '', parallax = 0 } = {}) {
   const k = MOCK_KINDS.includes(kind) ? kind : 'web';
   const inner = {
     web: `${chrome('tuempresa.com')}<div class="mk__body"><div class="mk__nav"><b></b><i></i><i></i><i></i><u></u></div><div class="mk__hero"><div>${lines(3, ' mk__l--h')}<span class="mk__btn"></span></div><div class="mk__pic"></div></div><div class="mk__cards"><div></div><div></div><div></div></div></div>`,
@@ -428,7 +439,7 @@ export function mock(kind, { label = '' } = {}) {
     erp: `<div class="mk__app"><aside><b></b><i></i><i></i><i></i><i></i></aside><div class="mk__body"><div class="mk__kpis"><div><small></small><b></b></div><div><small></small><b></b></div><div><small></small><b></b></div></div><div class="mk__chart">${[46, 70, 52, 84, 63, 92, 76].map((h, n) => `<span style="--h:${h}%;--d:${n * 0.08}s"></span>`).join('')}</div><div class="mk__table">${Array.from({ length: 3 }, () => `<div><i></i><i></i><i></i></div>`).join('')}</div></div></div>`,
     app: `<div class="mk__phone mk__phone--app"><div class="mk__notch"></div><div class="mk__body"><div class="mk__user"><span></span><div>${lines(2)}</div></div><div class="mk__list">${Array.from({ length: 3 }, (_, n) => `<div><span></span><i class="mk__l" style="--w:${78 - n * 14}%"></i><em class="${n === 0 ? 'is-on' : ''}"></em></div>`).join('')}</div><div class="mk__tabs"><i></i><i></i><i></i><i></i></div></div><div class="mk__toast">Nueva reserva ✓</div></div>`,
   }[k];
-  return `<div class="mk mk--${k}" aria-hidden="true"${label ? ` data-label="${esc(label)}"` : ''}>${inner}</div>`;
+  return `<div class="mk mk--${k}" aria-hidden="true"${label ? ` data-label="${esc(label)}"` : ''}${parallax ? ` data-parallax="${parallax}"` : ''}>${inner}</div>`;
 }
 const svcMock = (s) => s.mock || ({ 'tiendas-en-linea': 'shop', 'catalogos-digitales': 'catalog', 'landing-pages': 'landing', crm: 'crm', erp: 'erp', 'web-apps': 'app' })[s.slug] || 'web';
 const quoteHref = (x, s) => `${x.r}cotizador.html${s && s.quoteKey ? `?servicio=${encodeURIComponent(s.quoteKey)}` : ''}`;
@@ -458,6 +469,69 @@ function projectForm(x, { sent = false, title, hint } = {}) {
     </form>`;
 }
 
+/* ---------- Elemente Sky Box: diorama 3D (divs y SVG) que se inclina con el mouse y se acerca con el scroll ---------- */
+const cube = (cls, style) => `<div class="sky__cube ${cls}" style="${style}"><i></i><i></i><i></i><i></i><i></i><i></i></div>`;
+const EYE_EMBLEM = '<svg viewBox="0 0 120 120" class="sky__eye-svg"><defs><radialGradient id="skyIris" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7ffcfb"/><stop offset=".55" stop-color="#00e5e3"/><stop offset="1" stop-color="#004e8c"/></radialGradient></defs><ellipse class="sky__orbit" cx="60" cy="60" rx="56" ry="18" transform="rotate(-18 60 60)"/><ellipse class="sky__orbit sky__orbit--b" cx="60" cy="60" rx="50" ry="14" transform="rotate(32 60 60)"/><path class="sky__eye-shape" d="M14 60C27 41 42 34 60 34s33 7 46 26C93 79 78 86 60 86S27 79 14 60Z"/><circle cx="60" cy="60" r="17" fill="url(#skyIris)"/><circle cx="60" cy="60" r="7.5" fill="#050d18"/><circle cx="65" cy="54" r="3" fill="#fff"/></svg>';
+const FX_SECTIONS = {
+  skybox(x, s, i) {
+    const svcs = (x.C.services || []).filter((v) => v && v.slug).slice(0, 4);
+    const stars = Array.from({ length: 64 }, (_, k) => `<span style="left:${(k * 37) % 100}%;top:${(k * 61) % 100}%;--t:${(k % 7) * 0.4}s"></span>`).join('');
+    const screens = svcs.map((v, k) => `<div class="sky__screen sky__screen--${k}">${mock(svcMock(v))}<span>${esc(v.short || v.title)}</span></div>`).join('');
+    return `<section class="sky"${s.id ? ` id="${esc(s.id)}"` : ''} data-sky data-theme="dark"${sec(x, i)}>
+  <div class="sky__sticky">
+    <div class="sky__scene">
+      <div class="sky__box" data-sky-box>
+        <div class="sky__frame"><span class="sky__frame-label">${esc(s.frameLabel || 'Elemente · Universo digital')}</span></div>
+        <div class="sky__inner">
+          <div class="sky__bg" aria-hidden="true"></div>
+          <div class="sky__stars" aria-hidden="true">${stars}</div>
+          <div class="sky__waves" aria-hidden="true"></div>
+          <div class="sky__sun" aria-hidden="true"></div>
+          <svg class="sky__floor" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 21 }, (_, n) => `<line x1="${n * 5}" y1="40" x2="${50 + (n * 5 - 50) * 0.18}" y2="0"/>`).join('')}${[0.6, 2, 4.2, 7.4, 12, 18.4, 27, 40].map((y) => `<line x1="0" y1="${y}" x2="100" y2="${y}"/>`).join('')}</svg>
+          ${cube('sky__cube--a', '--x:12%;--y:22%;--z:120px;--s:64px;--d:0s')}
+          ${cube('sky__cube--b', '--x:78%;--y:18%;--z:60px;--s:46px;--d:-3s')}
+          ${cube('sky__cube--c', '--x:86%;--y:62%;--z:170px;--s:70px;--d:-6s')}
+          ${cube('sky__cube--d', '--x:24%;--y:70%;--z:40px;--s:38px;--d:-2s')}
+          ${cube('sky__cube--e', '--x:50%;--y:12%;--z:-40px;--s:26px;--d:-8s')}
+          <div class="sky__beam" aria-hidden="true"></div>
+          <div class="sky__eye" aria-hidden="true">${EYE_EMBLEM}</div>
+          <div class="sky__screens" aria-hidden="true">${screens}</div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap sky__copy">
+      ${eyebrow(s.eyebrow, s.num)}
+      <h2 class="sky__title">${rich(s.title || '')}</h2>
+      ${s.text ? `<p class="sky__text">${esc(s.text)}</p>` : ''}
+      ${s.buttonLabel ? `<div class="sky__cta">${btn(x, s.buttonHref || 'cotizador.html', s.buttonLabel)}</div>` : ''}
+    </div>
+    <p class="sky__hint" aria-hidden="true">${esc(s.hint || 'Mueve el mouse · desplázate')}</p>
+  </div>
+</section>`;
+  },
+
+  /* Mapa de calor interactivo sobre una página de ejemplo (colores Elemente) */
+  heatmap(x, s, i) {
+    return `<section class="section hm"${s.id ? ` id="${esc(s.id)}"` : ''} data-theme="${s.theme || 'dark'}"${sec(x, i)}>
+  <div class="wrap hm__grid">
+    <div class="hm__copy">
+      ${eyebrow(s.eyebrow, s.num)}
+      <h2 class="shead__title" data-split>${rich(s.title)}</h2>
+      ${s.text ? `<p class="hm__text" data-reveal>${esc(s.text)}</p>` : ''}
+      ${(s.points || []).filter(Boolean).length ? `<ul class="hm__points" data-reveal>${s.points.filter(Boolean).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+      ${s.buttonLabel ? `<div data-reveal>${btn(x, s.buttonHref || 'cotizador.html', s.buttonLabel, 'dark')}</div>` : ''}
+    </div>
+    <div class="hm__stage" data-heatmap data-cursor="${esc(s.cursorLabel || 'Explora')}">
+      <div class="hm__page">${mock('landing')}</div>
+      <canvas class="hm__canvas" aria-hidden="true"></canvas>
+      <div class="hm__legend"><span>${esc(s.lowLabel || 'Poca atención')}</span><i></i><span>${esc(s.highLabel || 'Mucha atención')}</span></div>
+      <p class="hm__live"><b></b>${esc(s.liveLabel || 'Mapa de calor en vivo · mueve el cursor')}</p>
+    </div>
+  </div>
+</section>`;
+  },
+};
+
 const WEB_SECTIONS = {
   /* Portada de ventas: 3 variantes visuales (dispositivos, mosaico, tipográfica) */
   webhero(x, s, i) {
@@ -470,15 +544,16 @@ const WEB_SECTIONS = {
     const kinds = svcs.map(svcMock);
     let visual = '';
     if (variant === 'devices') {
-      visual = `<div class="wh__stage" data-rotator-stage>${svcs.map((v, k) => `<div class="wh__screen${k === 0 ? ' is-active' : ''}">${mock(kinds[k])}</div>`).join('')}<div class="wh__float wh__float--a">${mock('catalog')}</div><div class="wh__chip wh__chip--b"><b>+</b> ${esc(s.chipText || 'Nueva cotización recibida')}</div></div>`;
+      visual = `<div class="wh__stage" data-rotator-stage data-depth-scene>${svcs.map((v, k) => `<div class="wh__screen${k === 0 ? ' is-active' : ''}">${mock(kinds[k])}</div>`).join('')}<div class="wh__float wh__float--a">${mock('catalog')}</div><div class="wh__chip wh__chip--b"><b>+</b> ${esc(s.chipText || 'Nueva cotización recibida')}</div></div>`;
     } else if (variant === 'mosaic') {
-      visual = `<div class="wh__mosaic">${svcs.slice(0, 7).map((v, k) => `<a class="wh__tile wh__tile--${k}" href="${quoteHref(x, v)}" data-cursor="Cotizar">${mock(kinds[k])}<span>${esc(v.short || v.title)}</span></a>`).join('')}</div>`;
+      visual = `<div class="wh__mosaic" data-depth-scene>${svcs.slice(0, 7).map((v, k) => `<a class="wh__tile wh__tile--${k}" href="${quoteHref(x, v)}" data-cursor="Cotizar" data-depth="${[14, 22, 30, 18, 26, 12, 34][k % 7]}">${mock(kinds[k])}<span>${esc(v.short || v.title)}</span></a>`).join('')}</div>`;
     } else {
       visual = `<ul class="wh__pills">${svcs.map((v) => `<li><a href="${quoteHref(x, v)}">${esc(v.short || v.title)} ${ARROW}</a></li>`).join('')}</ul>`;
     }
     return `<section class="wh wh--${variant}"${s.id ? ` id="${esc(s.id)}"` : ''} data-theme="dark"${sec(x, i)}>
   ${s.h1 !== false ? `<h1 class="sr-only">${esc((x.C.home || {}).h1 || x.S.siteName)}</h1>` : ''}
   <div class="wh__glow" aria-hidden="true"></div>
+  ${((x.C.theme || {}).effects || {}).particles !== false ? '<canvas class="fx-particles" data-particles aria-hidden="true"></canvas>' : ''}
   <div class="wrap wh__grid">
     <div class="wh__copy">
       ${s.kicker ? `<p class="wh__kicker"><span></span>${esc(s.kicker)}</p>` : ''}
@@ -502,8 +577,8 @@ const WEB_SECTIONS = {
       <div class="shead__side">${s.text ? `<p data-reveal>${esc(s.text)}</p>` : ''}${s.helpLabel ? `<a class="tlink" href="${esc(x.wa(s.helpMessage || 'Hola, no sé qué solución necesito. ¿Me orientan?'))}" target="_blank" rel="noopener noreferrer"><span>${esc(s.helpLabel)}</span>${ARROW}</a>` : ''}</div>
     </div>
     <div class="sol__grid">
-      ${svcs.map((v, k) => `<article class="sol__card" data-reveal>
-        <a class="sol__media" href="${x.r}servicios/${esc(v.slug)}.html" tabindex="-1" aria-hidden="true">${mock(svcMock(v))}</a>
+      ${svcs.map((v, k) => `<article class="sol__card" data-reveal data-spotlight>
+        <a class="sol__media" href="${x.r}servicios/${esc(v.slug)}.html" tabindex="-1" aria-hidden="true">${mock(svcMock(v), { parallax: 8 })}</a>
         <div class="sol__body">
           <p class="sol__num">${pad(k + 1)}${v.badge ? ` · <span>${esc(v.badge)}</span>` : ''}</p>
           <h3 class="sol__title"><a href="${x.r}servicios/${esc(v.slug)}.html">${esc(v.short || v.title)}</a></h3>
@@ -521,7 +596,8 @@ const WEB_SECTIONS = {
   talk(x, s, i) {
     const S = x.S;
     return `<section class="talk"${s.id ? ` id="${esc(s.id)}"` : ''} data-theme="dark"${sec(x, i)}>
-  <div class="talk__arc" aria-hidden="true"></div>
+  <div class="talk__arc" aria-hidden="true" data-parallax="18"></div>
+  ${((x.C.theme || {}).effects || {}).particles !== false ? '<canvas class="fx-particles fx-particles--soft" data-particles data-density="0.6" aria-hidden="true"></canvas>' : ''}
   <div class="wrap talk__grid">
     <div class="talk__copy">
       ${eyebrow(s.eyebrow, s.num)}
@@ -746,7 +822,7 @@ const SECTIONS = {
   },
 };
 SECTIONS.projects = (x, s, i) => projectsSection(x, s, i);
-Object.assign(SECTIONS, WEB_SECTIONS);
+Object.assign(SECTIONS, WEB_SECTIONS, FX_SECTIONS);
 export const SECTION_TYPES = Object.keys(SECTIONS);
 
 function renderSections(x, sections) {

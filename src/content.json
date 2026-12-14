@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 10
+  "rev": 11
  },
  "settings": {
   "siteName": "Elemente",
@@ -169,14 +169,15 @@
    "buttonText": "#050d18"
   },
   "fonts": {
-   "display": "Inter Tight",
+   "display": "Space Grotesk",
    "body": "Inter",
-   "accent": "Instrument Serif",
-   "accentItalic": true
+   "accent": "JetBrains Mono",
+   "accentItalic": false,
+   "mono": "JetBrains Mono"
   },
   "typeScale": 1,
   "headingWeight": 500,
-  "headingTracking": -0.038,
+  "headingTracking": -0.035,
   "radius": {
    "button": 999,
    "card": 14,
@@ -201,7 +202,9 @@
    "textReveal": true,
    "whatsappFloat": true,
    "lens": true,
-   "marquees": true
+   "marquees": true,
+   "eyeCursor": true,
+   "particles": true
   },
   "customCss": ""
  },
@@ -272,6 +275,18 @@
     "helpMessage": "Hola, Elemente. No sé qué solución web necesito, ¿me orientan?"
    },
    {
+    "id": "universo-3d",
+    "type": "skybox",
+    "enabled": true,
+    "eyebrow": "Universo Elemente",
+    "title": "Tu negocio en *otra dimensión.*",
+    "text": "Diseño, código y datos trabajando juntos: sitios, tiendas y sistemas conectados en un mismo universo digital que vende por ti.",
+    "buttonLabel": "Cotiza tu proyecto",
+    "buttonHref": "cotizador.html",
+    "frameLabel": "Elemente · Universo digital",
+    "hint": "Mueve el mouse · desplázate"
+   },
+   {
     "id": "por-que",
     "type": "stats",
     "enabled": true,
@@ -312,6 +327,26 @@
     "pillarsCount": 3,
     "buttonLabel": "Cotiza tu proyecto",
     "buttonHref": "cotizador.html"
+   },
+   {
+    "id": "datos",
+    "type": "heatmap",
+    "enabled": true,
+    "theme": "dark",
+    "eyebrow": "Diseño basado en datos",
+    "title": "Diseñamos donde *miran tus clientes.*",
+    "text": "Usamos mapas de calor, grabaciones de sesión y analítica para saber qué leen, dónde hacen clic y qué los detiene. Así cada mensaje y cada botón quedan en el lugar correcto.",
+    "points": [
+     "Mapas de calor y de clics",
+     "Pruebas A/B de títulos y botones",
+     "Embudos de conversión medibles"
+    ],
+    "buttonLabel": "Quiero una web que convierta",
+    "buttonHref": "cotizador.html",
+    "liveLabel": "Mapa de calor en vivo · mueve el cursor",
+    "lowLabel": "Poca atención",
+    "highLabel": "Mucha atención",
+    "cursorLabel": "Explora"
    },
    {
     "id": "proyectos",
