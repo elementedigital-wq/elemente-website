@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 9
+  "rev": 10
  },
  "settings": {
   "siteName": "Elemente",
@@ -214,7 +214,7 @@
     "id": "inicio",
     "type": "webhero",
     "enabled": true,
-    "variant": "devices",
+    "variant": "mosaic",
     "kicker": "Cotización gratis · respuesta en 24 horas",
     "title": "Creamos",
     "words": [
