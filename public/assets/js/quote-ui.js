@@ -157,17 +157,51 @@ if (root) {
         <button type="button" class="btn btn--ghost" data-quote-restart><span class="btn__label"><span data-text="${esc(T.restartLabel || 'Nueva cotización')}">${esc(T.restartLabel || 'Nueva cotización')}</span></span></button>
       </div>
     </div>`;
+    showResult();
+    $('[data-quote-print]', result).addEventListener('click', () => window.print());
+  };
+  const showResult = () => {
     form.hidden = true;
     $('[data-quote-steps]').hidden = true;
     result.hidden = false;
     root.classList.add('is-done');
     result.focus({ preventScroll: true });
     window.scrollTo({ top: root.getBoundingClientRect().top + scrollY - 110, behavior: reduce ? 'auto' : 'smooth' });
-    $('[data-quote-print]', result).addEventListener('click', () => window.print());
     $('[data-quote-restart]', result).addEventListener('click', () => {
       form.reset(); result.hidden = true; result.innerHTML = ''; form.hidden = false; $('[data-quote-steps]').hidden = false;
-      root.classList.remove('is-done'); reached = 0; update(); go(0);
+      root.classList.remove('is-done'); reached = 0; preselect(); update(); go(0);
     });
+  };
+
+  /* Resultado sin precios: confirmación, resumen de lo elegido y próximos pasos (el precio llega por correo) */
+  const renderSummary = (summary, data, info) => {
+    const groups = new Map();
+    (summary || []).forEach((l) => { if (!groups.has(l.question)) groups.set(l.question, []); groups.get(l.question).push(l.option); });
+    const waNum = root.dataset.wa;
+    const waText = `Hola, envié la solicitud de cotización ${info.number || ''} en su sitio. Me gustaría conversar sobre mi proyecto.`;
+    result.innerHTML = `<div class="qz-res qz-res--sent">
+      <span class="qz-res__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+      ${info.number ? `<p class="qz-res__num">Solicitud ${esc(info.number)}</p>` : ''}
+      <h2 class="qz-res__title">${esc(fill(T.successTitle || '¡Gracias!', data))}</h2>
+      <p class="qz-res__lead">${esc(fill(info.emailed ? T.successSent : T.successNoMail, data))}</p>
+      <div class="qz-res__cols">
+        <div><h3 class="qz-res__h">${esc(T.summaryTitle || 'Lo que nos pediste')}</h3><dl class="qz-res__picked">${[...groups].map(([q, ops]) => `<div><dt>${esc(q)}</dt><dd>${esc(ops.join(' · '))}</dd></div>`).join('')}</dl></div>
+        ${(T.nextSteps || []).length ? `<div><h3 class="qz-res__h">${esc(T.nextTitle || 'Próximos pasos')}</h3><ol class="qz-res__next">${T.nextSteps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
+      </div>
+      <div class="qz-res__actions">
+        ${waNum ? `<a class="btn" href="https://wa.me/${esc(waNum)}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer"><span class="btn__label"><span data-text="${esc(T.talkLabel || 'WhatsApp')}">${esc(T.talkLabel || 'WhatsApp')}</span></span></a>` : ''}
+        <button type="button" class="btn btn--ghost" data-quote-restart><span class="btn__label"><span data-text="${esc(T.restartLabel || 'Nueva cotización')}">${esc(T.restartLabel || 'Nueva cotización')}</span></span></button>
+      </div>
+    </div>`;
+    showResult();
+  };
+
+  /* «Cotizar» desde una solución: llega con ?servicio=clave y queda marcada */
+  const preselect = () => {
+    const qk = cfg.preselectQuestion;
+    const pre = new URLSearchParams(location.search).get('servicio');
+    if (!qk || !pre) return;
+    pre.split(',').forEach((v) => { const i = $(`.qz-q[data-q="${CSS.escape(qk)}"] input[value="${CSS.escape(v.trim())}"]`, form); if (i) i.checked = true; });
   };
 
   form.addEventListener('submit', async (e) => {
@@ -183,7 +217,12 @@ if (root) {
       return;
     }
     const answers = readAnswers();
-    if (!live) { renderResult(computeQuote(cfg, answers), data, { number: 'VISTA PREVIA', emailed: false }); return; }
+    if (!live) {
+      const r = computeQuote(cfg, answers);
+      if (cfg.showResultPrice === false) renderSummary(r.lines, data, { number: 'VISTA PREVIA', emailed: false });
+      else renderResult(r, data, { number: 'VISTA PREVIA', emailed: false });
+      return;
+    }
     btnSubmit.disabled = true;
     btnSubmit.classList.add('is-loading');
     err.textContent = '';
@@ -191,7 +230,8 @@ if (root) {
       const res = await fetch('/api/quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, answers }) });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.ok) throw new Error(out.error || 'No se pudo enviar. Inténtalo de nuevo.');
-      renderResult(out.result, data, out);
+      if (out.result) renderResult(out.result, data, out);
+      else renderSummary(out.summary, data, out);
     } catch (ex) {
       err.textContent = ex.message;
     } finally {
@@ -200,6 +240,7 @@ if (root) {
     }
   });
 
+  preselect();
   update();
   go(0, false);
 }

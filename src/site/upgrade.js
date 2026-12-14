@@ -106,5 +106,24 @@ export function upgradeContent(content, defaults) {
     }
     c.meta.rev = 8;
   }
+  if (Number(c.meta.rev) < 9) {
+    /* rev 9: nuevo enfoque comercial en soluciones web (sitios, tiendas, catálogos, landings, CRM, ERP y web apps).
+       Antes de aplicarlo, el Durable Object guarda una copia del sitio anterior en «Copias y revisiones». */
+    const copy = (v) => JSON.parse(JSON.stringify(v));
+    for (const k of ['services', 'divisions', 'methodology', 'differentiators', 'home', 'quote']) if (defaults[k]) c[k] = copy(defaults[k]);
+    const S = (c.settings = c.settings || {});
+    const D = defaults.settings || {};
+    S.description = D.description;
+    S.seo = { ...(S.seo || {}), titleSuffix: (D.seo || {}).titleSuffix };
+    for (const k of ['header', 'menu', 'footer', 'cta']) S[k] = { ...(S[k] || {}), ...copy(D[k] || {}) };
+    S.contactForm = { ...(S.contactForm || {}), title: (D.contactForm || {}).title, orientationLabel: (D.contactForm || {}).orientationLabel };
+    /* menú: conserva los enlaces propios que no existían en la versión anterior */
+    const known = new Set(['nosotros.html', 'servicios.html', 'universo-creativo.html', 'portafolio.html', 'metodologia.html', 'insights.html', 'noticias.html', 'cotizador.html', 'contacto.html']);
+    const custom = (S.nav || []).filter((n) => n && n.href && !known.has(n.href));
+    S.nav = [...copy(D.nav || []), ...custom];
+    c.pages = c.pages || {};
+    for (const k of ['servicios', 'service', 'nosotros', 'metodologia', 'contacto', 'cotizador']) c.pages[k] = { ...(c.pages[k] || {}), ...copy((defaults.pages || {})[k] || {}) };
+    c.meta.rev = 9;
+  }
   return c;
 }

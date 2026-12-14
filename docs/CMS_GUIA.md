@@ -181,8 +181,24 @@ resend.com **con elemente.digital@gmail.com** (así puede enviar a ese correo si
 key y guárdala en *Workers → elemente-website → Settings → Variables and Secrets*. Sin la clave, el resumen se genera
 cada día y se ve en el CMS, pero no se envía.
 
+## 5f. Enfoque comercial: soluciones web
+El sitio está orientado a vender **sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps**.
+- **Servicios** (*Contenido → Servicios*): cada solución tiene su página, un *beneficio principal*, *tres beneficios*, una
+  etiqueta opcional (p. ej. «Más pedido»), la **opción del cotizador** que se marca al pulsar «Cotizar» y la
+  **ilustración** (sitio, tienda, catálogo, landing, CRM, ERP o web app; se dibujan con código, no son imágenes).
+- **Portada** (*Constructor de inicio*), tres bloques nuevos:
+  - *Portada de ventas*: titular con palabra que rota, dos botones (cotizar y WhatsApp), sellos de confianza y
+    **tres estilos visuales**: *Dispositivos* (la ilustración cambia con cada palabra), *Mosaico* (todas las soluciones
+    a la vista) y *Tipográfico* (titular gigante y botones de soluciones). Cambia el estilo en el campo «Estilo visual».
+  - *Soluciones (¿Qué necesitas?)*: tarjetas con ilustración, beneficios y botones «Cotizar» y «Ver detalles».
+  - *¿Lo conversamos? (contacto)*: invitación a una llamada de 30 minutos con WhatsApp, correo, teléfono y formulario.
+- Al publicar esta versión se guardó una **copia automática del sitio anterior** en *Copias y revisiones*; desde ahí
+  puedes revisarla o restaurarla.
+
 ## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
-Página `/cotizador.html`: el cliente responde 5 pasos (proyecto, diseño, contenidos y funciones, SEO y
+Página `/cotizador.html` («Cotiza tu proyecto»). El primer paso muestra las 7 soluciones web (se pueden elegir varias) y
+las preguntas siguientes se adaptan a lo elegido. Con *Mostrar el precio al terminar* y *estimación en vivo* desactivados
+(configuración actual), **el cliente no ve precios en la página**: recibe la cotización detallada solo por correo. Antes: el cliente responde 5 pasos (proyecto, diseño, contenidos y funciones, SEO y
 mantenimiento, objetivos y plazo) y en el 6.º deja sus datos. Ve una **estimación en vivo** mientras responde y, al
 final, el **resultado con el detalle**, el IVA, el anticipo y la mensualidad, con botón **Descargar PDF**. La
 estimación se le envía por correo y al equipo le llega un aviso.
