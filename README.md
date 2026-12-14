@@ -25,6 +25,9 @@ Visitante ──► Cloudflare Worker (worker/index.js)
 | --- | --- |
 | `worker/index.js` | Worker: enrutado, sesiones, API REST, render en vivo con caché, respaldo estático. |
 | `worker/store.js` | Durable Object `CmsStore` (SQLite): contenido, borrador/publicado, revisiones, usuarios, sesiones, medios, comentarios, mensajes, estadísticas, auditoría. |
+| `src/site/quote.js` | Cotizador: motor de cálculo compartido (navegador, Worker y CMS): preguntas condicionales, precios fijos, porcentajes y mensualidades, IVA, rango y redondeo. |
+| `worker/quote-mail.js` | Correos del cotizador (estimación al cliente, propuesta final y aviso al equipo). |
+| `public/assets/js/quote-ui.js` | Asistente por pasos del cotizador con estimación en vivo y resultado imprimible. |
 | `worker/news.js` | Radar de noticias: lectura RSS/Atom/YouTube/Reddit/Hacker News con descubrimiento automático de feeds (y lectura de páginas sin RSS), temas de tendencia, filtros, categorías (incl. opiniones), detección de videos de YouTube/TikTok/Instagram/Vimeo para reproducir sin API, discusiones y comentarios, aprendizaje por clics, verificación de enlaces y correo diario. |
 | `worker/crypto.js` | PBKDF2‑SHA256, tokens y códigos de recuperación (WebCrypto). |
 | `src/site/render.js` | **Renderer isomórfico**: lo usan el Worker, el build estático y la vista previa del CMS. |

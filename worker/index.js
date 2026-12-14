@@ -4,7 +4,9 @@
    · /media/* archivos subidos desde la biblioteca de medios.
    · /admin/  panel (archivos estáticos en public/admin).
    Si el almacenamiento falla, sirve las páginas estáticas de public/. */
-import { renderRoute, normalizePath, sanitizeSvg, newsCards, newsOn } from '../src/site/render.js';
+import { renderRoute, normalizePath, sanitizeSvg, newsCards, newsOn, quoteOn } from '../src/site/render.js';
+import { computeQuote, missingRequired, priceText } from '../src/site/quote.js';
+import { quoteMail, quoteNotice } from './quote-mail.js';
 import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
 
@@ -59,6 +61,18 @@ async function sendMail(env, to, subject, text) {
   return !!(res && res.ok);
 }
 
+/* Correo con HTML (Resend). Devuelve el estado para guardarlo: enviado, error o sin-clave */
+async function sendMailFull(env, { to, subject, html, text, replyTo }) {
+  if (!env.RESEND_API_KEY) return { ok: false, status: 'sin-clave', error: 'Falta RESEND_API_KEY en Cloudflare.' };
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ from: env.MAIL_FROM || 'Elemente <onboarding@resend.dev>', to: [].concat(to), subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
+  }).catch((e) => ({ ok: false, text: async () => String(e) }));
+  if (res.ok) return { ok: true, status: 'enviado', error: '' };
+  return { ok: false, status: 'error', error: (await res.text().catch(() => '')).slice(0, 300) };
+}
+
 /* ---------- API pública ---------- */
 async function publicApi(req, env, ctx, url) {
   const s = store(env);
@@ -75,6 +89,35 @@ async function publicApi(req, env, ctx, url) {
     if (r.pending) ctx.waitUntil(sendMail(env, C.settings.email, `Nuevo comentario en “${article.title}”`, `${b.name} escribió:\n\n${b.body}\n\nModéralo en ${url.origin}/admin/#/comentarios`));
     cache.at = 0;
     return wantsJson ? json({ ok: true, pending: r.pending }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug)}.html?comentario=enviado#comentarios`, url), 303);
+  }
+  /* Cotizador: calcula el precio oficial con la configuración publicada, lo guarda y lo envía por correo */
+  if (url.pathname === '/api/quote' && req.method === 'POST') {
+    const C = await publishedContent(env);
+    if (!quoteOn(C)) return fail('El cotizador no está disponible en este momento.', 404);
+    const b = await readBody(req);
+    const answers = b.answers && typeof b.answers === 'object' ? b.answers : {};
+    if (b.website) return json({ ok: true, number: '', result: computeQuote(C.quote, answers), emailed: false });
+    const name = String(b.name || '').trim().slice(0, 120);
+    const email = String(b.email || '').trim().slice(0, 160);
+    if (!name) return fail('Escribe tu nombre.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail('Escribe un correo válido.');
+    if (!b.consent) return fail('Debes aceptar la política de privacidad.');
+    if (missingRequired(C.quote, answers).length) return fail('Faltan respuestas en el cotizador. Revisa los pasos marcados.');
+    if (!(await s.hit(`quote:${ip(req)}`, 8, 3600000))) return fail('Has enviado varias cotizaciones seguidas. Espera un momento o escríbenos por WhatsApp.', 429);
+    const result = computeQuote(C.quote, answers);
+    const q = await s.addQuote({ name, email, phone: b.phone, company: b.company, message: b.message, answers: result.answers, result, ip: ip(req) });
+    const origin = originOf(env, url);
+    let emailed = false;
+    if (C.quote.autoEmail !== false) {
+      const m = quoteMail(C, q, origin);
+      const r2 = await sendMailFull(env, { to: email, subject: m.subject, html: m.html, text: m.text, replyTo: (C.settings || {}).email });
+      emailed = r2.ok;
+      await s.setQuoteEmail(q.id, { status: r2.status, error: r2.error, sent: r2.ok });
+    }
+    const n = quoteNotice(C, q, origin);
+    const team = String(C.quote.notify || (C.settings || {}).email || '').split(/[,;\s]+/).filter((e) => /@/.test(e)).slice(0, 5);
+    if (team.length) ctx.waitUntil(sendMailFull(env, { to: team, subject: n.subject, text: n.text, replyTo: email }));
+    return json({ ok: true, number: q.number, result, emailed });
   }
   /* Radar de noticias: búsqueda pública (devuelve tarjetas ya renderizadas) */
   if (url.pathname === '/api/news' && req.method === 'GET') {
@@ -141,7 +184,7 @@ async function authApi(req, env, url) {
 }
 
 /* ---------- API del panel ---------- */
-const PERM_BY_KEY = { theme: 'design', settings: 'settings', icons: 'design', news: 'news' };
+const PERM_BY_KEY = { theme: 'design', settings: 'settings', icons: 'design', news: 'news', quote: 'quotes' };
 const originOf = (env, url) => (env.SITE_URL || env.PUBLIC_URL || (url ? url.origin : '') || DEFAULT_ORIGIN).replace(/\/$/, '');
 const newsFilters = (sp) => ({ q: sp.get('q') || '', cat: sp.get('cat') || '', lang: sp.get('lang') || '', type: sp.get('type') || '', level: sp.get('level') || '', free: sp.get('free') === '1', sort: sp.get('sort') || '', page: sp.get('page') || 1, size: sp.get('size') || 24, status: sp.get('status') || '', source: sp.get('source') || '', net: sp.get('net') || '', tag: (sp.get('tag') || '').replace(/[^\w-]/g, '').slice(0, 40) });
 /* Añade un enlace manual (artículo, curso o video de YouTube, TikTok, Instagram, Vimeo, Facebook) */
@@ -250,6 +293,44 @@ async function adminApi(req, env, url, session) {
     if (m === 'DELETE') return json(await s.deleteMessage(mm[1], who));
   }
 
+  /* cotizador: cotizaciones recibidas, precio final y envío al cliente */
+  if (p.startsWith('/quotes')) {
+    if ((r = need('quotes'))) return r;
+    const C = await publishedContent(env);
+    const origin = originOf(env, url);
+    if (p === '/quotes' && m === 'GET') {
+      const sp = url.searchParams;
+      return json({ ok: true, ...(await s.listQuotes({ status: sp.get('status') || '', q: sp.get('q') || '', page: sp.get('page') || 1, size: sp.get('size') || 30 })), stats: await s.quoteStats(), emailEnabled: !!env.RESEND_API_KEY, customFrom: !!env.MAIL_FROM });
+    }
+    if (p === '/quotes/export.csv' && m === 'GET') {
+      const all = await s.listQuotes({ size: 100, page: 1, status: url.searchParams.get('status') || '' });
+      const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = [['Número', 'Fecha', 'Nombre', 'Correo', 'Teléfono', 'Empresa', 'Estado', 'Estimación', 'Precio final', 'Mensual', 'Mensaje'].map(cell).join(',')].concat(all.items.map((q) => [q.number, new Date(q.created).toISOString().slice(0, 10), q.name, q.email, q.phone, q.company, q.status, priceText(C.quote || {}, q.result), q.final_total ?? '', q.result.monthly || '', q.message].map(cell).join(',')));
+      return new Response(`﻿${rows.join('\n')}`, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="cotizaciones.csv"', 'Cache-Control': 'no-store', ...SECURITY } });
+    }
+    let qm;
+    if ((qm = p.match(/^\/quotes\/(\d+)\/email$/)) && m === 'GET') {
+      const q = await s.getQuote(qm[1]);
+      if (!q) return fail('No encontrada', 404);
+      return new Response(quoteMail(C, q, origin, { final: url.searchParams.get('final') === '1' }).html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY } });
+    }
+    if ((qm = p.match(/^\/quotes\/(\d+)\/send$/)) && m === 'POST') {
+      const b = await readBody(req);
+      if (b.finalTotal !== undefined || b.adminNote !== undefined) { const u = await s.updateQuote(qm[1], { finalTotal: b.finalTotal, adminNote: b.adminNote }, who); if (u.error) return fail(u.error); }
+      const q = await s.getQuote(qm[1]);
+      if (!q) return fail('No encontrada', 404);
+      const mail = quoteMail(C, q, origin, { final: true });
+      const r2 = await sendMailFull(env, { to: q.email, subject: mail.subject, html: mail.html, text: mail.text, replyTo: (C.settings || {}).email });
+      await s.setQuoteEmail(q.id, { status: r2.status, error: r2.error, sent: r2.ok, final: true });
+      return json({ ok: true, sent: r2.ok, status: r2.status, error: r2.error, item: await s.getQuote(q.id), mailto: `mailto:${encodeURIComponent(q.email)}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.text.slice(0, 1800))}` });
+    }
+    if ((qm = p.match(/^\/quotes\/(\d+)$/))) {
+      if (m === 'GET') { const q = await s.getQuote(qm[1]); return q ? json({ ok: true, item: q }) : fail('No encontrada', 404); }
+      if (m === 'PATCH') { r = await s.updateQuote(qm[1], await readBody(req), who); return r.error ? fail(r.error) : json(r); }
+      if (m === 'DELETE') return json(await s.deleteQuote(qm[1], who));
+    }
+    return fail('Ruta no encontrada.', 404);
+  }
   /* radar de noticias */
   if (p.startsWith('/news')) {
     if ((r = need('news'))) return r;

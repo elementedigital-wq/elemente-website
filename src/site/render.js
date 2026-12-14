@@ -3,8 +3,9 @@
    Lo usan: scripts/build.mjs (sitio estático), worker/index.js (sitio en vivo)
    y el editor del CMS (vista previa instantánea en el navegador).
    Sin dependencias ni APIs de Node. */
+import { steps as qSteps, questionsOf as qQuestions, optionsOf as qOptions, optionHint } from './quote.js';
 
-export const VERSION = '3.6.0';
+export const VERSION = '3.7.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space'];
@@ -143,12 +144,14 @@ function icon(C, id, cls = 'i-service') {
 
 /* ---------- contexto de render ---------- */
 /* Interruptor de Noticias (CMS → Noticias): apagado, el botón sale del menú y la página no existe */
+export const quoteOn = (C) => !!(C && C.quote && C.quote.enabled !== false && (C.quote.steps || []).length);
 export const newsOn = (C) => !!(C && C.news && C.news.enabled !== false);
 const isNewsHref = (h) => /^(\.\.\/|\/)*noticias(\.html)?([?#].*)?$/.test(String(h || ''));
 function makeCtx(C, page, opts = {}) {
   const depth = page.split('/').length - 1;
   const r = page === '404.html' ? '/' : '../'.repeat(depth);
-  const S = newsOn(C) || opts.preview ? C.settings : { ...C.settings, nav: (C.settings.nav || []).filter((n) => !isNewsHref(n.href)) };
+  const hideNav = (n) => (!newsOn(C) && isNewsHref(n.href)) || (!quoteOn(C) && /^(\.\.\/|\/)*cotizador(\.html)?([?#].*)?$/.test(String(n.href || '')));
+  const S = opts.preview ? C.settings : { ...C.settings, nav: (C.settings.nav || []).filter((n) => !hideNav(n)) };
   const svcs = C.services || [];
   return {
     C, S, page, r, opts,
@@ -264,7 +267,7 @@ const PRELOADER = (S) => `<div class="preloader" aria-hidden="true">
 </div>
 `;
 
-function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex, accent }) {
+function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex, accent, modules = [] }) {
   const { C, S, r, page, opts } = x;
   const E = (C.theme || {}).effects || {};
   const seo = S.seo || {};
@@ -318,7 +321,8 @@ ${E.grain === false ? '' : '<div class="grain" aria-hidden="true"></div>'}
 <script src="${r}assets/vendor/SplitText.min.js" defer></script>
 <script src="${r}assets/vendor/lenis.min.js" defer></script>
 ${isHome && E.webgl !== false ? `<script src="${r}assets/js/hero-gl.js?v=${VERSION}" defer></script>\n` : ''}<script src="${r}assets/js/app.js?v=${VERSION}" defer></script>
-${opts.preview ? PREVIEW_SCRIPT : ''}</body>
+${modules.map((m) => `<script type="module" src="${r}assets/js/${m}?v=${VERSION}"></script>
+`).join('')}${opts.preview ? PREVIEW_SCRIPT : ''}</body>
 </html>
 `;
 }
@@ -1174,6 +1178,85 @@ function pageNoticias(x) {
   return layout(x, { title: P.seoTitle || 'Noticias', desc: P.seoDescription || P.lead, body, cls: 'is-news' });
 }
 
+/* COTIZADOR DE SITIOS WEB: asistente por pasos (estimación en vivo en el navegador; precio oficial calculado en el Worker) */
+function pageCotizador(x) {
+  const C = x.C;
+  const Q = C.quote || {};
+  const P = (C.pages || {}).cotizador || {};
+  const S = x.S;
+  const steps = qSteps(Q);
+  const total = steps.length + 1;
+  const stepTxt = (n) => esc(String(P.stepLabel || 'Paso {n} de {total}').replace('{n}', n).replace('{total}', total));
+  const startsHidden = (q) => !!(q.showIfQuestion && String(q.showIfValues || '').split(/[\s,]+/).some((v) => v && !v.startsWith('!')));
+  const question = (q, si) => {
+    const multi = q.type === 'multi';
+    const id = `qz-${esc(q.key)}`;
+    return `<div class="qz-q" data-q="${esc(q.key)}" data-type="${multi ? 'multi' : 'single'}" data-required="${q.required === false ? '0' : '1'}"${q.showIfQuestion ? ` data-showif-q="${esc(q.showIfQuestion)}" data-showif-v="${esc(q.showIfValues || '')}"` : ''}${startsHidden(q) ? ' hidden' : ''}>
+        <p class="qz-q__label" id="${id}">${esc(q.label)}${q.required === false ? ' <small>(opcional)</small>' : ''}</p>
+        ${q.help ? `<p class="qz-q__help">${esc(q.help)}</p>` : ''}
+        <div class="qz-opts" role="${multi ? 'group' : 'radiogroup'}" aria-labelledby="${id}">
+          ${qOptions(q).map((o) => `<label class="qz-opt${o.desc ? ' qz-opt--desc' : ''}"><input type="${multi ? 'checkbox' : 'radio'}" name="${esc(q.key)}" value="${esc(o.key)}"><span class="qz-opt__box"><span class="qz-opt__tick" aria-hidden="true"></span><span class="qz-opt__text"><strong>${esc(o.label)}</strong>${o.desc ? `<small>${esc(o.desc)}</small>` : ''}</span>${Q.showOptionPrices ? `<em class="qz-opt__price">${esc(optionHint(Q, o))}</em>` : ''}</span></label>`).join('')}
+        </div>
+      </div>`;
+  };
+  /* La configuración (sin datos internos) viaja al navegador para calcular en vivo */
+  const pub = { ...Q, notify: undefined, email: undefined, steps };
+  const texts = { stepLabel: P.stepLabel, requiredText: P.requiredText, successTitle: P.successTitle, successSent: P.successSent, successNoMail: P.successNoMail, printLabel: P.printLabel, restartLabel: P.restartLabel, sideEmpty: P.sideEmpty, talkLabel: P.talkLabel };
+  const body = `${pageHero(x, { kicker: P.kicker, crumbs: [[null, plain(P.seoTitle || 'Cotizador')]], title: P.title, lead: P.lead, actions: (P.badges || []).length ? `<ul class="qz-badges">${P.badges.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : '' })}
+<section class="section section--flush-top qz-page" data-theme="light">
+  <div class="wrap qz" data-quote data-api="${x.opts.api === false ? '0' : '1'}" data-brand="${esc(S.siteName || '')}" data-contact="${esc([S.email, S.phoneDisplay, x.opts.siteUrl].filter(Boolean).join(' · '))}" data-logo="${esc(imgSrc(x.r, (S.logo || {}).isotipo || (S.logo || {}).main || ''))}" data-wa="${esc(String(S.whatsapp || '').replace(/\D/g, ''))}">
+    <script type="application/json" data-quote-config>${JSON.stringify({ cfg: pub, texts }).replace(/</g, '\\u003c')}</script>
+    <div class="qz__main">
+      <ol class="qz-steps" data-quote-steps>
+        ${[...steps.map((s) => s.title), P.contactTitle || 'Recibe tu cotización'].map((t, i) => `<li${i === 0 ? ' class="is-current" aria-current="step"' : ''}><button type="button" data-goto="${i}"${i ? ' disabled' : ''}><span class="qz-steps__n">${i + 1}</span><span class="qz-steps__t">${esc(t)}</span></button></li>`).join('')}
+      </ol>
+      <form class="qz-form" data-quote-form novalidate>
+        <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div>
+        ${steps.map((st, si) => `<fieldset class="qz-step" data-step="${si}"${si ? ' hidden' : ''}>
+          <legend class="qz-step__title">${esc(st.title)}</legend>
+          <p class="qz-step__meta">${stepTxt(si + 1)}${st.subtitle ? ` · ${esc(st.subtitle)}` : ''}</p>
+          ${qQuestions(st).map((q) => question(q, si)).join('')}
+        </fieldset>`).join('')}
+        <fieldset class="qz-step qz-step--contact" data-step="${steps.length}" hidden>
+          <legend class="qz-step__title">${esc(P.contactTitle || 'Recibe tu cotización')}</legend>
+          <p class="qz-step__meta">${stepTxt(total)}${P.contactSubtitle ? ` · ${esc(P.contactSubtitle)}` : ''}</p>
+          ${P.contactLead ? `<p class="qz-step__lead">${esc(P.contactLead)}</p>` : ''}
+          <div class="qz-fields">
+            <div class="field"><input id="qz-name" name="name" type="text" autocomplete="name" required placeholder=" " maxlength="120"><label for="qz-name">Nombre *</label></div>
+            <div class="field"><input id="qz-email" name="email" type="email" autocomplete="email" required placeholder=" " maxlength="160"><label for="qz-email">Correo electrónico *</label></div>
+            <div class="field"><input id="qz-phone" name="phone" type="tel" autocomplete="tel" placeholder=" " maxlength="40"><label for="qz-phone">Teléfono / WhatsApp</label></div>
+            <div class="field"><input id="qz-company" name="company" type="text" autocomplete="organization" placeholder=" " maxlength="120"><label for="qz-company">Empresa</label></div>
+            <div class="field qz-fields__wide"><textarea id="qz-msg" name="message" rows="3" placeholder=" " maxlength="2000"></textarea><label for="qz-msg">¿Algo más que debamos saber? (opcional)</label></div>
+          </div>
+          <label class="check"><input type="checkbox" name="consent" required><span>${esc(P.consentText || 'Acepto la política de privacidad.')} <a href="${x.r}privacidad.html">Ver política</a> *</span></label>
+        </fieldset>
+        <div class="qz-nav">
+          <button type="button" class="btn btn--ghost qz-nav__prev" data-quote-prev hidden aria-label="${esc(P.prevLabel || 'Paso anterior')}"><span class="qz-nav__back" aria-hidden="true">${ARROW_L}</span><span class="btn__label"><span data-text="${esc(P.prevLabel || 'Paso anterior')}">${esc(P.prevLabel || 'Paso anterior')}</span></span></button>
+          <p class="qz-nav__error" role="alert" data-quote-error></p>
+          <button type="button" class="btn btn--dark qz-nav__next" data-quote-next><span class="btn__label"><span data-text="${esc(P.nextLabel || 'Siguiente paso')}">${esc(P.nextLabel || 'Siguiente paso')}</span></span><span class="btn__icon">${ARROW_R}</span></button>
+          <button type="submit" class="btn qz-nav__submit" data-quote-submit hidden><span class="btn__label"><span data-text="${esc(P.submitLabel || 'Ver mi cotización')}">${esc(P.submitLabel || 'Ver mi cotización')}</span></span><span class="btn__icon">${ARROW_R}</span></button>
+        </div>
+      </form>
+      <div class="qz-result" data-quote-result hidden tabindex="-1"></div>
+      <noscript><p class="note">${esc(P.noscript || '')} <a href="${x.r}contacto.html">Contacto</a></p></noscript>
+    </div>
+    <aside class="qz-side" aria-label="${esc(P.sideTitle || 'Tu estimación')}">
+      <div class="qz-card" data-quote-summary${Q.showLive === false ? ' hidden' : ''}>
+        <p class="qz-card__k">${esc(P.sideTitle || 'Tu estimación')}</p>
+        <p class="qz-card__price is-empty" data-quote-price aria-live="polite">${esc(P.sideEmpty || '')}</p>
+        <p class="qz-card__sub" data-quote-sub></p>
+        <ul class="qz-card__lines" data-quote-lines></ul>
+        ${P.sideNote ? `<p class="qz-card__note">${esc(P.sideNote)}</p>` : ''}
+      </div>
+      ${(P.includes || []).length ? `<div class="qz-card qz-card--soft"><p class="qz-card__k">${esc(P.includesTitle || 'Qué incluye')}</p><ul class="qz-card__check">${P.includes.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+      ${P.talkTitle ? `<div class="qz-card qz-card--talk"><p class="qz-card__k">${esc(P.talkTitle)}</p>${P.talkText ? `<p>${esc(P.talkText)}</p>` : ''}<a class="qz-card__link" href="${esc(x.wa('Hola, quiero cotizar un sitio web.'))}" target="_blank" rel="noopener noreferrer">${esc(P.talkLabel || 'WhatsApp')} ${ARROW}</a></div>` : ''}
+    </aside>
+    <div class="qz-bar" data-quote-bar${Q.showLive === false ? ' hidden' : ''}><span>${esc(P.sideTitle || 'Tu estimación')}</span><strong data-quote-bar-price>—</strong></div>
+  </div>
+</section>`;
+  return layout(x, { title: P.seoTitle || 'Cotizador', desc: P.seoDescription || P.lead, body, cls: 'is-quote', modules: ['quote-ui.js'] });
+}
+
 /* PORTAFOLIO */
 const publishedProjects = (C, opts = {}) => (C.projects || []).filter((p) => p && p.slug && (opts.preview || p.published !== false));
 const catLabel = (C, key) => ((((C.pages || {}).portafolio || {}).categories || []).find((c) => c.key === key) || {}).label || key;
@@ -1386,11 +1469,12 @@ function cookieBar(x) {
 /* ---------- API pública ---------- */
 const FIXED = {
   'noticias.html': pageNoticias,
+  'cotizador.html': pageCotizador,
   'portafolio.html': pagePortafolio,
   'index.html': pageHome, 'servicios.html': pageServicios, 'universo-creativo.html': pageUniverso, 'nosotros.html': pageNosotros,
   'metodologia.html': pageMetodologia, 'insights.html': pageInsights, 'contacto.html': pageContacto, 'privacidad.html': pagePrivacidad, '404.html': pageNotFound,
 };
-export const RESERVED = Object.keys(FIXED).map((p) => p.replace('.html', '')).concat(['servicios', 'exploraciones', 'micrositios', 'insights', 'portafolio', 'noticias', 'admin', 'api', 'media', 'assets']);
+export const RESERVED = Object.keys(FIXED).map((p) => p.replace('.html', '')).concat(['servicios', 'exploraciones', 'micrositios', 'insights', 'portafolio', 'noticias', 'cotizador', 'admin', 'api', 'media', 'assets']);
 
 /* Normaliza "/servicios/x", "/servicios/x/", "/" → "servicios/x.html", "index.html" */
 export function normalizePath(pathname) {
@@ -1405,6 +1489,7 @@ export function renderRoute(pathname, C, opts = {}) {
   const page = normalizePath(pathname);
   const m = page.match(/^(servicios|exploraciones|micrositios|insights|portafolio)\/([\w-]+)\.html$/);
   if (page === 'noticias.html' && !newsOn(C) && !opts.preview) return null;
+  if (page === 'cotizador.html' && !quoteOn(C) && !opts.preview) return null;
   if (FIXED[page]) return FIXED[page](makeCtx(C, page, opts));
   if (m) {
     const [, col, slug] = m;
@@ -1422,7 +1507,7 @@ export function renderRoute(pathname, C, opts = {}) {
 
 export function listRoutes(C) {
   return [
-    ...Object.keys(FIXED).filter((p) => p !== 'noticias.html' || newsOn(C)),
+    ...Object.keys(FIXED).filter((p) => (p !== 'noticias.html' || newsOn(C)) && (p !== 'cotizador.html' || quoteOn(C))),
     ...(C.services || []).map((s) => `servicios/${s.slug}.html`),
     ...(C.explorations || []).map((e) => `exploraciones/${e.slug}.html`),
     ...(C.microsites || []).map((m) => `micrositios/${m.slug}.html`),

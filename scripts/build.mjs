@@ -25,6 +25,9 @@ if (!routes.includes('noticias.html')) rmSync(join(OUT, 'noticias.html'), { forc
 /* El CMS usa el mismo renderer para la vista previa en el navegador */
 mkdirSync(join(OUT, 'admin'), { recursive: true });
 copyFileSync(join(ROOT, 'src/site/render.js'), join(OUT, 'admin/render.js'));
+/* Motor del cotizador: compartido por la página (cálculo en vivo), el CMS y el Worker */
+copyFileSync(join(ROOT, 'src/site/quote.js'), join(OUT, 'admin/quote.js'));
+copyFileSync(join(ROOT, 'src/site/quote.js'), join(OUT, 'assets/js/quote.js'));
 
 let robots = 'User-agent: *\nAllow: /\nDisallow: /admin/\n';
 if (SITE_URL) {
