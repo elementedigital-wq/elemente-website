@@ -125,5 +125,10 @@ export function upgradeContent(content, defaults) {
     for (const k of ['servicios', 'service', 'nosotros', 'metodologia', 'contacto', 'cotizador']) c.pages[k] = { ...(c.pages[k] || {}), ...copy((defaults.pages || {})[k] || {}) };
     c.meta.rev = 9;
   }
+  if (Number(c.meta.rev) < 10) {
+    /* rev 10: portada de ventas con el estilo «Mosaico» (elegido por el propietario) */
+    ((c.home || {}).sections || []).forEach((sec) => { if (sec && sec.type === 'webhero') sec.variant = 'mosaic'; });
+    c.meta.rev = 10;
+  }
   return c;
 }
