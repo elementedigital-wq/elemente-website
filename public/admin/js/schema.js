@@ -40,7 +40,9 @@ export const SECTION_DEFS = {
       T('ctaLabel', 'Botón principal'), LINK('ctaHref', 'Enlace del botón principal'),
       T('ctaLabel2', 'Botón secundario'), T('ctaHref2', 'Enlace del botón secundario', 'Escribe «whatsapp» para abrir WhatsApp con el mensaje de abajo.'), TA('waMessage', 'Mensaje de WhatsApp'),
       { key: 'trust', label: 'Sellos de confianza', type: 'strings', addLabel: 'Añadir sello' },
-      T('chipText', 'Aviso flotante (estilo Dispositivos)'), ANCHOR],
+      T('chipText', 'Aviso flotante (estilo Dispositivos)'),
+      T('windowLabel', 'Rótulo de la ventana (estilo Creative Lab)', 'Ej.: https://elemente.lab/soluciones'),
+      { key: 'notes', label: 'Notas técnicas sobre la ilustración (Creative Lab)', type: 'strings', addLabel: 'Añadir nota', help: 'Hasta 3 etiquetas con línea y nodo, estilo laboratorio.' }, ANCHOR],
     defaults: () => ({ type: 'webhero', variant: 'devices', kicker: 'Cotización gratis en 2 minutos', title: 'Creamos', words: [], text: 'Texto de apoyo.', ctaLabel: 'Cotiza tu proyecto', ctaHref: 'cotizador.html', ctaLabel2: 'Hablemos por WhatsApp', ctaHref2: 'whatsapp', trust: ['Diseño a medida', 'Respuesta en 24 h'] }),
   },
   solutions: {
@@ -399,5 +401,8 @@ export const EFFECTS = [
   ['lens', 'Lente en el slider', 'Retícula con coordenadas que sigue al cursor.'],
   ['marquees', 'Cintas de texto', 'Palabras gigantes en movimiento.'],
   ['grain', 'Grano fílmico', 'Textura sutil sobre todo el sitio.'],
+  ['glitch', 'Efecto glitch (Creative Lab)', 'Desplazamiento RGB y cortes en titulares, palabra que rota e ilustraciones.'],
+  ['hud', 'HUD del laboratorio (Creative Lab)', 'Esquinas, reglas numeradas, reloj, coordenadas y progreso de lectura fijos en pantalla.'],
+  ['crt', 'Líneas de escaneo (Creative Lab)', 'Textura de monitor CRT muy sutil sobre todo el sitio.'],
   ['whatsappFloat', 'Botón flotante de WhatsApp', ''],
 ];

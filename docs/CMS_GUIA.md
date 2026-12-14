@@ -214,6 +214,20 @@ El sitio está orientado a vender **sitios web, tiendas en línea, catálogos di
 - Quien tenga activada la opción del sistema «reducir movimiento» ve versiones estáticas de todos los efectos.
 - Antes de esta actualización se guardó otra **copia automática** en *Copias y revisiones*.
 
+## 5h. Estilo «Creative Lab» (interfaz oscura futurista)
+- **Apariencia → Estilo del sitio**: *Creative Lab* (oscuro, modular, futurista) o *Clásico* (secciones claras y oscuras).
+- **Tipografía**: titulares en *Monument Extended* (Ultrabold, en mayúsculas) con palabras destacadas en su versión
+  Regular color menta; etiquetas y datos en *JetBrains Mono*. Las fuentes se alojan en el propio sitio.
+  > Monument Extended es de Pangram Pangram: su versión gratuita es solo para uso personal. Para un sitio comercial
+  > conviene adquirir la licencia (o elegir otra fuente de titulares en *Apariencia → Tipografía*).
+- **Qué cambia**: fondo casi negro, retícula con cruces, barra técnica en cada sección (`[ 03 ] NOMBRE —— ELMT/SOLU-03 +`),
+  palabra gigante en contorno con parallax, tarjetas modulares con esquinas que se dibujan al aparecer, botones con
+  esquinas cortadas, portada dentro de una ventana tipo terminal con reglas numeradas y notas técnicas, pantalla de
+  carga con secuencia de arranque y pie con código de barras, fecha y hora en vivo.
+- **Efectos** (*Apariencia → Efectos*): *Efecto glitch*, *HUD del laboratorio* (esquinas, reloj, coordenadas, progreso)
+  y *Líneas de escaneo*, cada uno con su interruptor.
+- **Portada** (*Constructor → Portada de ventas*): «Rótulo de la ventana» y «Notas técnicas» (hasta 3).
+
 ## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
 Página `/cotizador.html` («Cotiza tu proyecto»). El primer paso muestra las 7 soluciones web (se pueden elegir varias) y
 las preguntas siguientes se adaptan a lo elegido. Con *Mostrar el precio al terminar* y *estimación en vivo* desactivados

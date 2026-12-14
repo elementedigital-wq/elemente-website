@@ -5,7 +5,7 @@
    Sin dependencias ni APIs de Node. */
 import { steps as qSteps, questionsOf as qQuestions, optionsOf as qOptions, optionHint } from './quote.js';
 
-export const VERSION = '3.9.0';
+export const VERSION = '4.0.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space'];
@@ -13,6 +13,7 @@ export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'di
 export const FONT_LIBRARY = {
   'Inter': { local: true, stack: 'Inter,system-ui,sans-serif' },
   'Inter Tight': { local: true, stack: "'Inter Tight',Inter,system-ui,sans-serif" },
+  'Monument Extended': { local: true, stack: "'Monument Extended','Space Grotesk',system-ui,sans-serif" },
   'Instrument Serif': { local: true, stack: "'Instrument Serif',Georgia,serif" },
   'Poppins': { google: 'Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400', stack: 'Poppins,sans-serif' },
   'Montserrat': { google: 'Montserrat:ital,wght@0,300..800;1,400', stack: 'Montserrat,sans-serif' },
@@ -258,17 +259,73 @@ function footer(x) {
       <div><h2 class="footer__h">${esc(F.col2)}</h2><ul>${(F.col2Source === 'microsites' ? (C.microsites || []).map((m) => `<li><a href="${r}micrositios/${esc(m.slug)}.html">${esc(m.label)}</a></li>`) : (C.services || []).map((v) => `<li><a href="${r}servicios/${esc(v.slug)}.html">${esc(v.short || v.title)}</a></li>`)).join('')}${(C.customPages || []).filter((p) => p.inFooter).map((p) => `<li><a href="${r}${esc(p.slug)}.html">${esc(p.title)}</a></li>`).join('')}<li><a href="${r}privacidad.html">Privacidad</a></li></ul></div>
       <div><h2 class="footer__h">${esc(F.col3)}</h2><ul><li><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li><li><a href="${esc(x.wa())}" target="_blank" rel="noopener noreferrer">WhatsApp · ${esc(S.phoneDisplay)}</a></li>${(S.socials || []).filter((s) => s.url).map((s) => `<li><a href="${link(r, s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a></li>`).join('')}</ul></div>
     </div>
+    ${isLab(C) ? labFooterData(x) : ''}
     <div class="footer__bottom">
       <span>© <span data-year>${new Date().getFullYear()}</span> ${esc(F.copyright)}</span>
       <span>${esc(S.location)} · <span data-clock data-tz="${esc(S.timezone || 'America/Guayaquil')}" data-label="${esc(S.clockLabel || '')}">${esc(S.clockLabel || '')}</span></span>
       <span class="footer__links">${(S.cookies || {}).enabled !== false && S.cookies ? `<button class="footer__top" type="button" data-cookie-open hidden>${esc(S.cookies.reopenLabel || 'Preferencias de cookies')}</button>` : ''}<button class="footer__top" type="button" data-scroll-top>${esc(F.backToTop || 'Volver arriba ↑')}</button></span>
     </div>
   </div>
+  ${isLab(C) ? `<div class="labword" aria-hidden="true"><span data-ghost>${esc(up(S.siteName || 'Elemente'))}</span></div>` : ''}
   ${F.showMarquee !== false && marqueeTxt ? `<div class="footer__marquee" aria-hidden="true" data-marquee="-1"><div class="marquee__track"><span>${marqueeTxt}&nbsp;</span><span>${marqueeTxt}&nbsp;</span></div></div>` : ''}
 </footer>`;
 }
 
-const PRELOADER = (S) => `<div class="preloader" aria-hidden="true">
+/* ---------- Creative Lab: interfaz oscura modular (HUD, barras de módulo, código de barras) ---------- */
+const isLab = (C) => ((C.theme || {}).style || 'classic') === 'lab';
+const up = (t) => plain(t).toUpperCase();
+/* Código de barras decorativo y determinista a partir de un texto */
+function barcode(text, h = 34) {
+  let xpos = 0;
+  const bars = [];
+  String(text || 'ELEMENTE').toUpperCase().split('').forEach((ch, k) => {
+    const c = ch.charCodeAt(0) + k * 7;
+    [1 + (c % 3), 1 + ((c >> 2) % 2), 1 + ((c >> 3) % 3), 1 + ((c >> 1) % 2)].forEach((w, j) => {
+      if (j % 2 === 0) bars.push(`<rect x="${xpos}" y="0" width="${w}" height="${h}"/>`);
+      xpos += w + (j % 2 ? 1 : 0);
+    });
+  });
+  return `<svg class="barcode" viewBox="0 0 ${xpos} ${h}" preserveAspectRatio="none" aria-hidden="true">${bars.join('')}</svg>`;
+}
+function labHud(x, E) {
+  if (E.hud === false) return '';
+  const S = x.S;
+  const ticks = Array.from({ length: 12 }, (_, k) => `<span>${pad(12 - k)}</span>`).join('');
+  return `<div class="hud" aria-hidden="true">
+  <i class="hud__c hud__c--tl"></i><i class="hud__c hud__c--tr"></i><i class="hud__c hud__c--bl"></i><i class="hud__c hud__c--br"></i>
+  <div class="hud__ticks">${ticks}</div>
+  <div class="hud__meta"><span class="hud__dot"></span><b>${esc(up(S.siteName || 'Elemente'))}.LAB</b><span data-hud-clock data-tz="${esc(S.timezone || 'America/Guayaquil')}">--:--:--</span><span>${esc(S.coords || '00°10′S 78°28′W')}</span></div>
+  <div class="hud__side"><span data-hud-sec>SEC.00</span><span class="hud__bar"><i data-hud-bar></i></span><span data-hud-pct>000%</span></div>
+</div>
+<div class="lab-grid" aria-hidden="true" data-lab-grid></div>${E.crt === false ? '' : '<div class="lab-crt" aria-hidden="true"></div>'}
+`;
+}
+const LAB_SKIP = ['hero', 'webhero', 'marquee', 'skybox', 'banner'];
+const LAB_NAMES = { solutions: 'Soluciones', stats: 'Datos', manifesto: 'Manifiesto', heatmap: 'Mapa de calor', projects: 'Proyectos', steps: 'Proceso', features: 'Ventajas', faq: 'Preguntas', talk: 'Contacto', cta: 'Acción', text: 'Texto', gallery: 'Galería', quote: 'Testimonio', divisions: 'Áreas', explorations: 'Exploraciones', microsites: 'Micrositios', lab: 'Laboratorio', insights: 'Insights' };
+/* Añade a cada sección su barra de módulo [ 03 ] NOMBRE ——— ELMT/SOLU-03 + y una palabra fantasma en parallax */
+function labify(html, s, n) {
+  if (!html || LAB_SKIP.includes(s.type) || !/^<section\b/.test(html)) return html;
+  const name = up(s.eyebrow || LAB_NAMES[s.type] || s.type);
+  const ghost = up(LAB_NAMES[s.type] || s.eyebrow || s.type);
+  const code = `ELMT/${String(s.type).slice(0, 4).toUpperCase()}-${pad(n)}`;
+  const bar = `<div class="labbar" aria-hidden="true"><div class="wrap labbar__in"><span class="labbar__id">[ ${pad(n)} ]</span><span class="labbar__name" data-scramble>${esc(name)}</span><span class="labbar__line"></span><span class="labbar__code">${code}</span><span class="labbar__plus">+</span></div></div><div class="labghost" aria-hidden="true"><span data-ghost>${esc(ghost)}</span></div>`;
+  const end = html.indexOf('>');
+  return `${html.slice(0, end + 1)}\n  ${bar}${html.slice(end + 1)}`.replace(/^<section class="/, '<section class="is-mod ');
+}
+function labFooterData(x) {
+  const { S } = x;
+  const F = S.footer || {};
+  return `<div class="labdata">
+      <div class="labdata__cell labdata__mark">${barcode(S.siteName || 'ELEMENTE', 40)}<b>${esc(up(S.siteName || 'Elemente'))}®</b></div>
+      <div class="labdata__cell"><small>Empresa //</small><b>${esc(up(S.siteName || 'Elemente'))}.DIGITAL</b><small>Ubicación //</small><b>${esc(up(S.location || ''))}</b></div>
+      <div class="labdata__cell"><small>Fecha //</small><b data-lab-date>--/--/----</b><small>Hora //</small><b data-hud-clock data-tz="${esc(S.timezone || 'America/Guayaquil')}">--:--:--</b></div>
+      <div class="labdata__cell labdata__desc"><small>Descripción //</small><p>${esc(F.description || S.description || '')}</p></div>
+      <div class="labdata__cell labdata__note"><small>Nota //</small><p>© <span data-year>${new Date().getFullYear()}</span> ${esc(F.copyright || '')}</p></div>
+    </div>`;
+}
+
+const PRELOADER = (S, lab) => `<div class="preloader${lab ? ' preloader--lab' : ''}" aria-hidden="true">
+  ${lab ? `<ol class="preloader__log"><li>&gt; ${esc(String(S.siteName || 'Elemente').toUpperCase())}.LAB // INICIANDO SISTEMA</li><li>&gt; CARGANDO MÓDULOS WEB <i></i><b>OK</b></li><li>&gt; CALIBRANDO EL OJO <i></i><b>OK</b></li><li>&gt; SINCRONIZANDO DATOS <i></i><b>OK</b></li></ol><div class="preloader__code">${barcode(S.siteName || 'ELEMENTE')}<span>${esc(S.location || '')}</span></div>` : ''}
   <div class="preloader__eye"><svg viewBox="0 0 120 64"><path class="preloader__lid" d="M4 32C22 8 44 4 60 4s38 4 56 28C98 56 76 60 60 60S22 56 4 32Z"/><circle class="preloader__iris" cx="60" cy="32" r="17"/><circle class="preloader__pupil" cx="60" cy="32" r="6"/></svg></div>
   <div class="preloader__count"><span data-preloader-count>0</span><sup>%</sup></div>
   <p class="preloader__tag">${esc(S.slogan)}</p>
@@ -292,6 +349,7 @@ function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex,
   };
   const indexable = seo.indexing !== false && !noindex && !opts.preview;
   const preloaderOn = isHome && E.preloader !== false && !opts.preview;
+  const lab = isLab(C);
   return `<!DOCTYPE html>
 <html lang="es-EC" class="no-js">
 <head>
@@ -308,14 +366,14 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 <link rel="apple-touch-icon" href="${esc(imgSrc(r, (S.logo || {}).isotipo || '/assets/branding/isotipo-192.png'))}">
 <link rel="preload" href="${r}assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${r}assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-${fontLinks(C)}${heroPreload && BUILTIN_IMAGES.includes(heroPreload) ? `<link rel="preload" as="image" href="${r}assets/images/${heroPreload}-1920.webp" imagesrcset="${r}assets/images/${heroPreload}-640.webp 640w, ${r}assets/images/${heroPreload}-1280.webp 1280w, ${r}assets/images/${heroPreload}-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">\n` : ''}<link rel="stylesheet" href="${r}assets/css/site.css?v=${VERSION}">
+${[((C.theme || {}).fonts || {}).display, ((C.theme || {}).fonts || {}).accent].includes('Monument Extended') ? `<link rel="preload" href="${r}assets/fonts/MonumentExtended-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>\n` : ''}${fontLinks(C)}${heroPreload && BUILTIN_IMAGES.includes(heroPreload) ? `<link rel="preload" as="image" href="${r}assets/images/${heroPreload}-1920.webp" imagesrcset="${r}assets/images/${heroPreload}-640.webp 640w, ${r}assets/images/${heroPreload}-1280.webp 1280w, ${r}assets/images/${heroPreload}-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">\n` : ''}<link rel="stylesheet" href="${r}assets/css/site.css?v=${VERSION}">
 ${themeStyle(C)}
 ${accent && cssColor(accent, '') ? `<style>:root{--mint:${cssColor(accent, '')}}</style>\n` : ''}<script>window.__EL=${JSON.stringify(cfg).replace(/</g, '\\u003c')};(function(d,w){var h=d.documentElement,s,e=w.__EL.effects||{};h.className=h.className.replace('no-js','js');try{s=w.sessionStorage}catch(x){}if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches&&e.textReveal!==false){h.classList.add('js-anim');try{if(e.pageTransitions!==false&&s&&s.getItem('el-nav')==='1'){h.classList.add('is-entering');s.removeItem('el-nav')}if(${preloaderOn}&&s&&!s.getItem('el-seen'))h.classList.add('show-preloader')}catch(x){}w.setTimeout(function(){if(!h.classList.contains('is-ready'))h.classList.remove('js-anim','is-entering','show-preloader')},3500)}})(document,window)</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: S.siteName, slogan: S.slogan, description: S.description, email: S.email, sameAs: (S.socials || []).map((s) => s.url).filter(Boolean), contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${String(S.whatsapp || '').replace(/\D/g, '')}`, availableLanguage: 'es' } }).replace(/</g, '\\u003c')}</script>
 </head>
-<body class="${cls}${E.grain === false ? ' no-grain' : ''}${E.cursor === false ? ' no-cursor' : ''}${(S.logo || {}).invertOnLight === false ? ' no-logo-invert' : ''}" data-page="${esc(page)}">
+<body class="${cls}${lab ? ' ui-lab' : ''}${E.grain === false ? ' no-grain' : ''}${E.cursor === false ? ' no-cursor' : ''}${(S.logo || {}).invertOnLight === false ? ' no-logo-invert' : ''}" data-page="${esc(page)}">
 <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
-${preloaderOn ? PRELOADER(S) : ''}<div class="curtain" aria-hidden="true"><div class="curtain__panel"></div><div class="curtain__logo"><img src="${esc(imgSrc(r, (S.logo || {}).isotipo))}" alt="" width="96" height="96"></div></div>
+${preloaderOn ? PRELOADER(S, lab) : ''}${lab ? labHud(x, E) : ''}<div class="curtain" aria-hidden="true"><div class="curtain__panel"></div><div class="curtain__logo"><img src="${esc(imgSrc(r, (S.logo || {}).isotipo))}" alt="" width="96" height="96"></div></div>
 ${header(x)}
 ${menu(x)}
 <main id="contenido">
@@ -532,6 +590,20 @@ const FX_SECTIONS = {
   },
 };
 
+/* Ventana tipo terminal con reglas numeradas, asas de selección y notas técnicas (Creative Lab) */
+function labWindow(s, inner) {
+  const ticks = Array.from({ length: 12 }, (_, k) => `<span>${pad(12 - k)}</span>`).join('');
+  const notes = (Array.isArray(s.notes) ? s.notes : []).filter(Boolean).slice(0, 3);
+  return `<div class="labwin">
+  <div class="labwin__bar"><span class="labwin__url"><i></i>${esc(up(s.windowLabel || 'https://elemente.lab/soluciones'))}</span><span class="labwin__btns" aria-hidden="true"><i></i><i></i><i></i></span></div>
+  <div class="labwin__rule" aria-hidden="true">${ticks}</div>
+  <div class="labwin__body">${inner}<i class="labwin__h labwin__h--tl"></i><i class="labwin__h labwin__h--tr"></i><i class="labwin__h labwin__h--bl"></i><i class="labwin__h labwin__h--br"></i>
+    ${notes.length ? `<ul class="wh__notes" aria-hidden="true">${notes.map((t, k) => `<li class="wh__note wh__note--${k}"><i class="wh__note-node"></i><i class="wh__note-line"></i><span><b>[${pad(k + 1)}]</b> ${esc(up(t))}</span></li>`).join('')}</ul>` : ''}
+  </div>
+  <div class="labwin__rule labwin__rule--b" aria-hidden="true">${ticks}</div>
+</div>`;
+}
+
 const WEB_SECTIONS = {
   /* Portada de ventas: 3 variantes visuales (dispositivos, mosaico, tipográfica) */
   webhero(x, s, i) {
@@ -562,7 +634,7 @@ const WEB_SECTIONS = {
       ${ctas}
       ${trust}
     </div>
-    <div class="wh__visual">${visual}</div>
+    <div class="wh__visual">${isLab(x.C) ? labWindow(s, visual) : visual}</div>
   </div>
 </section>`;
   },
@@ -826,7 +898,13 @@ Object.assign(SECTIONS, WEB_SECTIONS, FX_SECTIONS);
 export const SECTION_TYPES = Object.keys(SECTIONS);
 
 function renderSections(x, sections) {
-  return (sections || []).map((s, i) => (s && s.enabled !== false && SECTIONS[s.type] ? SECTIONS[s.type](x, s, i) : '')).join('\n');
+  const lab = isLab(x.C);
+  let n = 0;
+  return (sections || []).map((s, i) => {
+    if (!s || s.enabled === false || !SECTIONS[s.type]) return '';
+    const out = SECTIONS[s.type](x, s, i);
+    return lab && out ? labify(out, s, ++n) : out;
+  }).join('\n');
 }
 
 /* ---------- páginas ---------- */

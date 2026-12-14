@@ -17,6 +17,7 @@
   const anim = html.classList.contains('js-anim') && !!gsap && !!window.ScrollTrigger && !!window.SplitText;
   let store; try { store = window.sessionStorage; } catch (e) { store = null; }
   let lenis = null;
+  const LAB = body.classList.contains('ui-lab');
 
   if (!anim) html.classList.remove('js-anim', 'is-entering', 'show-preloader');
   if (anim) gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -424,6 +425,7 @@
       k = (k + 1) % words.length;
       words[k].classList.add('is-active');
       screens.forEach((sc, j) => sc.classList.toggle('is-active', j === k % screens.length));
+      rot.dispatchEvent(new CustomEvent('rotate', { detail: words[k] }));
     };
     const start = () => { if (!timer) timer = setInterval(step, ms); };
     const stop = () => { clearInterval(timer); timer = null; };
@@ -925,7 +927,7 @@
   }
 
   /* Sin capa de movimiento: listo. */
-  if (!anim) { hero && heroIntro(); html.classList.add('is-ready'); return; }
+  if (!anim) { hero && heroIntro(); html.classList.add('is-ready'); if (LAB) labHud(); return; }
 
   /* ============================================================
      CAPA DE MOVIMIENTO
@@ -1022,7 +1024,7 @@
           const target = (elapsed > 5 ? 1 : Math.min(timeP, heroProgress)) * 100;
           state.v += (target - state.v) * 0.12;
           if (target >= 100 && state.v > 99.5) state.v = 100;
-          num.textContent = String(Math.round(state.v));
+          num.textContent = LAB ? String(Math.round(state.v)).padStart(3, '0') : String(Math.round(state.v));
           gsap.set(bar, { scaleX: state.v / 100 });
           if (state.v < 100 && elapsed < 6) requestAnimationFrame(step);
           else {
@@ -1189,6 +1191,125 @@
     });
   }
 
+  /* ---------- Creative Lab: HUD, glitch, texto que se decodifica, módulos, parallax ---------- */
+  const glitchOn = LAB && !reduce && on('glitch');
+  const glitch = (el, cls = 'is-glitch', ms = 640) => {
+    if (!el || !glitchOn) return;
+    el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    setTimeout(() => el.classList.remove(cls), ms);
+  };
+  function scramble(el, dur = 720) {
+    const GLYPHS = '<>/\\[]{}=+*#_01ΛΞΣ¦';
+    if (!el || reduce || !LAB) return;
+    const nodes = [];
+    const walk = (n) => n.childNodes.forEach((c) => (c.nodeType === 3 ? c.nodeValue.trim() && nodes.push(c) : c.nodeType === 1 && walk(c)));
+    walk(el);
+    nodes.forEach((t) => {
+      if (t.__busy) return;
+      const orig = t.__orig || (t.__orig = t.nodeValue);
+      const t0 = performance.now();
+      t.__busy = true;
+      const tick = (now) => {
+        const p = Math.min(1, (now - t0) / dur), n = Math.floor(orig.length * p);
+        t.nodeValue = orig.slice(0, n) + orig.slice(n).replace(/\S/g, () => GLYPHS[(Math.random() * GLYPHS.length) | 0]);
+        if (p < 1) requestAnimationFrame(tick); else { t.nodeValue = orig; t.__busy = false; }
+      };
+      requestAnimationFrame(tick);
+    });
+  }
+  const onceInView = (els, fn, opts = { threshold: 0.2 }) => {
+    if (!els.length) return;
+    const io = new IntersectionObserver((ens) => ens.forEach((en) => { if (en.isIntersecting) { io.unobserve(en.target); fn(en.target); } }), opts);
+    els.forEach((e) => io.observe(e));
+  };
+  function labHud() {
+    const tz = ($('[data-hud-clock]') || {}).dataset ? $('[data-hud-clock]').dataset.tz : 'America/Guayaquil';
+    let tf, df;
+    try {
+      tf = new Intl.DateTimeFormat('es-EC', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      df = new Intl.DateTimeFormat('es-EC', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric' });
+    } catch (e) {
+      tf = new Intl.DateTimeFormat('es-EC', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      df = new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+    const clk = $$('[data-hud-clock]'), dt = $$('[data-lab-date]');
+    const tick = () => { const n = new Date(); clk.forEach((c) => (c.textContent = tf.format(n))); dt.forEach((c) => (c.textContent = df.format(n))); };
+    tick(); setInterval(tick, 1000);
+    const bar = $('[data-hud-bar]'), pct = $('[data-hud-pct]'), grid = $('[data-lab-grid]'), secEl = $('[data-hud-sec]');
+    let raf = 0;
+    const upd = () => {
+      raf = 0;
+      const max = Math.max(1, d.documentElement.scrollHeight - innerHeight), p = Math.min(1, Math.max(0, scrollY / max));
+      if (bar) bar.style.transform = `scaleY(${p})`;
+      if (pct) pct.textContent = `${String(Math.round(p * 100)).padStart(3, '0')}%`;
+      if (grid && !reduce) grid.style.transform = `translate3d(0,${-((scrollY * 0.3) % 200)}px,0)`;
+    };
+    addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(upd); }, { passive: true });
+    upd();
+    if (secEl) {
+      const secs = $$('main > section');
+      const io = new IntersectionObserver((ens) => ens.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const k = secs.indexOf(en.target);
+        const name = ($('.labbar__name', en.target) || $('.eyebrow span:last-child', en.target) || {}).textContent || '';
+        secEl.textContent = `SEC.${pad(k + 1)}${name ? ` // ${name.trim()}` : ''}`;
+        scramble(secEl, 500);
+      }), { rootMargin: '-45% 0px -45% 0px' });
+      secs.forEach((s) => io.observe(s));
+    }
+  }
+  function labModules() {
+    if (!anim) return;
+    /* Se observa el contenedor (un elemento recortado no «se ve» para IntersectionObserver) */
+    const SEL = '.sol__card, .values__item, .stats__item, .pillar, .faq__item';
+    const groups = [...new Set($$(`.is-mod :is(${SEL})`).map((el) => el.parentElement))];
+    onceInView(groups, (g) => [...g.children].filter((el) => el.matches(SEL)).forEach((el, k) => {
+      setTimeout(() => {
+        el.classList.add('is-in');
+        if (!el.classList.contains('faq__item')) {
+          const sc = d.createElement('i');
+          sc.className = 'lab-scan';
+          sc.style.setProperty('--h', `${el.offsetHeight}px`);
+          el.appendChild(sc);
+          setTimeout(() => sc.remove(), 1200);
+        }
+        setTimeout(() => el.classList.add('is-done'), 1300);
+      }, k * 110);
+    }), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
+  }
+  function labFx() {
+    if (!LAB) return;
+    labHud();
+    labModules();
+    onceInView($$('.eyebrow, .labbar__name, .sol__num, .stats__label, .labdata b'), (el) => scramble(el));
+    onceInView($$('[data-split], .phero__title, .cta__title, .footer__big'), (el) => setTimeout(() => glitch(el), 420), { threshold: 0.4 });
+    $$('.sol__card').forEach((c) => c.addEventListener('mouseenter', () => { glitch($('.sol__title', c)); scramble($('.sol__num', c), 400); }));
+    $$('.footer__big, .nav__link, .labdata__mark').forEach((el) => el.addEventListener('mouseenter', () => glitch(el)));
+    $$('[data-rotator]').forEach((r) => r.addEventListener('rotate', (e) => glitch(e.detail)));
+    if (anim && on('parallax')) {
+      $$('.labghost [data-ghost]').forEach((g) => gsap.fromTo(g, { xPercent: 6 }, { xPercent: -28, ease: 'none', scrollTrigger: { trigger: g.closest('section'), start: 'top bottom', end: 'bottom top', scrub: true } }));
+      $$('.labword [data-ghost]').forEach((g) => gsap.fromTo(g, { xPercent: 8 }, { xPercent: -8, ease: 'none', scrollTrigger: { trigger: g.parentElement, start: 'top bottom', end: 'bottom bottom', scrub: true } }));
+    }
+    const wh = $('.wh');
+    if (wh && glitchOn) {
+      let vis = true;
+      new IntersectionObserver(([en]) => (vis = en.isIntersecting)).observe(wh);
+      const tiles = $$('.wh__tile', wh), title = $('.wh__title', wh);
+      const loopTile = () => { if (vis && !d.hidden && tiles.length) glitch(tiles[(Math.random() * tiles.length) | 0], 'is-glitch-img', 520); setTimeout(loopTile, 2200 + Math.random() * 2600); };
+      const loopTitle = () => { if (vis && !d.hidden) glitch(title); setTimeout(loopTitle, 6000 + Math.random() * 4000); };
+      setTimeout(loopTile, 3200); setTimeout(loopTitle, 7000);
+    }
+  }
+  function labBoot() {
+    if (!LAB) return;
+    body.classList.add('lab-boot');
+    const wh = $('.wh');
+    if (!wh) return;
+    scramble($('.wh__kicker', wh), 900);
+    setTimeout(() => glitch($('.wh__title', wh)), 120);
+    $$('.wh__note span', wh).forEach((n, k) => setTimeout(() => scramble(n, 600), 1900 + k * 250));
+  }
+
   /* ---------- arranque ---------- */
   const fontsReady = d.fonts && d.fonts.ready ? Promise.race([d.fonts.ready, new Promise((r) => setTimeout(r, 1200))]) : Promise.resolve();
   fontsReady.then(() => {
@@ -1199,7 +1320,9 @@
     marquees();
     hoverMedia();
     steps();
+    labFx();
     const go = () => {
+      labBoot();
       splits(true);
       reveals();
       heroIntro();

@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 11
+  "rev": 12
  },
  "settings": {
   "siteName": "Elemente",
@@ -156,8 +156,8 @@
  },
  "theme": {
   "colors": {
-   "bgDark": "#050d18",
-   "bgDark2": "#071c30",
+   "bgDark": "#03070c",
+   "bgDark2": "#0a1622",
    "bgLight": "#eef2f6",
    "surfaceLight": "#ffffff",
    "accent": "#00e5e3",
@@ -169,23 +169,23 @@
    "buttonText": "#050d18"
   },
   "fonts": {
-   "display": "Space Grotesk",
+   "display": "Monument Extended",
    "body": "Inter",
-   "accent": "JetBrains Mono",
+   "accent": "Monument Extended",
    "accentItalic": false,
    "mono": "JetBrains Mono"
   },
   "typeScale": 1,
-  "headingWeight": 500,
-  "headingTracking": -0.035,
+  "headingWeight": 800,
+  "headingTracking": -0.01,
   "radius": {
    "button": 999,
    "card": 14,
    "large": 28
   },
   "buttons": {
-   "style": "pill",
-   "uppercase": false,
+   "style": "square",
+   "uppercase": true,
    "showIcon": true,
    "size": 58
   },
@@ -204,9 +204,13 @@
    "lens": true,
    "marquees": true,
    "eyeCursor": true,
-   "particles": true
+   "particles": true,
+   "glitch": true,
+   "hud": true,
+   "crt": true
   },
-  "customCss": ""
+  "customCss": "",
+  "style": "lab"
  },
  "home": {
   "seoTitle": "Sitios web, tiendas en línea, CRM y ERP a medida",
@@ -242,7 +246,13 @@
      "Tú administras tu contenido",
      "Soporte cercano en Ecuador"
     ],
-    "chipText": "Nueva solicitud de cotización"
+    "chipText": "Nueva solicitud de cotización",
+    "notes": [
+     "UX/UI que convierte",
+     "Código a medida",
+     "Datos en tiempo real"
+    ],
+    "windowLabel": "https://elemente.lab/soluciones"
    },
    {
     "id": "cinta",
