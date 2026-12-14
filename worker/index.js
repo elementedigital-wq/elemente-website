@@ -96,7 +96,7 @@ async function publicApi(req, env, ctx, url) {
     if (!quoteOn(C)) return fail('El cotizador no está disponible en este momento.', 404);
     const b = await readBody(req);
     const answers = b.answers && typeof b.answers === 'object' ? b.answers : {};
-    if (b.website) return json({ ok: true, number: '', result: computeQuote(C.quote, answers), emailed: false });
+    if (b.website) return json({ ok: true, number: '', emailed: false, summary: [] });
     const name = String(b.name || '').trim().slice(0, 120);
     const email = String(b.email || '').trim().slice(0, 160);
     if (!name) return fail('Escribe tu nombre.');
@@ -117,6 +117,8 @@ async function publicApi(req, env, ctx, url) {
     const n = quoteNotice(C, q, origin);
     const team = String(C.quote.notify || (C.settings || {}).email || '').split(/[,;\s]+/).filter((e) => /@/.test(e)).slice(0, 5);
     if (team.length) ctx.waitUntil(sendMailFull(env, { to: team, subject: n.subject, text: n.text, replyTo: email }));
+    /* Con precios ocultos, el navegador solo recibe el resumen de lo elegido (el precio llega por correo) */
+    if (C.quote.showResultPrice === false) return json({ ok: true, number: q.number, emailed, summary: result.lines.map((l) => ({ step: l.step, question: l.question, option: l.option })) });
     return json({ ok: true, number: q.number, result, emailed });
   }
   /* Radar de noticias: búsqueda pública (devuelve tarjetas ya renderizadas) */

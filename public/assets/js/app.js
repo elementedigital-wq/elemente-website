@@ -407,6 +407,30 @@
     input.addEventListener('input', () => c.style.setProperty('--pos', `${input.value}%`));
   });
 
+  /* ---------- portada de ventas: palabra que rota sincronizada con la ilustración ---------- */
+  $$('[data-rotator]').forEach((rot) => {
+    const words = $$('.wh__word', rot);
+    if (words.length < 2 || reduce) return;
+    const hero = rot.closest('.wh');
+    const screens = hero ? $$('[data-rotator-stage] .wh__screen', hero) : [];
+    const ms = Number(rot.dataset.interval) || 2600;
+    let k = 0;
+    let timer = null;
+    const step = () => {
+      const prev = words[k];
+      prev.classList.remove('is-active');
+      prev.classList.add('is-out');
+      setTimeout(() => prev.classList.remove('is-out'), 750);
+      k = (k + 1) % words.length;
+      words[k].classList.add('is-active');
+      screens.forEach((sc, j) => sc.classList.toggle('is-active', j === k % screens.length));
+    };
+    const start = () => { if (!timer) timer = setInterval(step, ms); };
+    const stop = () => { clearInterval(timer); timer = null; };
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+    start();
+  });
+
   /* ---------- carriles horizontales con flechas (categorías, tendencias, franjas) ---------- */
   const initRail = (r) => {
     if (r.dataset.railReady) return;

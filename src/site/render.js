@@ -5,7 +5,7 @@
    Sin dependencias ni APIs de Node. */
 import { steps as qSteps, questionsOf as qQuestions, optionsOf as qOptions, optionHint } from './quote.js';
 
-export const VERSION = '3.7.0';
+export const VERSION = '3.8.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space'];
@@ -246,7 +246,7 @@ function footer(x) {
         <p>${esc(F.description)}</p>
       </div>
       <div><h2 class="footer__h">${esc(F.col1)}</h2><ul>${(S.nav || []).filter((n) => n.label).map((n) => `<li><a href="${link(r, n.href)}">${esc(n.label)}</a></li>`).join('')}</ul></div>
-      <div><h2 class="footer__h">${esc(F.col2)}</h2><ul>${(C.microsites || []).map((m) => `<li><a href="${r}micrositios/${esc(m.slug)}.html">${esc(m.label)}</a></li>`).join('')}${(C.customPages || []).filter((p) => p.inFooter).map((p) => `<li><a href="${r}${esc(p.slug)}.html">${esc(p.title)}</a></li>`).join('')}<li><a href="${r}privacidad.html">Privacidad</a></li></ul></div>
+      <div><h2 class="footer__h">${esc(F.col2)}</h2><ul>${(F.col2Source === 'microsites' ? (C.microsites || []).map((m) => `<li><a href="${r}micrositios/${esc(m.slug)}.html">${esc(m.label)}</a></li>`) : (C.services || []).map((v) => `<li><a href="${r}servicios/${esc(v.slug)}.html">${esc(v.short || v.title)}</a></li>`)).join('')}${(C.customPages || []).filter((p) => p.inFooter).map((p) => `<li><a href="${r}${esc(p.slug)}.html">${esc(p.title)}</a></li>`).join('')}<li><a href="${r}privacidad.html">Privacidad</a></li></ul></div>
       <div><h2 class="footer__h">${esc(F.col3)}</h2><ul><li><a href="mailto:${esc(S.email)}">${esc(S.email)}</a></li><li><a href="${esc(x.wa())}" target="_blank" rel="noopener noreferrer">WhatsApp · ${esc(S.phoneDisplay)}</a></li>${(S.socials || []).filter((s) => s.url).map((s) => `<li><a href="${link(r, s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)} ↗</a></li>`).join('')}</ul></div>
     </div>
     <div class="footer__bottom">
@@ -333,10 +333,10 @@ const PREVIEW_SCRIPT = `<style>[data-cms-section]{position:relative}[data-cms-se
 `;
 
 /* ---------- bloques reutilizables ---------- */
-function pageHero(x, { kicker, crumbs = [], title, lead, image, alt = '', actions = '' }) {
+function pageHero(x, { kicker, crumbs = [], title, lead, image, alt = '', actions = '', visual = '' }) {
   const { r } = x;
   const bc = crumbs.length ? `<nav class="crumbs" aria-label="Ruta de navegación"><a href="${r}index.html">Inicio</a>${crumbs.map(([h, l]) => (h ? `<span>/</span><a href="${h}">${esc(l)}</a>` : `<span>/</span><span aria-current="page">${esc(l)}</span>`)).join('')}</nav>` : '';
-  return `<section class="phero${image ? ' phero--media' : ''}" data-theme="dark">
+  return `<section class="phero${image || visual ? ' phero--media' : ''}${visual ? ' phero--mock' : ''}" data-theme="dark">
   <div class="wrap phero__inner">
     <div class="phero__copy">
       ${bc}
@@ -350,7 +350,7 @@ function pageHero(x, { kicker, crumbs = [], title, lead, image, alt = '', action
       <span class="hero__badge-arrow">${ARROW_D}</span>
     </button>
   </div>
-  ${image ? `<figure class="phero__media" data-reveal="clip"><div class="phero__img" data-parallax="12">${img(r, image, { alt, eager: true, sizes: '(max-width:900px) 100vw, 60vw' })}</div></figure>` : ''}
+  ${visual ? `<figure class="phero__media phero__media--mock" data-reveal>${visual}</figure>` : ''}${!visual && image ? `<figure class="phero__media" data-reveal="clip"><div class="phero__img" data-parallax="12">${img(r, image, { alt, eager: true, sizes: '(max-width:900px) 100vw, 60vw' })}</div></figure>` : ''}
 </section>`;
 }
 
@@ -413,6 +413,133 @@ function stepsBlock(x, { theme = 'light', eyebrowTxt, n, title, items, button, c
 }
 
 /* ---------- secciones del constructor (inicio y páginas personalizadas) ---------- */
+/* ---------- Ilustraciones de cada solución web (HTML/CSS puro, animadas con sutileza) ---------- */
+const MOCK_KINDS = ['web', 'shop', 'catalog', 'landing', 'crm', 'erp', 'app'];
+const lines = (n, cls = '') => Array.from({ length: n }, (_, k) => `<i class="mk__l${cls}" style="--w:${[92, 74, 58, 84, 66, 48][k % 6]}%"></i>`).join('');
+const chrome = (url) => `<div class="mk__bar"><span></span><span></span><span></span><em>${esc(url)}</em></div>`;
+export function mock(kind, { label = '' } = {}) {
+  const k = MOCK_KINDS.includes(kind) ? kind : 'web';
+  const inner = {
+    web: `${chrome('tuempresa.com')}<div class="mk__body"><div class="mk__nav"><b></b><i></i><i></i><i></i><u></u></div><div class="mk__hero"><div>${lines(3, ' mk__l--h')}<span class="mk__btn"></span></div><div class="mk__pic"></div></div><div class="mk__cards"><div></div><div></div><div></div></div></div>`,
+    shop: `${chrome('tienda.com/productos')}<div class="mk__body"><div class="mk__nav"><b></b><i></i><i></i><u class="mk__cart" data-n="3"></u></div><div class="mk__grid">${Array.from({ length: 6 }, (_, n) => `<div class="mk__prod" style="--d:${n * 0.12}s"><span></span><i class="mk__l" style="--w:70%"></i><em></em></div>`).join('')}</div></div>`,
+    catalog: `<div class="mk__phone"><div class="mk__notch"></div><div class="mk__body"><div class="mk__nav mk__nav--sm"><b></b><u></u></div><div class="mk__grid mk__grid--2">${Array.from({ length: 4 }, (_, n) => `<div class="mk__prod" style="--d:${n * 0.15}s"><span></span><i class="mk__l" style="--w:80%"></i></div>`).join('')}</div><span class="mk__wa">WhatsApp</span></div></div>`,
+    landing: `${chrome('oferta.tuempresa.com')}<div class="mk__body mk__body--center"><span class="mk__tag"></span>${lines(2, ' mk__l--h mk__l--c')}${lines(1, ' mk__l--c')}<span class="mk__btn mk__btn--pulse"></span><div class="mk__form"><i></i><i></i><span></span></div><div class="mk__logos"><i></i><i></i><i></i><i></i></div></div>`,
+    crm: `<div class="mk__app"><aside><b></b><i></i><i></i><i></i><i></i></aside><div class="mk__body"><div class="mk__kanban">${['Nuevo', 'Propuesta', 'Ganado'].map((col, c) => `<div class="mk__col"><small>${col}</small>${Array.from({ length: 3 - (c === 2 ? 1 : 0) }, (_, n) => `<div class="mk__deal${c === 1 && n === 0 ? ' mk__deal--move' : ''}"><i class="mk__l" style="--w:${70 - n * 12}%"></i><em></em></div>`).join('')}</div>`).join('')}</div></div></div>`,
+    erp: `<div class="mk__app"><aside><b></b><i></i><i></i><i></i><i></i></aside><div class="mk__body"><div class="mk__kpis"><div><small></small><b></b></div><div><small></small><b></b></div><div><small></small><b></b></div></div><div class="mk__chart">${[46, 70, 52, 84, 63, 92, 76].map((h, n) => `<span style="--h:${h}%;--d:${n * 0.08}s"></span>`).join('')}</div><div class="mk__table">${Array.from({ length: 3 }, () => `<div><i></i><i></i><i></i></div>`).join('')}</div></div></div>`,
+    app: `<div class="mk__phone mk__phone--app"><div class="mk__notch"></div><div class="mk__body"><div class="mk__user"><span></span><div>${lines(2)}</div></div><div class="mk__list">${Array.from({ length: 3 }, (_, n) => `<div><span></span><i class="mk__l" style="--w:${78 - n * 14}%"></i><em class="${n === 0 ? 'is-on' : ''}"></em></div>`).join('')}</div><div class="mk__tabs"><i></i><i></i><i></i><i></i></div></div><div class="mk__toast">Nueva reserva ✓</div></div>`,
+  }[k];
+  return `<div class="mk mk--${k}" aria-hidden="true"${label ? ` data-label="${esc(label)}"` : ''}>${inner}</div>`;
+}
+const svcMock = (s) => s.mock || ({ 'tiendas-en-linea': 'shop', 'catalogos-digitales': 'catalog', 'landing-pages': 'landing', crm: 'crm', erp: 'erp', 'web-apps': 'app' })[s.slug] || 'web';
+const quoteHref = (x, s) => `${x.r}cotizador.html${s && s.quoteKey ? `?servicio=${encodeURIComponent(s.quoteKey)}` : ''}`;
+
+/* Formulario de proyecto (contacto y bloque «¿Lo conversamos?») */
+function projectForm(x, { sent = false, title, hint } = {}) {
+  const F = x.S.contactForm || {};
+  const S = x.S;
+  const options = (x.C.services || []).map((s) => `<option value="${esc(s.slug)}">${esc(s.short || s.title)}</option>`).join('');
+  return `<form class="form" id="project-form" method="post" action="/api/contact" novalidate data-reveal data-email="${esc(S.email)}" data-wa="${esc(String(S.whatsapp || '').replace(/\D/g, ''))}" data-success="${esc(F.success)}">
+      <h3 class="form__title">${esc(title || F.title)}</h3>
+      <p class="form__hint">${esc(hint || F.hint)}</p>
+      <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="field"><input id="f-name" name="name" type="text" autocomplete="name" required placeholder=" " maxlength="120"><label for="f-name">Nombre completo *</label></div>
+      <div class="field"><input id="f-company" name="company" type="text" autocomplete="organization" placeholder=" " maxlength="120"><label for="f-company">Empresa</label></div>
+      <div class="field"><input id="f-email" name="email" type="email" autocomplete="email" required placeholder=" " maxlength="160"><label for="f-email">Correo electrónico *</label></div>
+      <div class="field"><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder=" " maxlength="40"><label for="f-phone">Teléfono / WhatsApp</label></div>
+      <div class="field field--select"><select id="service" name="service"><option value="">¿Qué necesitas?</option>${options}<option value="orientacion">${esc(F.orientationLabel || 'Necesito orientación')}</option></select><label for="service">Solución de interés</label></div>
+      <div class="field"><textarea id="f-msg" name="message" rows="4" required placeholder=" " maxlength="3000"></textarea><label for="f-msg">Cuéntanos tu proyecto: objetivo, plazos, presupuesto *</label></div>
+      <label class="check"><input type="checkbox" name="privacy" required><span>He leído la <a href="${x.r}privacidad.html">política de privacidad</a> y acepto que mis datos sean tratados para atender esta solicitud. *</span></label>
+      <div class="form__actions">
+        <button class="btn btn--primary" type="submit" data-send="api" data-magnetic><span class="btn__label"><span data-text="${esc(F.sendLabel)}">${esc(F.sendLabel)}</span></span><span class="btn__icon">${ARROW}</span></button>
+        <button class="btn btn--ghost" type="submit" data-send="whatsapp" data-magnetic><span class="btn__label"><span data-text="${esc(F.waLabel)}">${esc(F.waLabel)}</span></span><span class="btn__icon">${ARROW}</span></button>
+      </div>
+      <p class="form__feedback${sent ? ' is-success' : ''}" id="form-feedback" role="status" aria-live="polite">${sent ? esc(F.success) : ''}</p>
+      <p class="form__hint">${esc(F.privacyNote)}</p>
+    </form>`;
+}
+
+const WEB_SECTIONS = {
+  /* Portada de ventas: 3 variantes visuales (dispositivos, mosaico, tipográfica) */
+  webhero(x, s, i) {
+    const svcs = (x.C.services || []).filter((v) => v && v.slug);
+    const words = (s.words || []).filter(Boolean).length ? s.words.filter(Boolean) : svcs.map((v) => v.short || v.title);
+    const variant = ['devices', 'mosaic', 'type'].includes(s.variant) ? s.variant : 'devices';
+    const rot = `<span class="wh__rot" data-rotator data-interval="${num(s.interval, 2.6, 1.2, 8) * 1000}">${words.map((w, k) => `<span class="wh__word${k === 0 ? ' is-active' : ''}">${esc(w)}</span>`).join('')}</span>`;
+    const ctas = `<div class="wh__ctas">${btn(x, s.ctaHref || 'cotizador.html', s.ctaLabel || 'Cotiza tu proyecto')}${s.ctaHref2 || s.ctaLabel2 ? `<a class="btn btn--ghost" href="${s.ctaHref2 === 'whatsapp' ? esc(x.wa(s.waMessage || '')) : link(x.r, s.ctaHref2 || 'contacto.html')}"${s.ctaHref2 === 'whatsapp' ? ' target="_blank" rel="noopener noreferrer"' : ''} data-magnetic><span class="btn__label"><span data-text="${esc(s.ctaLabel2 || 'Hablemos')}">${esc(s.ctaLabel2 || 'Hablemos')}</span></span><span class="btn__icon">${ARROW}</span></a>` : ''}</div>`;
+    const trust = (s.trust || []).filter(Boolean).length ? `<ul class="wh__trust">${s.trust.filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+    const kinds = svcs.map(svcMock);
+    let visual = '';
+    if (variant === 'devices') {
+      visual = `<div class="wh__stage" data-rotator-stage>${svcs.map((v, k) => `<div class="wh__screen${k === 0 ? ' is-active' : ''}">${mock(kinds[k])}</div>`).join('')}<div class="wh__float wh__float--a">${mock('catalog')}</div><div class="wh__chip wh__chip--b"><b>+</b> ${esc(s.chipText || 'Nueva cotización recibida')}</div></div>`;
+    } else if (variant === 'mosaic') {
+      visual = `<div class="wh__mosaic">${svcs.slice(0, 7).map((v, k) => `<a class="wh__tile wh__tile--${k}" href="${quoteHref(x, v)}" data-cursor="Cotizar">${mock(kinds[k])}<span>${esc(v.short || v.title)}</span></a>`).join('')}</div>`;
+    } else {
+      visual = `<ul class="wh__pills">${svcs.map((v) => `<li><a href="${quoteHref(x, v)}">${esc(v.short || v.title)} ${ARROW}</a></li>`).join('')}</ul>`;
+    }
+    return `<section class="wh wh--${variant}"${s.id ? ` id="${esc(s.id)}"` : ''} data-theme="dark"${sec(x, i)}>
+  ${s.h1 !== false ? `<h1 class="sr-only">${esc((x.C.home || {}).h1 || x.S.siteName)}</h1>` : ''}
+  <div class="wh__glow" aria-hidden="true"></div>
+  <div class="wrap wh__grid">
+    <div class="wh__copy">
+      ${s.kicker ? `<p class="wh__kicker"><span></span>${esc(s.kicker)}</p>` : ''}
+      <h2 class="wh__title">${rich(s.title || '')} ${rot}</h2>
+      ${s.text ? `<p class="wh__text">${esc(s.text)}</p>` : ''}
+      ${ctas}
+      ${trust}
+    </div>
+    <div class="wh__visual">${visual}</div>
+  </div>
+</section>`;
+  },
+
+  /* «¿Qué necesitas?»: tarjetas de soluciones con ilustración, puntos y botón para cotizar */
+  solutions(x, s, i) {
+    const svcs = (x.C.services || []).filter((v) => v && v.slug);
+    return `<section class="section sol"${s.id ? ` id="${esc(s.id)}"` : ''} data-theme="${s.theme || 'light'}"${sec(x, i)}>
+  <div class="wrap">
+    <div class="shead">
+      <div>${eyebrow(s.eyebrow, s.num)}<h2 class="shead__title" data-split>${rich(s.title)}</h2></div>
+      <div class="shead__side">${s.text ? `<p data-reveal>${esc(s.text)}</p>` : ''}${s.helpLabel ? `<a class="tlink" href="${esc(x.wa(s.helpMessage || 'Hola, no sé qué solución necesito. ¿Me orientan?'))}" target="_blank" rel="noopener noreferrer"><span>${esc(s.helpLabel)}</span>${ARROW}</a>` : ''}</div>
+    </div>
+    <div class="sol__grid">
+      ${svcs.map((v, k) => `<article class="sol__card" data-reveal>
+        <a class="sol__media" href="${x.r}servicios/${esc(v.slug)}.html" tabindex="-1" aria-hidden="true">${mock(svcMock(v))}</a>
+        <div class="sol__body">
+          <p class="sol__num">${pad(k + 1)}${v.badge ? ` · <span>${esc(v.badge)}</span>` : ''}</p>
+          <h3 class="sol__title"><a href="${x.r}servicios/${esc(v.slug)}.html">${esc(v.short || v.title)}</a></h3>
+          <p class="sol__desc">${esc(v.outcome || v.desc)}</p>
+          ${(v.points || []).length ? `<ul class="sol__points">${v.points.slice(0, 3).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+          <div class="sol__actions"><a class="btn btn--dark btn--sm" href="${quoteHref(x, v)}"><span class="btn__label"><span data-text="${esc(s.quoteLabel || 'Cotizar')}">${esc(s.quoteLabel || 'Cotizar')}</span></span><span class="btn__icon">${ARROW}</span></a><a class="tlink" href="${x.r}servicios/${esc(v.slug)}.html"><span>${esc(s.moreLabel || 'Ver detalles')}</span>${ARROW}</a></div>
+        </div>
+      </article>`).join('\n      ')}
+    </div>
+  </div>
+</section>`;
+  },
+
+  /* «¿Lo conversamos 30 minutos?»: invitación directa con canales y formulario */
+  talk(x, s, i) {
+    const S = x.S;
+    return `<section class="talk"${s.id ? ` id="${esc(s.id)}"` : ''} data-theme="dark"${sec(x, i)}>
+  <div class="talk__arc" aria-hidden="true"></div>
+  <div class="wrap talk__grid">
+    <div class="talk__copy">
+      ${eyebrow(s.eyebrow, s.num)}
+      <h2 class="talk__title" data-split>${rich(s.title)}</h2>
+      ${s.text ? `<p class="talk__text" data-reveal>${esc(s.text)}</p>` : ''}
+      ${(s.points || []).filter(Boolean).length ? `<ul class="talk__points" data-reveal>${s.points.filter(Boolean).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+      <div class="talk__channels" data-reveal>
+        <a class="btn" href="${esc(x.wa(s.waMessage || ''))}" target="_blank" rel="noopener noreferrer" data-magnetic><span class="btn__label"><span data-text="${esc(s.waLabel || 'Escríbenos por WhatsApp')}">${esc(s.waLabel || 'Escríbenos por WhatsApp')}</span></span><span class="btn__icon">${ARROW}</span></a>
+        <a class="tlink" href="${x.r}cotizador.html"><span>${esc(s.quoteLabel || 'Prefiero cotizar en línea')}</span>${ARROW}</a>
+      </div>
+      <p class="talk__direct" data-reveal>${S.phoneDisplay ? `<a href="tel:+${esc(String(S.whatsapp || '').replace(/\D/g, ''))}">${esc(S.phoneDisplay)}</a>` : ''}${S.email ? `<a href="mailto:${esc(S.email)}">${esc(S.email)}</a>` : ''}</p>
+    </div>
+    ${s.showForm === false ? '' : `<div class="talk__form">${projectForm(x, { title: s.formTitle, hint: s.formHint })}</div>`}
+  </div>
+</section>`;
+  },
+};
+
 const SECTIONS = {
   hero(x, s, i) {
     const slides = (s.slides || []).filter((sl) => sl && (sl.title || sl.image));
@@ -619,6 +746,7 @@ const SECTIONS = {
   },
 };
 SECTIONS.projects = (x, s, i) => projectsSection(x, s, i);
+Object.assign(SECTIONS, WEB_SECTIONS);
 export const SECTION_TYPES = Object.keys(SECTIONS);
 
 function renderSections(x, sections) {
@@ -653,7 +781,7 @@ function pageServicios(x) {
           <span class="slist__num">${pad(k + 1)}</span>
           <span class="slist__title"><span>${esc(s.title)}</span></span>
           <span class="slist__desc">${esc(s.desc)}</span>
-          <span class="slist__img">${img(r, s.visual, { alt: '', sizes: '240px' })}</span>
+          <span class="slist__img${s.mock || s.quoteKey ? ' slist__img--mock' : ''}">${s.mock || s.quoteKey ? mock(svcMock(s)) : img(r, s.visual, { alt: '', sizes: '240px' })}</span>
           <span class="slist__go">${ARROW}</span>
         </a>
       </li>`).join('\n      ')}
@@ -663,7 +791,7 @@ function pageServicios(x) {
 ${P.statement ? `<section class="section section--statement" data-theme="dark">
   <div class="wrap">
     <h2 class="statement" data-scrub-words>${esc(P.statement)}</h2>
-    <div class="statement__foot" data-reveal>${tlink(x, 'universo-creativo.html', P.statementLink)}</div>
+    <div class="statement__foot" data-reveal>${tlink(x, 'cotizador.html', P.statementLink)}</div>
   </div>
 </section>` : ''}
 ${ctaBand(x)}`;
@@ -681,7 +809,8 @@ function pageService(x, s, i) {
     kicker: `${P.kicker} ${pad(i + 1)} / ${pad(list.length)}`,
     crumbs: [[`${r}servicios.html`, plain(x.C.pages.servicios.seoTitle)], [null, s.short]],
     title: s.title, lead: s.lead, image: s.heroImage || s.visual, alt: `Exploración visual de ${s.short}`,
-    actions: `${btn(x, `contacto.html?servicio=${s.slug}`, P.requestLabel)}${tlink(x, '#capacidades', P.capsLink)}`,
+    visual: s.heroImage ? '' : s.mock || s.quoteKey ? mock(svcMock(s)) : '',
+    actions: `${s.quoteKey ? btn(x, `cotizador.html?servicio=${encodeURIComponent(s.quoteKey)}`, P.requestLabel) : btn(x, `contacto.html?servicio=${s.slug}`, P.requestLabel)}${tlink(x, s.quoteKey ? `contacto.html?servicio=${s.slug}` : '#capacidades', s.quoteKey ? P.askLabel || 'Prefiero conversarlo' : P.capsLink)}`,
   })}
 ${(s.intro || []).length ? `<section class="section" data-theme="light">
   <div class="wrap intro">
@@ -716,7 +845,7 @@ ${s.value && s.value.title ? `<section class="section" data-theme="light">
       <h2 class="shead__title" data-split>${rich(s.value.title)}</h2>
       <p data-reveal>${esc(s.value.text)}</p>
       <p class="note" data-reveal>${esc(P.valueNote)}</p>
-      ${tlink(x, 'universo-creativo.html', P.valueLink)}
+      ${tlink(x, P.valueHref || 'universo-creativo.html', P.valueLink)}
     </div>
   </div>
 </section>` : ''}
@@ -993,24 +1122,7 @@ function pageContacto(x) {
       </div>
       ${P.note ? `<p class="note" data-reveal>${esc(P.note)}</p>` : ''}
     </div>
-    <form class="form" id="project-form" method="post" action="/api/contact" novalidate data-reveal data-email="${esc(S.email)}" data-wa="${esc(String(S.whatsapp || '').replace(/\D/g, ''))}" data-success="${esc(F.success)}">
-      <h3 class="form__title">${esc(F.title)}</h3>
-      <p class="form__hint">${esc(F.hint)}</p>
-      <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div>
-      <div class="field"><input id="f-name" name="name" type="text" autocomplete="name" required placeholder=" " maxlength="120"><label for="f-name">Nombre completo *</label></div>
-      <div class="field"><input id="f-company" name="company" type="text" autocomplete="organization" placeholder=" " maxlength="120"><label for="f-company">Empresa</label></div>
-      <div class="field"><input id="f-email" name="email" type="email" autocomplete="email" required placeholder=" " maxlength="160"><label for="f-email">Correo electrónico *</label></div>
-      <div class="field"><input id="f-phone" name="phone" type="tel" autocomplete="tel" placeholder=" " maxlength="40"><label for="f-phone">Teléfono / WhatsApp</label></div>
-      <div class="field field--select"><select id="service" name="service"><option value="">Selecciona un servicio</option>${options}<option value="orientacion">${esc(F.orientationLabel || 'Necesito orientación')}</option></select><label for="service">Servicio de interés</label></div>
-      <div class="field"><textarea id="f-msg" name="message" rows="5" required placeholder=" " maxlength="3000"></textarea><label for="f-msg">Cuéntanos tu proyecto *</label></div>
-      <label class="check"><input type="checkbox" name="privacy" required><span>He leído la <a href="privacidad.html">política de privacidad</a> y acepto que mis datos sean tratados para atender esta solicitud. *</span></label>
-      <div class="form__actions">
-        <button class="btn btn--primary" type="submit" data-send="api" data-magnetic><span class="btn__label"><span data-text="${esc(F.sendLabel)}">${esc(F.sendLabel)}</span></span><span class="btn__icon">${ARROW}</span></button>
-        <button class="btn btn--ghost" type="submit" data-send="whatsapp" data-magnetic><span class="btn__label"><span data-text="${esc(F.waLabel)}">${esc(F.waLabel)}</span></span><span class="btn__icon">${ARROW}</span></button>
-      </div>
-      <p class="form__feedback${sent ? ' is-success' : ''}" id="form-feedback" role="status" aria-live="polite">${sent ? esc(F.success) : ''}</p>
-      <p class="form__hint">${esc(F.privacyNote)}</p>
-    </form>
+    ${projectForm(x, { sent })}
   </div>
 </section>`;
   return layout(x, { title: P.seoTitle, desc: P.seoDescription, body });
@@ -1200,8 +1312,11 @@ function pageCotizador(x) {
       </div>`;
   };
   /* La configuración (sin datos internos) viaja al navegador para calcular en vivo */
-  const pub = { ...Q, notify: undefined, email: undefined, steps };
-  const texts = { stepLabel: P.stepLabel, requiredText: P.requiredText, successTitle: P.successTitle, successSent: P.successSent, successNoMail: P.successNoMail, printLabel: P.printLabel, restartLabel: P.restartLabel, sideEmpty: P.sideEmpty, talkLabel: P.talkLabel };
+  /* Sin estimación en pantalla, los precios no viajan al navegador: solo llegan por correo */
+  const hidePrices = Q.showLive === false && Q.showResultPrice === false;
+  const pubSteps = hidePrices ? steps.map((st) => ({ ...st, questions: (st.questions || []).map((q) => ({ ...q, options: (q.options || []).map((o) => ({ key: o.key, label: o.label, desc: o.desc, enabled: o.enabled })) })) })) : steps;
+  const pub = { ...Q, notify: undefined, email: undefined, steps: pubSteps, minTotal: hidePrices ? undefined : Q.minTotal };
+  const texts = { stepLabel: P.stepLabel, requiredText: P.requiredText, successTitle: P.successTitle, successSent: P.successSent, successNoMail: P.successNoMail, printLabel: P.printLabel, restartLabel: P.restartLabel, sideEmpty: P.sideEmpty, talkLabel: P.talkLabel, summaryTitle: P.summaryTitle, nextTitle: P.nextTitle, nextSteps: P.nextSteps };
   const body = `${pageHero(x, { kicker: P.kicker, crumbs: [[null, plain(P.seoTitle || 'Cotizador')]], title: P.title, lead: P.lead, actions: (P.badges || []).length ? `<ul class="qz-badges">${P.badges.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>` : '' })}
 <section class="section section--flush-top qz-page" data-theme="light">
   <div class="wrap qz" data-quote data-api="${x.opts.api === false ? '0' : '1'}" data-brand="${esc(S.siteName || '')}" data-contact="${esc([S.email, S.phoneDisplay, x.opts.siteUrl].filter(Boolean).join(' · '))}" data-logo="${esc(imgSrc(x.r, (S.logo || {}).isotipo || (S.logo || {}).main || ''))}" data-wa="${esc(String(S.whatsapp || '').replace(/\D/g, ''))}">
@@ -1241,6 +1356,7 @@ function pageCotizador(x) {
       <noscript><p class="note">${esc(P.noscript || '')} <a href="${x.r}contacto.html">Contacto</a></p></noscript>
     </div>
     <aside class="qz-side" aria-label="${esc(P.sideTitle || 'Tu estimación')}">
+      ${Q.showLive === false && (P.howSteps || []).length ? `<div class="qz-card qz-card--how"><p class="qz-card__k">${esc(P.howTitle || 'Cómo funciona')}</p><ol class="qz-how">${P.howSteps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
       <div class="qz-card" data-quote-summary${Q.showLive === false ? ' hidden' : ''}>
         <p class="qz-card__k">${esc(P.sideTitle || 'Tu estimación')}</p>
         <p class="qz-card__price is-empty" data-quote-price aria-live="polite">${esc(P.sideEmpty || '')}</p>

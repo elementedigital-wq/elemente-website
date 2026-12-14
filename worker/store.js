@@ -122,6 +122,8 @@ export class CmsStore extends DurableObject {
     for (const key of ['content:published', 'content:draft']) {
       const rec = this.getKV(key);
       if (rec && Number((rec.content.meta || {}).rev || 2) < Number(DEFAULT_CONTENT.meta.rev || 2)) {
+        /* copia de seguridad del sitio publicado antes de cada actualización de contenido */
+        if (key === 'content:published') this.sql.exec('INSERT INTO revisions (created,author,note,version,content) VALUES (?,?,?,?,?)', now(), 'sistema', `Copia automática antes de actualizar el contenido a la versión ${DEFAULT_CONTENT.meta.rev}`, rec.version || 0, JSON.stringify(rec.content));
         upgradeContent(rec.content, DEFAULT_CONTENT);
         this.setKV(key, rec);
       }

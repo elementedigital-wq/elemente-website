@@ -18,6 +18,31 @@ const ANCHOR = T('id', 'Ancla (ID)', 'Permite enlazar a esta sección con #ancla
 
 /* ---------- secciones del constructor ---------- */
 export const SECTION_DEFS = {
+  webhero: {
+    label: 'Portada de ventas', icon: 'rocket', desc: 'Titular con palabra que rota (tus soluciones), dos botones, sellos de confianza e ilustración. Tres estilos visuales.',
+    fields: [
+      SEL('variant', 'Estilo visual', [['devices', 'Dispositivos: ilustración que cambia con cada solución'], ['mosaic', 'Mosaico: todas las soluciones a la vista'], ['type', 'Tipográfico: titular gigante y botones de soluciones']]),
+      T('kicker', 'Etiqueta superior', 'Ej.: Respuesta en menos de 24 horas'),
+      TI('title', 'Titular (antes de la palabra que rota)'),
+      { key: 'words', label: 'Palabras que rotan', type: 'strings', addLabel: 'Añadir palabra', help: 'Vacío = los nombres cortos de tus servicios, en orden.' },
+      NUM('interval', 'Segundos por palabra', 1.2, 8, 0.2, '', 's'),
+      TA('text', 'Texto'),
+      T('ctaLabel', 'Botón principal'), LINK('ctaHref', 'Enlace del botón principal'),
+      T('ctaLabel2', 'Botón secundario'), T('ctaHref2', 'Enlace del botón secundario', 'Escribe «whatsapp» para abrir WhatsApp con el mensaje de abajo.'), TA('waMessage', 'Mensaje de WhatsApp'),
+      { key: 'trust', label: 'Sellos de confianza', type: 'strings', addLabel: 'Añadir sello' },
+      T('chipText', 'Aviso flotante (estilo Dispositivos)'), ANCHOR],
+    defaults: () => ({ type: 'webhero', variant: 'devices', kicker: 'Cotización gratis en 2 minutos', title: 'Creamos', words: [], text: 'Texto de apoyo.', ctaLabel: 'Cotiza tu proyecto', ctaHref: 'cotizador.html', ctaLabel2: 'Hablemos por WhatsApp', ctaHref2: 'whatsapp', trust: ['Diseño a medida', 'Respuesta en 24 h'] }),
+  },
+  solutions: {
+    label: 'Soluciones (¿Qué necesitas?)', icon: 'grid', desc: 'Tarjetas de tus servicios con ilustración, beneficios y botón «Cotizar». Se editan en Contenido → Servicios.',
+    fields: [THEME, NUMBER, EYEBROW, TI('title'), TA('text', 'Texto lateral'), T('quoteLabel', 'Texto del botón Cotizar'), T('moreLabel', 'Texto del enlace a detalles'), T('helpLabel', 'Enlace «¿No sabes cuál?» (WhatsApp)'), TA('helpMessage', 'Mensaje de WhatsApp de ayuda'), ANCHOR],
+    defaults: () => ({ type: 'solutions', theme: 'light', eyebrow: '¿Qué necesitas?', title: 'Soluciones que *venden por ti.*', quoteLabel: 'Cotizar', moreLabel: 'Ver detalles' }),
+  },
+  talk: {
+    label: '¿Lo conversamos? (contacto)', icon: 'chat', desc: 'Invitación a conversar con WhatsApp, correo, teléfono y formulario de proyecto.',
+    fields: [NUMBER, EYEBROW, TI('title'), TA('text', 'Texto'), { key: 'points', label: 'Beneficios', type: 'strings', addLabel: 'Añadir beneficio' }, T('waLabel', 'Botón de WhatsApp'), TA('waMessage', 'Mensaje de WhatsApp'), T('quoteLabel', 'Enlace al cotizador'), TOG('showForm', 'Mostrar formulario'), T('formTitle', 'Título del formulario'), T('formHint', 'Texto del formulario'), ANCHOR],
+    defaults: () => ({ type: 'talk', eyebrow: 'Hablemos', title: '¿Lo conversamos *30 minutos?*', points: ['Diagnóstico gratuito'], showForm: true }),
+  },
   hero: {
     label: 'Slider principal', icon: 'layers', desc: 'Diapositivas a pantalla completa con transición WebGL y textos animados.',
     fields: [
@@ -173,6 +198,7 @@ export const COLLECTIONS = {
     label: 'Servicios', singular: 'servicio', icon: 'briefcase', route: (it) => `servicios/${it.slug}.html`, titleKey: 'title', thumbKey: 'visual', subKey: 'short',
     groups: [
       { title: 'Identidad del servicio', fields: [T('title', 'Nombre completo'), T('short', 'Nombre corto', 'Se usa en menús y enlaces.'), { key: 'slug', label: 'URL', type: 'slug', prefix: 'servicios/' }, TA('desc', 'Resumen', 'Aparece en listados y tarjetas.'), TA('lead', 'Introducción del encabezado')] },
+      { title: 'Venta y cotización', fields: [TA('outcome', 'Beneficio principal', 'Frase corta orientada al resultado (tarjetas de la portada).'), { key: 'points', label: 'Tres beneficios', type: 'strings', addLabel: 'Añadir beneficio' }, T('badge', 'Etiqueta (opcional)', 'Ej.: Más pedido'), T('quoteKey', 'Opción en el cotizador', 'Identificador de la opción del primer paso del cotizador (ej.: tienda). Con él, «Cotizar» abre el cotizador con este servicio marcado.', { short: true }), SEL('mock', 'Ilustración', [['', 'Automática'], ['web', 'Sitio web'], ['shop', 'Tienda en línea'], ['catalog', 'Catálogo en el celular'], ['landing', 'Landing page'], ['crm', 'CRM (embudo)'], ['erp', 'ERP (tablero)'], ['app', 'Web app']])] },
       { title: 'Imágenes', fields: [IMG('visual', 'Imagen principal'), IMG('heroImage', 'Imagen del encabezado (opcional)'), IMG('valueImage', 'Imagen de “Valor para tu marca” (opcional)')] },
       { title: 'Contenido', fields: [TI('introTitle', 'Título del enfoque (opcional)'), { key: 'intro', label: 'Párrafos del enfoque', type: 'strings', multiline: true }, { key: 'caps', label: 'Capacidades', type: 'strings', addLabel: 'Añadir capacidad' }, { key: 'deliverables', label: 'Entregables', type: 'strings', addLabel: 'Añadir entregable' }, { key: 'steps', label: 'Pasos del proceso', type: 'strings', addLabel: 'Añadir paso' }, { key: 'value', label: 'Valor para tu marca', type: 'group', fields: [T('title', 'Título'), TA('text', 'Texto')] }, FAQ, { key: 'related', label: 'Servicios relacionados', type: 'services' }] },
       { title: 'SEO', fields: SEO },
@@ -264,6 +290,8 @@ export const QUOTE_GROUPS = [
     AMT('depositPct', 'Anticipo sugerido (%)', '', { min: 0, max: 100, unit: '%' }),
     AMT('validityDays', 'Validez de la cotización (días)', '', { min: 1, max: 365 }),
     TOG('showLive', 'Mostrar la estimación en vivo mientras se responde'),
+    TOG('showResultPrice', 'Mostrar el precio al terminar', 'Desactivado: el cliente solo ve la confirmación y recibe los precios por correo (los precios tampoco viajan a la página).'),
+    T('preselectQuestion', 'Pregunta que se marca desde los botones «Cotizar»', 'Identificador de la pregunta de soluciones (ej.: soluciones). Los botones de la portada abren el cotizador con la solución marcada.', { short: true }),
     TOG('showOptionPrices', 'Mostrar el precio junto a cada opción', 'Desactivado (recomendado), el cliente ve solo el total.'),
     T('includedLabel', 'Texto para opciones sin costo', 'Ej.: Incluido', { short: true }),
   ] },
@@ -297,8 +325,8 @@ export const PAGES = {
     { title: 'Encabezado', fields: [T('kicker', 'Antetítulo'), TI('title', 'Titular'), TA('lead', 'Introducción'), { key: 'badges', label: 'Etiquetas destacadas', type: 'strings', addLabel: 'Añadir etiqueta' }] },
     { title: 'Pasos y botones', fields: [T('stepLabel', 'Texto «Paso {n} de {total}»'), T('prevLabel', 'Botón «Paso anterior»'), T('nextLabel', 'Botón «Siguiente paso»'), T('requiredText', 'Aviso si falta responder')] },
     { title: 'Último paso: datos de contacto', fields: [T('contactTitle', 'Título'), T('contactSubtitle', 'Subtítulo'), TA('contactLead', 'Texto'), T('submitLabel', 'Botón de envío'), TA('consentText', 'Texto de aceptación de privacidad')] },
-    { title: 'Panel lateral', fields: [T('sideTitle', 'Título de la estimación'), TA('sideEmpty', 'Texto antes de elegir'), TA('sideNote', 'Nota bajo el precio'), T('includesTitle', 'Título «Qué incluye»'), { key: 'includes', label: 'Qué incluye', type: 'strings', addLabel: 'Añadir punto' }, T('talkTitle', 'Título «¿Prefieres conversarlo?»'), TA('talkText', 'Texto'), T('talkLabel', 'Botón de WhatsApp')] },
-    { title: 'Resultado', fields: [T('successTitle', 'Título ({nombre})'), TA('successSent', 'Texto si se envió el correo ({email})'), TA('successNoMail', 'Texto si no se envió el correo'), T('printLabel', 'Botón «Descargar PDF»'), T('restartLabel', 'Botón «Nueva cotización»'), TA('noscript', 'Aviso sin JavaScript')] },
+    { title: 'Panel lateral', fields: [T('howTitle', 'Título «Cómo funciona»'), { key: 'howSteps', label: 'Pasos de «Cómo funciona»', type: 'strings', addLabel: 'Añadir paso' }, T('sideTitle', 'Título de la estimación'), TA('sideEmpty', 'Texto antes de elegir'), TA('sideNote', 'Nota bajo el precio'), T('includesTitle', 'Título «Qué incluye»'), { key: 'includes', label: 'Qué incluye', type: 'strings', addLabel: 'Añadir punto' }, T('talkTitle', 'Título «¿Prefieres conversarlo?»'), TA('talkText', 'Texto'), T('talkLabel', 'Botón de WhatsApp')] },
+    { title: 'Resultado', fields: [T('summaryTitle', 'Título del resumen'), T('nextTitle', 'Título de próximos pasos'), { key: 'nextSteps', label: 'Próximos pasos', type: 'strings', addLabel: 'Añadir paso' }, T('successTitle', 'Título ({nombre})'), TA('successSent', 'Texto si se envió el correo ({email})'), TA('successNoMail', 'Texto si no se envió el correo'), T('printLabel', 'Botón «Descargar PDF»'), T('restartLabel', 'Botón «Nueva cotización»'), TA('noscript', 'Aviso sin JavaScript')] },
     { title: 'SEO', fields: [T('seoTitle', 'Título SEO / migas'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }] },
   noticias: { label: 'Noticias (radar)', route: 'noticias.html', groups: [{ title: 'Encabezado', fields: [T('kicker', 'Antetítulo'), TI('title', 'Titular'), TA('lead', 'Introducción'), T('searchPlaceholder', 'Texto del buscador')] }, { title: 'Listado', fields: [T('bestTitle', 'Título “Lo mejor de hoy”'), T('talkTitle', 'Título “Se comenta”'), TA('talkLead', 'Texto “Se comenta”'), T('videosTitle', 'Título de videos'), TA('videosLead', 'Texto de videos'), T('trendsLabel', 'Etiqueta «Tendencias»'), T('allLabel', 'Texto “Todo”'), T('moreLabel', 'Botón “Cargar más”'), TA('emptyText', 'Texto sin resultados'), TA('note', 'Nota al pie')] }, { title: 'SEO', fields: [T('seoTitle', 'Título SEO / migas'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }] },
   portafolio: { label: 'Portafolio (micrositio)', route: 'portafolio.html', groups: [{ title: 'Encabezado', fields: [...HERO, T('giant', 'Palabra gigante de fondo'), T('countLabel', 'Texto junto al contador')] }, { title: 'Listado', fields: [SEL('defaultView', 'Vista inicial', [['grid', 'Cuadrícula'], ['list', 'Lista']]), TOG('showFilters', 'Mostrar filtros por categoría'), T('allLabel', 'Texto “Todos”'), T('gridLabel', 'Texto “Cuadrícula”'), T('listLabel', 'Texto “Lista”'), TA('note', 'Nota al pie (opcional)'), TA('emptyText', 'Texto sin proyectos'), { key: 'marquee', label: 'Palabras de la cinta', type: 'strings' }] }, { title: 'Categorías de proyectos', fields: [{ key: 'categories', label: 'Categorías', type: 'list', addLabel: 'Añadir categoría', itemLabel: (c) => c.label || 'Categoría', fields: [T('label', 'Nombre visible'), T('key', 'Clave', 'Sin espacios ni tildes.', { slug: true })], newItem: () => ({ key: 'nueva', label: 'Nueva' }) }] }, { title: 'SEO', fields: [T('seoTitle', 'Título SEO / migas'), TA('seoDescription', 'Descripción SEO', '', { counter: 160 })] }] },

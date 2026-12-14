@@ -1,12 +1,12 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 8
+  "rev": 9
  },
  "settings": {
   "siteName": "Elemente",
   "slogan": "Marketing Visual Inteligente",
-  "description": "Estudio de estrategia visual, diseño creativo, experiencias digitales y tecnología aplicada a las marcas.",
+  "description": "Estudio web en Ecuador: diseñamos y desarrollamos sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps que venden.",
   "email": "elemente.digital@gmail.com",
   "whatsapp": "593984301392",
   "phoneDisplay": "+593 98 430 1392",
@@ -25,7 +25,7 @@
    }
   ],
   "seo": {
-   "titleSuffix": "Elemente — Marketing Visual Inteligente",
+   "titleSuffix": "Elemente — Sitios web, tiendas en línea, CRM y ERP",
    "ogImage": "vision",
    "indexing": true
   },
@@ -40,28 +40,16 @@
   },
   "header": {
    "showCta": true,
-   "ctaLabel": "Hablemos",
-   "ctaHref": "contacto.html",
+   "ctaLabel": "Cotiza tu proyecto",
+   "ctaHref": "cotizador.html",
    "menuLabel": "Menú",
    "closeLabel": "Cerrar"
   },
   "nav": [
    {
-    "label": "Estudio",
-    "href": "nosotros.html",
-    "image": "ideas",
-    "inHeader": true
-   },
-   {
-    "label": "Servicios",
+    "label": "Soluciones",
     "href": "servicios.html",
-    "image": "vision",
-    "inHeader": true
-   },
-   {
-    "label": "Universo",
-    "href": "universo-creativo.html",
-    "image": "branding",
+    "image": "digital",
     "inHeader": true
    },
    {
@@ -71,15 +59,15 @@
     "inHeader": true
    },
    {
-    "label": "Metodología",
+    "label": "Proceso",
     "href": "metodologia.html",
     "image": "process",
     "inHeader": true
    },
    {
-    "label": "Insights",
-    "href": "insights.html",
-    "image": "strategy",
+    "label": "Nosotros",
+    "href": "nosotros.html",
+    "image": "ideas",
     "inHeader": true
    },
    {
@@ -89,44 +77,45 @@
     "inHeader": true
    },
    {
-    "label": "Cotizador",
-    "href": "cotizador.html",
-    "image": "vision",
-    "inHeader": true
-   },
-   {
     "label": "Contacto",
     "href": "contacto.html",
     "image": "stage",
+    "inHeader": true
+   },
+   {
+    "label": "Cotiza tu proyecto",
+    "href": "cotizador.html",
+    "image": "vision",
     "inHeader": false
    }
   ],
   "menu": {
    "showServices": true,
-   "servicesTitle": "11 especialidades",
-   "showMicrosites": true,
+   "servicesTitle": "7 soluciones web",
+   "showMicrosites": false,
    "micrositesTitle": "Micrositios"
   },
   "footer": {
    "kicker": "Tu siguiente paso",
-   "bigLine1": "Hablemos de",
-   "bigLine2": "tu proyecto",
-   "bigHref": "contacto.html",
-   "description": "Estudio de estrategia visual, diseño creativo, experiencias digitales y tecnología aplicada a las marcas.",
+   "bigLine1": "Cotiza tu",
+   "bigLine2": "proyecto",
+   "bigHref": "cotizador.html",
+   "description": "Diseñamos y desarrollamos sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps que venden.",
    "col1": "Explorar",
-   "col2": "Universos",
+   "col2": "Soluciones",
    "col3": "Contacto",
    "copyright": "Elemente · Marketing Visual Inteligente",
-   "marquee": "Marketing Visual Inteligente ✳ Estrategia × Creatividad × Tecnología ✳",
+   "marquee": "Sitios web ✳ Tiendas en línea ✳ Catálogos digitales ✳ Landing pages ✳ CRM ✳ ERP ✳ Web apps ✳",
    "backToTop": "Volver arriba ↑",
-   "showMarquee": true
+   "showMarquee": true,
+   "col2Source": "services"
   },
   "cta": {
-   "kicker": "Iniciemos la conversación",
-   "title": "Tu próximo gran proyecto *comienza con una conversación.*",
-   "text": "Conversemos sobre los desafíos de tu marca y el valor que una solución visual bien pensada puede aportar.",
-   "buttonLabel": "Iniciar proyecto",
-   "href": "contacto.html"
+   "kicker": "Tu siguiente paso",
+   "title": "¿Listo para *vender más en línea?*",
+   "text": "Cotiza tu proyecto en 2 minutos o escríbenos: te orientamos sin costo.",
+   "buttonLabel": "Cotiza tu proyecto",
+   "href": "cotizador.html"
   },
   "comments": {
    "enabled": true,
@@ -143,7 +132,7 @@
    "waLabel": "Enviar por WhatsApp",
    "success": "¡Gracias! Recibimos tu mensaje y te responderemos pronto.",
    "privacyNote": "Tu mensaje se guarda de forma privada para que el equipo de Elemente pueda responderte. También puedes enviarlo por WhatsApp.",
-   "orientationLabel": "Necesito orientación"
+   "orientationLabel": "No sé cuál necesito (oriéntenme)"
   },
   "cookies": {
    "enabled": true,
@@ -217,139 +206,112 @@
   "customCss": ""
  },
  "home": {
-  "seoTitle": "Estrategia visual, diseño y tecnología creativa",
-  "seoDescription": "Diseñamos identidades, experiencias visuales, plataformas digitales y soluciones creativas inteligentes para marcas que buscan diferenciarse.",
-  "h1": "Elemente — Estrategia visual, diseño y tecnología creativa",
+  "seoTitle": "Sitios web, tiendas en línea, CRM y ERP a medida",
+  "seoDescription": "Diseñamos y desarrollamos sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps en Ecuador. Cotiza tu proyecto gratis en 2 minutos.",
+  "h1": "Elemente — Sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps en Ecuador",
   "sections": [
    {
-    "id": "hero",
-    "type": "hero",
+    "id": "inicio",
+    "type": "webhero",
     "enabled": true,
-    "autoplay": 7,
-    "transition": 1.7,
-    "showBadge": true,
-    "badgeText": "Desliza para descubrir · Elemente ·",
-    "showCounter": true,
-    "slides": [
-     {
-      "image": "vision",
-      "label": "Visión",
-      "title": "Convertimos creatividad, estrategia y tecnología en *experiencias de marca.*",
-      "text": "Conectamos lo que tu marca es con todo lo que puede llegar a ser.",
-      "ctaHref": "servicios.html",
-      "ctaLabel": "Explorar soluciones",
-      "linkHref": "universo-creativo.html",
-      "linkLabel": "Nuestro universo"
-     },
-     {
-      "image": "strategy",
-      "label": "Estrategia",
-      "title": "La estrategia correcta cambia la *manera de crecer.*",
-      "text": "Diagnóstico, posicionamiento y dirección para decidir con claridad.",
-      "ctaHref": "servicios/consultoria-estrategica.html",
-      "ctaLabel": "Estrategia de marca",
-      "linkHref": "servicios/branding-identidad.html",
-      "linkLabel": "Branding e identidad"
-     },
-     {
-      "image": "packaging",
-      "label": "Packaging",
-      "title": "Diseñar el empaque es diseñar la *primera experiencia.*",
-      "text": "Diseño gráfico y estructural, preprensa y visualización 3D.",
-      "ctaHref": "micrositios/packaging-studio.html",
-      "ctaLabel": "Packaging Studio",
-      "linkHref": "servicios/packaging-empaques.html",
-      "linkLabel": "Ver servicio"
-     },
-     {
-      "image": "retail",
-      "label": "Retail",
-      "title": "El punto de venta también *cuenta historias.*",
-      "text": "Shopper marketing, exhibidores y espacios comerciales que comunican con intención.",
-      "ctaHref": "micrositios/retail-lab.html",
-      "ctaLabel": "Retail Lab",
-      "linkHref": "servicios/shopper-marketing.html",
-      "linkLabel": "Ver servicio"
-     },
-     {
-      "image": "events",
-      "label": "Espacios",
-      "title": "Una marca puede *convertirse en espacio.*",
-      "text": "Stands, escenografías y experiencias visuales para entornos de exhibición.",
-      "ctaHref": "micrositios/brand-spaces.html",
-      "ctaLabel": "Brand Spaces",
-      "linkHref": "servicios/experiencia-eventos.html",
-      "linkLabel": "Ver servicio"
-     },
-     {
-      "image": "digital",
-      "label": "Digital",
-      "title": "Interfaces que convierten ideas en *productos digitales.*",
-      "text": "Web, e-commerce, apps y prototipos con foco en la experiencia.",
-      "ctaHref": "servicios/desarrollo-web.html",
-      "ctaLabel": "Web y e-commerce",
-      "linkHref": "servicios/diseno-web-apps.html",
-      "linkLabel": "Apps y Web Apps"
-     }
-    ]
+    "variant": "devices",
+    "kicker": "Cotización gratis · respuesta en 24 horas",
+    "title": "Creamos",
+    "words": [
+     "sitios web",
+     "tiendas en línea",
+     "catálogos digitales",
+     "landing pages",
+     "tu CRM",
+     "tu ERP",
+     "web apps"
+    ],
+    "interval": 2.6,
+    "text": "Diseñamos y desarrollamos soluciones web a la medida de tu negocio: rápidas, fáciles de administrar y pensadas para convertir visitas en clientes.",
+    "ctaLabel": "Cotiza tu proyecto",
+    "ctaHref": "cotizador.html",
+    "ctaLabel2": "Hablemos por WhatsApp",
+    "ctaHref2": "whatsapp",
+    "waMessage": "Hola, Elemente. Quiero información para crear un proyecto web.",
+    "trust": [
+     "Cotiza en 2 minutos",
+     "Diseño 100 % a medida",
+     "Tú administras tu contenido",
+     "Soporte cercano en Ecuador"
+    ],
+    "chipText": "Nueva solicitud de cotización"
    },
    {
-    "id": "marquee-1",
+    "id": "cinta",
     "type": "marquee",
     "enabled": true,
     "variant": "hero",
     "direction": 1,
     "words": [
-     "Estrategia",
-     "Branding",
-     "Packaging",
-     "Retail",
-     "Digital",
-     "Inteligencia artificial",
-     "Creative technology",
-     "Espacios de marca"
+     "Sitios web",
+     "Tiendas en línea",
+     "Catálogos digitales",
+     "Landing pages",
+     "CRM",
+     "ERP",
+     "Web apps"
     ]
    },
    {
-    "id": "manifiesto",
-    "type": "manifesto",
+    "id": "soluciones",
+    "type": "solutions",
     "enabled": true,
     "theme": "light",
     "num": "01",
-    "eyebrow": "Nuestro pensamiento",
-    "title": "Pensamiento estratégico. *Expresión extraordinaria.*",
-    "text": "En Elemente entendemos que cada desafío de comunicación representa una oportunidad para construir una solución visual más estratégica. Combinamos análisis, creatividad y criterio técnico para desarrollar experiencias de marca coherentes, funcionales y pensadas para su aplicación real.",
+    "eyebrow": "¿Qué necesitas?",
+    "title": "Elige tu solución. *Nosotros la hacemos realidad.*",
+    "text": "Siete soluciones para vender más, atender mejor y ordenar tu negocio. Cotiza la tuya en 2 minutos o pregúntanos cuál te conviene.",
+    "quoteLabel": "Cotizar",
+    "moreLabel": "Ver detalles",
+    "helpLabel": "¿No sabes cuál necesitas? Pregúntanos",
+    "helpMessage": "Hola, Elemente. No sé qué solución web necesito, ¿me orientan?"
+   },
+   {
+    "id": "por-que",
+    "type": "stats",
+    "enabled": true,
+    "theme": "dark",
+    "eyebrow": "Por qué Elemente",
+    "title": "Hechos para que *tu negocio crezca.*",
+    "items": [
+     {
+      "value": "7",
+      "label": "soluciones web con un solo equipo"
+     },
+     {
+      "value": "2 min",
+      "label": "para cotizar tu proyecto"
+     },
+     {
+      "value": "24 h",
+      "label": "para responder tu solicitud"
+     },
+     {
+      "value": "100 %",
+      "label": "diseño y código a medida"
+     }
+    ]
+   },
+   {
+    "id": "enfoque",
+    "type": "manifesto",
+    "enabled": true,
+    "theme": "light",
+    "num": "02",
+    "eyebrow": "Nuestro enfoque",
+    "title": "Tecnología que vende. *Diseño que convence.*",
+    "text": "No hacemos sitios para que se vean bonitos y se olviden. Diseñamos cada página, tienda o sistema para atraer clientes, facilitar la compra y ahorrarte horas de trabajo. Y tú mantienes el control: editas tus contenidos, ves tus resultados y creces con nosotros.",
     "image": "/assets/images/brand-eye.webp",
     "imageAlt": "Mirada iluminada en azul y turquesa del sistema gráfico de Elemente",
-    "caption": "Una mirada que conecta ideas.",
+    "caption": "Una mirada enfocada en resultados.",
     "pillarsCount": 3,
-    "buttonLabel": "Conoce Elemente",
-    "buttonHref": "nosotros.html"
-   },
-   {
-    "id": "servicios",
-    "type": "divisions",
-    "enabled": true,
-    "theme": "dark",
-    "num": "02",
-    "eyebrow": "Qué hacemos",
-    "title": "Soluciones que conectan *negocio y diseño.*",
-    "text": "Seis divisiones y once especialidades para acompañar a las marcas desde el planteamiento estratégico hasta cada aplicación visual.",
-    "linkLabel": "Todos los servicios",
-    "linkHref": "servicios.html"
-   },
-   {
-    "id": "universo",
-    "type": "explorations",
-    "enabled": true,
-    "theme": "dark",
-    "num": "03",
-    "eyebrow": "Universo creativo",
-    "title": "De la idea a su *aplicación real.*",
-    "note": "Exploraciones originales que muestran nuestras capacidades. No representan clientes ni proyectos ejecutados.",
-    "count": 5,
-    "endLabel": "Ver universo creativo",
-    "endHref": "universo-creativo.html"
+    "buttonLabel": "Cotiza tu proyecto",
+    "buttonHref": "cotizador.html"
    },
    {
     "id": "proyectos",
@@ -357,9 +319,9 @@
     "enabled": true,
     "theme": "dark",
     "num": "",
-    "eyebrow": "Proyectos destacados",
-    "title": "Trabajo que *habla por sí solo.*",
-    "text": "Una selección de casos con su desafío, su solución y sus piezas clave.",
+    "eyebrow": "Portafolio",
+    "title": "Proyectos *que ya están en línea.*",
+    "text": "Una selección de casos con el desafío, la solución y lo que lograron.",
     "count": 3,
     "linkLabel": "Ver portafolio completo",
     "linkHref": "portafolio.html"
@@ -369,122 +331,155 @@
     "type": "steps",
     "enabled": true,
     "theme": "light",
-    "num": "04",
+    "num": "03",
     "eyebrow": "Cómo trabajamos",
-    "title": "De la estrategia a la *experiencia visual.*",
-    "buttonLabel": "Nuestra metodología",
-    "buttonHref": "metodologia.html"
+    "title": "De tu idea *a vender en línea.*",
+    "buttonLabel": "Cotiza tu proyecto",
+    "buttonHref": "cotizador.html"
    },
    {
-    "id": "universos",
-    "type": "microsites",
+    "id": "incluye",
+    "type": "features",
     "enabled": true,
     "theme": "dark",
-    "num": "05",
-    "eyebrow": "Universos especializados",
-    "title": "Una misma visión. *Diferentes contextos.*",
-    "linkLabel": "Entrar al universo"
-   },
-   {
-    "id": "marquee-2",
-    "type": "marquee",
-    "enabled": true,
-    "variant": "outline",
-    "direction": -1,
-    "words": [
-     "Apps y Web Apps",
-     "Creative Technology Lab",
-     "AI Creative Studio",
-     "3D e interacción"
-    ]
-   },
-   {
-    "id": "lab",
-    "type": "lab",
-    "enabled": true,
-    "theme": "dark",
-    "num": "06",
-    "eyebrow": "Innovación con dirección creativa",
-    "title": "Tecnología que amplía *las posibilidades.*",
-    "text": "La tecnología amplía las posibilidades; la dirección creativa mantiene la intención y la coherencia.",
+    "eyebrow": "Sin sorpresas",
+    "title": "Lo que incluye *cada proyecto.*",
+    "text": "Todo lo necesario para que tu solución funcione, crezca y la puedas administrar.",
     "items": [
      {
-      "service": "diseno-web-apps",
-      "image": "digital"
+      "title": "Diseño responsive",
+      "text": "Se ve y funciona perfecto en celulares, tablets y computadoras."
      },
      {
-      "service": "creative-technology",
-      "image": "structure"
+      "title": "Administrador fácil",
+      "text": "Cambias textos, imágenes, productos y precios tú mismo."
      },
      {
-      "service": "ai-creative-studio",
-      "image": "ideas"
+      "title": "SEO y velocidad",
+      "text": "Base técnica optimizada para Google y carga rápida."
+     },
+     {
+      "title": "Seguridad",
+      "text": "Certificado SSL, copias de seguridad y buenas prácticas."
+     },
+     {
+      "title": "Analítica",
+      "text": "Mides visitas, contactos y ventas desde el primer día."
+     },
+     {
+      "title": "Capacitación y soporte",
+      "text": "Te enseñamos a usarlo y te acompañamos después del lanzamiento."
      }
     ]
    },
    {
-    "id": "ideas",
-    "type": "insights",
+    "id": "preguntas",
+    "type": "faq",
     "enabled": true,
     "theme": "light",
-    "num": "07",
-    "eyebrow": "Pensamiento visual",
-    "title": "Ideas para *mirar más allá.*",
-    "linkLabel": "Explorar ideas",
-    "linkHref": "insights.html",
-    "count": 3
+    "num": "04",
+    "eyebrow": "Preguntas frecuentes",
+    "title": "Resolvemos *tus dudas.*",
+    "items": [
+     {
+      "q": "¿Cuánto cuesta un sitio web, una tienda o un sistema?",
+      "a": "Depende del alcance. En nuestro cotizador eliges lo que necesitas y en 2 minutos recibes la cotización detallada en tu correo. Si prefieres, escríbenos por WhatsApp y te orientamos."
+     },
+     {
+      "q": "¿Cuánto tiempo toma?",
+      "a": "Una landing page toma de 1 a 2 semanas, un sitio corporativo de 3 a 5 semanas, una tienda en línea de 4 a 8 semanas y un CRM, ERP o web app se entrega por etapas desde las 6 semanas."
+     },
+     {
+      "q": "¿Podré actualizar el contenido yo mismo?",
+      "a": "Sí. Todos nuestros proyectos incluyen un administrador sencillo y una capacitación para que no dependas de nadie."
+     },
+     {
+      "q": "¿Incluye dominio, hosting y correo?",
+      "a": "Te ayudamos a contratarlos o usamos los que ya tienes. Nuestros planes de mantenimiento incluyen hosting, SSL, copias de seguridad y actualizaciones."
+     },
+     {
+      "q": "¿Cuáles son las formas de pago?",
+      "a": "Trabajamos por etapas: un anticipo para iniciar y el saldo contra entrega. En proyectos grandes dividimos los pagos por módulos."
+     },
+     {
+      "q": "¿Qué diferencia hay entre un CRM y un ERP?",
+      "a": "El CRM organiza a tus clientes y tus ventas; el ERP ordena la operación interna: inventario, compras, facturación y finanzas. Podemos desarrollar uno, otro o ambos conectados."
+     },
+     {
+      "q": "¿Trabajan con empresas fuera de Ecuador?",
+      "a": "Sí. Trabajamos de forma remota con reuniones por videollamada y avances semanales."
+     },
+     {
+      "q": "¿Qué pasa después del lanzamiento?",
+      "a": "Te acompañamos con soporte, mejoras y planes de mantenimiento mensuales para que tu solución siga creciendo."
+     }
+    ]
    },
    {
-    "id": "cta",
-    "type": "cta",
+    "id": "hablemos",
+    "type": "talk",
     "enabled": true,
-    "theme": "light",
-    "useGlobal": true
+    "eyebrow": "Hablemos",
+    "title": "¿Lo conversamos *30 minutos?*",
+    "text": "Cuéntanos tu idea y te orientamos sin costo: qué solución te conviene, cuánto tiempo toma y cuál es la inversión aproximada.",
+    "points": [
+     "Diagnóstico gratuito y sin compromiso",
+     "Respuesta en menos de 24 horas hábiles",
+     "Propuesta clara, por etapas y con precio cerrado"
+    ],
+    "waLabel": "Escríbenos por WhatsApp",
+    "waMessage": "Hola, Elemente. Quiero conversar sobre un proyecto web.",
+    "quoteLabel": "Prefiero cotizar en línea",
+    "showForm": true,
+    "formTitle": "Cuéntanos tu proyecto",
+    "formHint": "Te respondemos en menos de 24 horas hábiles."
    }
   ]
  },
  "pages": {
   "servicios": {
-   "seoTitle": "Servicios",
-   "seoDescription": "Seis divisiones y once especialidades: estrategia, branding, diseño, packaging, retail, web, apps, creative technology, IA y 3D.",
-   "kicker": "6 divisiones / 11 especialidades",
-   "title": "Ideas que evolucionan. *Experiencias que impactan.*",
-   "lead": "Estrategia, creatividad, tecnología y diseño conectados para transformar marcas, productos y negocios.",
-   "image": "vision",
-   "imageAlt": "Lente de cristal atravesada por luz turquesa",
-   "primaryLabel": "Explorar servicios",
-   "secondaryLabel": "Iniciar un proyecto",
-   "divisionsEyebrow": "Nuestro universo",
-   "divisionsTitle": "Seis formas de *conectar ideas.*",
-   "specialtiesEyebrow": "Especialidades",
-   "specialtiesTitle": "Once especialidades. *Una visión conectada.*",
-   "specialtiesText": "Selecciona una especialidad para conocer capacidades, entregables y preguntas frecuentes.",
-   "statement": "Estrategia + Diseño + Inteligencia Artificial + Tecnología. Conectamos disciplinas según el desafío de tu marca.",
-   "statementLink": "Ver exploraciones conceptuales"
+   "seoTitle": "Soluciones web",
+   "seoDescription": "Sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps a medida. Cotiza tu proyecto gratis.",
+   "kicker": "7 soluciones web · 1 solo equipo",
+   "title": "Soluciones web que *hacen crecer tu negocio.*",
+   "lead": "Desde tu primera página hasta el sistema que ordena toda tu empresa: diseñamos, desarrollamos y te acompañamos.",
+   "image": "digital",
+   "imageAlt": "Interfaces digitales con luz turquesa",
+   "primaryLabel": "Ver soluciones",
+   "secondaryLabel": "Hablemos de tu proyecto",
+   "divisionsEyebrow": "¿Qué quieres lograr?",
+   "divisionsTitle": "Cuatro objetivos. *Siete soluciones.*",
+   "specialtiesEyebrow": "Soluciones",
+   "specialtiesTitle": "Elige la tuya y *cotízala en 2 minutos.*",
+   "specialtiesText": "Abre cada solución para ver qué incluye, cómo trabajamos y las preguntas frecuentes.",
+   "statement": "Diseño + tecnología + acompañamiento: todo lo que tu negocio necesita para vender en línea.",
+   "statementLink": "Cotiza tu proyecto"
   },
   "service": {
-   "kicker": "Servicio",
-   "requestLabel": "Solicitar propuesta",
-   "capsLink": "Ver capacidades",
-   "introEyebrow": "Enfoque",
-   "introTitle": "Diseño con una *intención comercial.*",
-   "capsEyebrow": "Capacidades",
-   "capsTitle": "Capacidades y *aplicaciones.*",
-   "capsText": "{n} capacidades que se combinan según el alcance de cada proyecto.",
+   "kicker": "Solución",
+   "requestLabel": "Cotiza este proyecto",
+   "capsLink": "Ver qué incluye",
+   "introEyebrow": "Para qué sirve",
+   "introTitle": "Pensado para *vender y crecer.*",
+   "capsEyebrow": "Qué incluye",
+   "capsTitle": "Funciones y *alcance.*",
+   "capsText": "{n} funciones que combinamos según tu proyecto.",
    "deliverEyebrow": "Entregables",
-   "deliverTitle": "Qué recibe *tu equipo.*",
-   "deliverNote": "Formatos, derechos de uso, revisiones y archivos editables se detallan en la propuesta comercial.",
-   "processEyebrow": "Proceso",
-   "processTitle": "Del desafío *a la solución.*",
-   "processLink": "Conoce nuestra metodología",
-   "valueEyebrow": "Valor para tu marca",
-   "valueNote": "Las imágenes muestran conceptos visuales; no se presentan como resultados comerciales de clientes.",
-   "valueLink": "Ver exploraciones conceptuales",
+   "deliverTitle": "Lo que *recibes.*",
+   "deliverNote": "El alcance exacto, los tiempos y la inversión se detallan en tu cotización.",
+   "processEyebrow": "Cómo lo hacemos",
+   "processTitle": "De la idea *al lanzamiento.*",
+   "processLink": "Ver el proceso completo",
+   "valueEyebrow": "Resultado",
+   "valueNote": "",
+   "valueLink": "Ver portafolio",
    "faqEyebrow": "Preguntas frecuentes",
-   "faqTitle": "Lo que suelen *preguntarnos.*",
-   "relatedTitle": "Servicios que se complementan",
+   "faqTitle": "Lo que *nos preguntan.*",
+   "relatedTitle": "Soluciones relacionadas",
    "prevLabel": "Anterior",
-   "nextLabel": "Siguiente servicio"
+   "nextLabel": "Siguiente",
+   "askLabel": "Prefiero conversarlo",
+   "valueHref": "portafolio.html"
   },
   "universo": {
    "seoTitle": "Universo creativo",
@@ -519,18 +514,18 @@
    "ctaTitle": "Llevemos tu marca *al siguiente nivel.*"
   },
   "nosotros": {
-   "seoTitle": "Estudio",
-   "seoDescription": "Elemente: consultoría estratégica y diseño visual que transforma objetivos empresariales en soluciones creativas coherentes.",
-   "kicker": "Elemente — Estudio creativo",
-   "title": "La inteligencia detrás *de lo visual.*",
-   "lead": "Somos una propuesta de consultoría estratégica y diseño visual que transforma objetivos empresariales en soluciones creativas coherentes.",
+   "seoTitle": "Nosotros",
+   "seoDescription": "Elemente es un estudio web en Ecuador que diseña y desarrolla sitios, tiendas en línea, CRM, ERP y web apps para empresas que quieren crecer.",
+   "kicker": "Elemente — Estudio web",
+   "title": "Diseño y tecnología *para vender en línea.*",
+   "lead": "Somos un estudio ecuatoriano que diseña y desarrolla sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps para empresas que quieren crecer.",
    "image": "ideas",
    "imageAlt": "Universo Elemente: exploración visual",
    "introEyebrow": "Lo que nos mueve",
-   "introTitle": "Ver antes de crear. *Comprender antes de diseñar.*",
+   "introTitle": "Primero tu negocio. *Después el código.*",
    "introParagraphs": [
-    "Creemos en una creatividad que parte del contexto del negocio, se construye con criterio visual y puede trasladarse a soportes reales.",
-    "Entendemos el diseño como una herramienta de comunicación, diferenciación y experiencia. Por eso integramos consultoría, identidad, comunicación gráfica, empaques, retail y experiencia digital."
+    "Antes de diseñar una pantalla entendemos cómo vendes, quiénes son tus clientes y qué tareas te quitan tiempo. Así cada proyecto responde a un objetivo concreto: más contactos, más ventas o una operación más ordenada.",
+    "Unimos diseño, desarrollo y estrategia digital en un solo equipo, para que tu sitio, tu tienda y tus sistemas hablen el mismo idioma y crezcan contigo."
    ],
    "valuesEyebrow": "Nuestra forma de pensar",
    "valuesTitle": "Creatividad con *criterio de negocio.*",
@@ -549,21 +544,21 @@
    ]
   },
   "metodologia": {
-   "seoTitle": "Metodología",
-   "seoDescription": "Un proceso consultivo de siete etapas: descubrimiento, diagnóstico, concepto, diseño, validación, entrega y aprendizaje.",
-   "kicker": "Metodología",
-   "title": "De la estrategia a la *experiencia visual.*",
-   "lead": "Un proceso consultivo organizado en siete etapas, adaptable al alcance real de cada proyecto.",
+   "seoTitle": "Proceso",
+   "seoDescription": "Cómo trabajamos: diagnóstico gratuito, cotización clara, diseño, desarrollo, lanzamiento y soporte.",
+   "kicker": "Proceso",
+   "title": "De tu idea *a vender en línea.*",
+   "lead": "Un proceso claro de seis etapas, con avances semanales y precio cerrado por etapas.",
    "image": "process",
    "imageAlt": "Plano y volumen: exploración visual del proceso",
-   "stepsEyebrow": "Así construimos valor",
-   "stepsTitle": "Un buen resultado empieza con *buenas preguntas.*",
+   "stepsEyebrow": "Así trabajamos",
+   "stepsTitle": "Claridad en *cada etapa.*",
    "stepLabel": "Etapa",
-   "validateEyebrow": "Lo que validamos",
-   "validateTitle": "La creatividad se comprueba *en su contexto.*",
+   "validateEyebrow": "Antes de publicar",
+   "validateTitle": "Lo que revisamos *antes del lanzamiento.*",
    "validateParagraphs": [
-    "Revisamos coherencia de marca, jerarquía, legibilidad, formatos, especificaciones y pertinencia comercial antes de cerrar cada solución.",
-    "La fabricación, impresión, montaje o ejecución de terceros se incluye únicamente si está expresamente acordada en la propuesta comercial."
+    "Probamos en celulares y computadoras, medimos la velocidad de carga, revisamos SEO técnico, formularios, pagos, correos automáticos y seguridad.",
+    "Configuramos dominio, correo, analítica y copias de seguridad, y te entregamos accesos y capacitación antes de salir en vivo."
    ]
   },
   "insights": {
@@ -583,14 +578,14 @@
   },
   "contacto": {
    "seoTitle": "Contacto",
-   "seoDescription": "Hablemos de tu próximo proyecto de estrategia visual, branding, packaging, retail o experiencia digital.",
+   "seoDescription": "Cuéntanos tu proyecto web: sitio, tienda en línea, catálogo, landing page, CRM, ERP o web app. Te respondemos en 24 horas.",
    "kicker": "Contacto",
-   "title": "Hablemos de tu *próximo proyecto.*",
-   "lead": "Cuéntanos qué necesita tu empresa. Transformemos ese desafío en una solución visual inteligente.",
-   "infoEyebrow": "Iniciemos la conversación",
-   "infoTitle": "Una buena idea empieza *por escucharte.*",
-   "infoText": "Comparte los objetivos de tu empresa, el contexto y las soluciones que estás buscando.",
-   "note": "La disponibilidad y los tiempos de respuesta se coordinan directamente durante el contacto."
+   "title": "Cuéntanos tu *proyecto web.*",
+   "lead": "Escríbenos y te orientamos sin costo. Si ya sabes lo que necesitas, cotiza en línea en 2 minutos.",
+   "infoEyebrow": "Respuesta en 24 horas",
+   "infoTitle": "¿Sitio, tienda, CRM o ERP? *Te ayudamos a elegir.*",
+   "infoText": "Comparte tu objetivo, tus plazos y tu presupuesto aproximado. Te responderemos con una recomendación clara.",
+   "note": "También puedes cotizar en línea: elige lo que necesitas y la cotización llega a tu correo."
   },
   "privacidad": {
    "seoTitle": "Política de privacidad",
@@ -728,45 +723,57 @@
    "trendsLabel": "Tendencias"
   },
   "cotizador": {
-   "seoTitle": "Cotizador de sitios web",
-   "seoDescription": "Calcula en 2 minutos cuánto cuesta tu sitio web, tienda en línea o landing page con Elemente. Estimación personalizada, gratis y por correo.",
-   "kicker": "Cotizador online · gratis y sin compromiso",
-   "title": "Cotiza tu sitio web *en 2 minutos.*",
-   "lead": "Responde unas preguntas y obtén al instante una estimación personalizada de tu proyecto, con el detalle de cada componente. También te la enviamos por correo.",
+   "seoTitle": "Cotiza tu proyecto",
+   "seoDescription": "Cotiza tu sitio web, tienda en línea, catálogo digital, landing page, CRM, ERP o web app en 2 minutos. La cotización detallada llega directo a tu correo.",
+   "kicker": "Gratis · sin compromiso · directo a tu correo",
+   "title": "Cotiza tu *proyecto.*",
+   "lead": "Elige lo que necesitas, responde unas preguntas rápidas y te enviamos la cotización detallada directo a tu correo.",
    "badges": [
     "Gratis y sin compromiso",
     "6 pasos · 2 minutos",
-    "Recíbela por correo"
+    "La cotización llega a tu correo"
    ],
    "stepLabel": "Paso {n} de {total}",
    "prevLabel": "Paso anterior",
    "nextLabel": "Siguiente paso",
    "requiredText": "Elige una opción para continuar.",
    "contactTitle": "Recibe tu cotización",
-   "contactSubtitle": "Tus datos",
-   "contactLead": "Déjanos tus datos y te mostramos el resultado al instante. También te enviamos el detalle por correo.",
-   "submitLabel": "Ver y recibir mi cotización",
+   "contactSubtitle": "¿A dónde te la enviamos?",
+   "contactLead": "Revisaremos tus respuestas y te llegará al correo el detalle de la inversión, los tiempos y los próximos pasos.",
+   "submitLabel": "Enviar y recibir mi cotización",
    "consentText": "Acepto que Elemente use mis datos para enviarme esta cotización y contactarme sobre mi proyecto, según la política de privacidad.",
    "sideTitle": "Tu estimación",
    "sideEmpty": "Elige tus opciones y verás aquí el valor estimado.",
    "sideNote": "Valor referencial antes de impuestos. El precio final se confirma tras una reunión de diagnóstico sin costo.",
-   "includesTitle": "Qué incluye",
+   "includesTitle": "Qué incluye la cotización",
    "includes": [
-    "Diseño y desarrollo del sitio",
-    "Versión adaptada a celulares",
-    "Funciones según tus necesidades",
-    "SEO técnico base",
-    "Capacitación para editarlo tú mismo"
+    "Inversión por cada componente",
+    "Tiempos estimados de entrega",
+    "Opciones de mantenimiento",
+    "Forma de pago por etapas"
    ],
    "talkTitle": "¿Prefieres conversarlo?",
    "talkText": "30 minutos con un especialista de Elemente, por videollamada o WhatsApp.",
    "talkLabel": "Escríbenos por WhatsApp",
-   "successTitle": "¡Tu cotización está lista, {nombre}!",
-   "successSent": "Te la enviamos a {email}. Si no la ves, revisa la carpeta de spam. Un especialista te contactará en menos de 24 horas hábiles.",
-   "successNoMail": "Un especialista te contactará en menos de 24 horas hábiles para confirmar los detalles y enviarte la propuesta formal.",
+   "successTitle": "¡Gracias, {nombre}! Tu solicitud está lista.",
+   "successSent": "Te enviamos la cotización detallada a {email}. Revisa tu bandeja de entrada (y la carpeta de spam). Un especialista te contactará en menos de 24 horas hábiles.",
+   "successNoMail": "Recibimos tu solicitud. En menos de 24 horas hábiles te enviaremos la cotización detallada a {email}.",
    "printLabel": "Descargar PDF",
    "restartLabel": "Hacer otra cotización",
-   "noscript": "El cotizador necesita JavaScript. Escríbenos y te enviamos tu cotización."
+   "noscript": "El cotizador necesita JavaScript. Escríbenos y te enviamos tu cotización.",
+   "howTitle": "Cómo funciona",
+   "howSteps": [
+    "Elige tus soluciones",
+    "Responde 5 pasos rápidos",
+    "Recibe la cotización en tu correo"
+   ],
+   "summaryTitle": "Lo que nos pediste",
+   "nextTitle": "Próximos pasos",
+   "nextSteps": [
+    "Revisa la cotización en tu correo",
+    "Te contactamos para resolver dudas",
+    "Agendamos una reunión de 30 minutos"
+   ]
   }
  },
  "customPages": [],
@@ -834,718 +841,501 @@
  },
  "divisions": [
   {
-   "title": "Strategy & Brand",
-   "desc": "Estrategia e identidad de marca",
-   "visual": "strategy",
-   "links": [
-    "consultoria-estrategica",
-    "branding-identidad"
-   ],
-   "icon": "target"
-  },
-  {
-   "title": "Creative & AI Studio",
-   "desc": "Creatividad, comunicación visual e inteligencia artificial",
-   "visual": "graphic",
-   "links": [
-    "diseno-comunicacion",
-    "ai-creative-studio"
-   ],
-   "icon": "design"
-  },
-  {
-   "title": "Packaging & Retail",
-   "desc": "Packaging, exhibición y experiencias de compra",
-   "visual": "packaging",
-   "links": [
-    "packaging-empaques",
-    "shopper-marketing"
-   ],
-   "icon": "box"
-  },
-  {
-   "title": "Web & Digital Products",
-   "desc": "Web, aplicaciones y experiencias digitales",
+   "title": "Presencia digital",
+   "desc": "Que te encuentren y confíen en ti",
    "visual": "digital",
    "links": [
-    "desarrollo-web",
-    "diseno-web-apps"
+    "sitios-web",
+    "landing-pages"
    ],
    "icon": "screen"
   },
   {
-   "title": "Creative Technology",
-   "desc": "Tecnología creativa y experiencias interactivas",
-   "visual": "structure",
+   "title": "Ventas en línea",
+   "desc": "Vende las 24 horas",
+   "visual": "retail",
    "links": [
-    "creative-technology",
-    "visualizacion-3d-interactiva"
+    "tiendas-en-linea",
+    "catalogos-digitales"
    ],
-   "icon": "bulb"
+   "icon": "box"
   },
   {
-   "title": "Brand Experiences",
-   "desc": "Experiencias visuales de marca",
-   "visual": "events",
+   "title": "Gestión del negocio",
+   "desc": "Clientes, inventario y finanzas en orden",
+   "visual": "structure",
    "links": [
-    "experiencia-eventos"
+    "crm",
+    "erp"
    ],
-   "icon": "space"
+   "icon": "target"
+  },
+  {
+   "title": "Productos digitales",
+   "desc": "Tu idea convertida en plataforma",
+   "visual": "ideas",
+   "links": [
+    "web-apps"
+   ],
+   "icon": "bulb"
   }
  ],
  "services": [
   {
    "num": 1,
-   "slug": "consultoria-estrategica",
-   "title": "Consultoría Estratégica y Desarrollo de Marca",
-   "short": "Estrategia de marca",
-   "lead": "Convertimos el diagnóstico de tu marca en decisiones claras de posicionamiento, comunicación y desarrollo conceptual.",
-   "visual": "strategy",
-   "desc": "Convertimos el diagnóstico de tu marca en decisiones claras de posicionamiento, comunicación y desarrollo conceptual.",
+   "slug": "sitios-web",
+   "quoteKey": "sitio",
+   "mock": "web",
+   "visual": "digital",
+   "badge": "Más pedido",
+   "title": "Sitios web corporativos",
+   "short": "Sitios web",
+   "outcome": "Tu empresa abierta 24/7: un sitio que transmite confianza y convierte visitas en contactos.",
+   "points": [
+    "Diseño a medida y adaptado a celulares",
+    "Lo editas tú, sin depender de nadie",
+    "Listo para Google desde el primer día"
+   ],
+   "lead": "Diseñamos sitios web rápidos, modernos y fáciles de administrar que presentan tu empresa con claridad y generan solicitudes de clientes.",
+   "desc": "Sitios web a medida, rápidos y administrables, pensados para generar contactos y ventas.",
    "intro": [
-    "Convertimos el diagnóstico de tu marca en decisiones claras de posicionamiento, comunicación y desarrollo conceptual.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+    "Tu sitio web es el primer lugar donde un cliente decide si confía en ti. Por eso lo diseñamos alrededor de tu propuesta de valor, tus servicios y una ruta clara hacia el contacto.",
+    "Incluye un administrador para que actualices textos, imágenes y servicios cuando quieras, y una base técnica sólida: velocidad, seguridad, SEO y analítica."
    ],
    "caps": [
-    "Diagnóstico estratégico de marcas.",
-    "Consultoría de marketing visual.",
-    "Estrategias de posicionamiento.",
-    "Estrategia de comunicación visual.",
-    "Desarrollo conceptual de negocios.",
-    "Arquitectura de marca.",
-    "Propuesta de valor y diferenciación.",
-    "Conceptualización creativa de campañas.",
-    "Documentos maestros corporativos.",
-    "Estrategia visual para nuevos productos.",
-    "Conceptualización de marcas para startups.",
-    "Storytelling estratégico y comercial.",
-    "Planificación visual de lanzamientos."
+    "Diseño UX/UI a medida",
+    "Versión para celulares y tablets",
+    "Administrador de contenidos (CMS)",
+    "Páginas de servicios y casos",
+    "Formularios y botón de WhatsApp",
+    "Blog o noticias",
+    "SEO técnico y on-page",
+    "Google Analytics y Search Console",
+    "Certificado SSL y copias de seguridad",
+    "Integración con redes sociales",
+    "Varios idiomas (opcional)",
+    "Rediseño y migración de tu sitio actual"
    ],
    "deliverables": [
-    "Diagnóstico y mapa de oportunidades",
-    "Plataforma de posicionamiento y propuesta de valor",
-    "Documento maestro y ruta de comunicación"
+    "Sitio publicado en tu dominio",
+    "Accesos al administrador",
+    "Capacitación grabada",
+    "Soporte de lanzamiento"
    ],
    "steps": [
-    "Diagnóstico",
-    "Posicionamiento",
-    "Ruta de acción"
+    "Diagnóstico y estructura",
+    "Diseño y desarrollo",
+    "Pruebas y lanzamiento"
    ],
    "value": {
-    "title": "Diagnóstico y mapa de oportunidades",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+    "title": "Más confianza, más contactos",
+    "text": "Un sitio claro, rápido y bien posicionado convierte a quien te busca en Google en una conversación comercial."
    },
    "faq": [
     {
-     "q": "¿Qué necesitamos para empezar?",
-     "a": "Objetivos, contexto comercial y recursos actuales de la marca. Acordamos el alcance del diagnóstico antes de iniciar."
+     "q": "¿Cuánto tarda un sitio web?",
+     "a": "Un sitio corporativo de 5 a 10 páginas suele estar listo en 3 a 5 semanas, según la rapidez con la que tengamos los contenidos."
     },
     {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+     "q": "¿Podré editarlo yo mismo?",
+     "a": "Sí. Incluye un administrador sencillo para cambiar textos, imágenes y secciones, y te capacitamos para usarlo."
+    },
+    {
+     "q": "¿Incluye dominio y hosting?",
+     "a": "Te ayudamos a contratarlos o usamos los que ya tienes. El plan de mantenimiento incluye hosting, SSL y actualizaciones."
     }
    ],
    "related": [
-    "branding-identidad",
-    "diseno-web-apps"
+    "landing-pages",
+    "tiendas-en-linea"
    ]
   },
   {
    "num": 2,
-   "slug": "branding-identidad",
-   "title": "Branding, Identidad Corporativa y Brand Systems",
-   "short": "Branding e identidad",
-   "lead": "Construimos identidades reconocibles y sistemas visuales coherentes para acompañar el crecimiento de tu marca.",
-   "visual": "branding",
-   "desc": "Construimos identidades reconocibles y sistemas visuales coherentes para acompañar el crecimiento de tu marca.",
+   "slug": "tiendas-en-linea",
+   "quoteKey": "tienda",
+   "mock": "shop",
+   "visual": "retail",
+   "title": "Tiendas en línea (e-commerce)",
+   "short": "Tiendas en línea",
+   "outcome": "Vende las 24 horas con pagos con tarjeta, inventario y pedidos en un solo lugar.",
+   "points": [
+    "Pagos con tarjeta, PayPal o transferencia",
+    "Inventario, envíos y cupones",
+    "Panel para ver pedidos y ventas"
+   ],
+   "lead": "Creamos tiendas en línea seguras y fáciles de usar, con pagos integrados, control de inventario y todo lo necesario para vender desde el primer día.",
+   "desc": "E-commerce con pagos en línea, inventario y gestión de pedidos.",
    "intro": [
-    "Construimos identidades reconocibles y sistemas visuales coherentes para acompañar el crecimiento de tu marca.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+    "Diseñamos la experiencia de compra pensando en que el cliente encuentre rápido lo que busca y pague sin fricción, desde el celular o la computadora.",
+    "Integramos pasarelas de pago locales e internacionales, cálculo de envíos, cupones y un panel donde administras productos, precios, stock y pedidos."
    ],
    "caps": [
-    "Naming y conceptualización de marca.",
-    "Diseño y rediseño de identidad visual.",
-    "Logotipos e isotipos.",
-    "Sistemas completos de identidad.",
-    "Brand Decks.",
-    "Brand Guidelines.",
-    "Manuales de identidad corporativa.",
-    "Key Visuals.",
-    "Moodboards.",
-    "Sistemas de color y tipografía.",
-    "Sistemas de iconografía.",
-    "Design Systems.",
-    "Bibliotecas de recursos gráficos.",
-    "Aplicaciones de marca digitales e impresas.",
-    "Branding para startups y productos tecnológicos.",
-    "Identidad visual para aplicaciones digitales."
+    "Catálogo con categorías y filtros",
+    "Fichas de producto con variantes",
+    "Carrito y checkout optimizados",
+    "Pagos con tarjeta (Payphone, Kushki, Datafast)",
+    "PayPal y transferencia bancaria",
+    "Control de inventario",
+    "Cálculo de envíos y retiro en tienda",
+    "Cupones y promociones",
+    "Correos automáticos de pedido",
+    "Panel de ventas y reportes",
+    "Integración con facturación",
+    "SEO para productos"
    ],
    "deliverables": [
-    "Sistema de identidad y variantes aprobadas",
-    "Brand Deck y guía de aplicación",
-    "Biblioteca de recursos de marca"
+    "Tienda publicada y probada con pagos reales",
+    "Productos cargados (según alcance)",
+    "Capacitación para gestionar pedidos",
+    "Soporte de lanzamiento"
    ],
    "steps": [
-    "Exploración",
-    "Sistema visual",
-    "Aplicaciones"
+    "Catálogo y medios de pago",
+    "Diseño y desarrollo",
+    "Pruebas de compra y lanzamiento"
    ],
    "value": {
-    "title": "Sistema de identidad y variantes aprobadas",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+    "title": "Tu tienda vendiendo mientras duermes",
+    "text": "Una tienda bien diseñada reduce el abandono del carrito y convierte más visitas en ventas."
    },
    "faq": [
     {
-     "q": "¿Podemos conservar parte de la identidad actual?",
-     "a": "Sí. La auditoría permite decidir qué elementos conservar y cuáles evolucionar, sin perder reconocimiento."
+     "q": "¿Qué pasarelas de pago puedo usar?",
+     "a": "Trabajamos con Payphone, Kushki, Datafast, PayPal y transferencias. Te orientamos para abrir la cuenta que más te convenga."
     },
     {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+     "q": "¿Puedo cargar los productos yo mismo?",
+     "a": "Sí. También podemos hacer la carga inicial por ti desde un Excel."
+    },
+    {
+     "q": "¿Se conecta con mi facturación?",
+     "a": "Podemos integrarla con tu sistema de facturación electrónica o con nuestro ERP."
     }
    ],
    "related": [
-    "diseno-comunicacion",
-    "diseno-web-apps"
+    "catalogos-digitales",
+    "erp"
    ]
   },
   {
    "num": 3,
-   "slug": "diseno-comunicacion",
-   "title": "Diseño Gráfico, Comunicación Visual y Editorial",
-   "short": "Diseño gráfico y editorial",
-   "lead": "Damos estructura y expresión a tus mensajes mediante dirección de arte, diseño publicitario y comunicación editorial.",
-   "visual": "graphic",
-   "desc": "Damos estructura y expresión a tus mensajes mediante dirección de arte, diseño publicitario y comunicación editorial.",
+   "slug": "catalogos-digitales",
+   "quoteKey": "catalogo",
+   "mock": "catalog",
+   "visual": "retail-space",
+   "title": "Catálogos digitales",
+   "short": "Catálogos digitales",
+   "outcome": "Tus productos siempre actualizados y pedidos directo a tu WhatsApp.",
+   "points": [
+    "Pedidos por WhatsApp en un clic",
+    "Precios y stock que actualizas tú",
+    "Fácil de compartir en redes"
+   ],
+   "lead": "Convertimos tu catálogo en una experiencia digital rápida, fácil de compartir y conectada a WhatsApp para que tus clientes pidan en segundos.",
+   "desc": "Catálogos en línea con pedidos por WhatsApp, siempre actualizados.",
    "intro": [
-    "Damos estructura y expresión a tus mensajes mediante dirección de arte, diseño publicitario y comunicación editorial.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+    "Ideal para distribuidores, mayoristas y marcas que venden por WhatsApp o con vendedores: tus clientes ven productos, precios y disponibilidad, y envían el pedido armado.",
+    "Lo actualizas tú mismo desde un panel, sin volver a diseñar PDFs, y puedes tener precios distintos para clientes mayoristas."
    ],
    "caps": [
-    "Dirección de arte publicitaria.",
-    "Diseño de campañas gráficas.",
-    "Diseño publicitario digital e impreso.",
-    "Piezas visuales para redes sociales.",
-    "Diseño de revistas y publicaciones.",
-    "Diseño editorial corporativo.",
-    "Catálogos comerciales.",
-    "Brochures y folletos.",
-    "Infografías.",
-    "Diseño de presentaciones corporativas.",
-    "Presentaciones comerciales B2B.",
-    "Pitch Decks para inversionistas.",
-    "Memorias e informes visuales.",
-    "Visual storytelling.",
-    "Comunicación gráfica de productos.",
-    "Material gráfico para lanzamientos."
+    "Catálogo con categorías y buscador",
+    "Pedido armado por WhatsApp",
+    "Lista de precios mayorista (con acceso)",
+    "Fotos, variantes y fichas técnicas",
+    "Descarga en PDF",
+    "Código QR para tus puntos de venta",
+    "Actualización desde Excel",
+    "Estadísticas de productos más vistos"
    ],
    "deliverables": [
-    "Concepto y dirección de arte",
-    "Piezas finales en formatos acordados",
-    "Sistema editorial y adaptaciones"
+    "Catálogo publicado",
+    "Carga inicial de productos",
+    "Capacitación",
+    "QR y enlace para compartir"
    ],
    "steps": [
-    "Jerarquía de mensajes",
-    "Dirección de arte",
-    "Adaptación"
+    "Estructura del catálogo",
+    "Diseño y carga",
+    "Lanzamiento"
    ],
    "value": {
-    "title": "Concepto y dirección de arte",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+    "title": "Menos PDFs, más pedidos",
+    "text": "Tus clientes siempre ven la versión correcta y te envían pedidos listos para despachar."
    },
    "faq": [
     {
-     "q": "¿Incluye impresión?",
-     "a": "La entrega se centra en diseño y archivos. Los requisitos de impresión se coordinan en el brief y cualquier producción se cotiza por separado."
+     "q": "¿Puedo cobrar en línea?",
+     "a": "Si quieres pagos en línea, el catálogo puede crecer a tienda en línea cuando lo necesites."
     },
     {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+     "q": "¿Funciona con varios vendedores?",
+     "a": "Sí: cada pedido puede llegar al WhatsApp del vendedor o de la sucursal que elijas."
     }
    ],
    "related": [
-    "packaging-empaques",
-    "diseno-web-apps"
+    "tiendas-en-linea",
+    "crm"
    ]
   },
   {
    "num": 4,
-   "slug": "packaging-empaques",
-   "title": "Packaging, Diseño Estructural y Preprensa",
-   "short": "Packaging y preprensa",
-   "lead": "Conectamos diseño gráfico, estructura y criterios de preprensa para dar forma a la experiencia de tu producto.",
-   "visual": "packaging",
-   "desc": "Conectamos diseño gráfico, estructura y criterios de preprensa para dar forma a la experiencia de tu producto.",
+   "slug": "landing-pages",
+   "quoteKey": "landing",
+   "mock": "landing",
+   "visual": "graphic",
+   "title": "Landing pages de alta conversión",
+   "short": "Landing pages",
+   "outcome": "Una página enfocada en un solo objetivo: que tus anuncios se conviertan en clientes.",
+   "points": [
+    "Lista en pocos días",
+    "Formularios conectados a tu correo o CRM",
+    "Medición de conversiones para tus anuncios"
+   ],
+   "lead": "Diseñamos landing pages enfocadas en una sola acción —comprar, registrarse o pedir información— para que cada dólar en publicidad rinda más.",
+   "desc": "Páginas de campaña enfocadas en conversión, con medición de resultados.",
    "intro": [
-    "Conectamos diseño gráfico, estructura y criterios de preprensa para dar forma a la experiencia de tu producto.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+    "Una landing elimina distracciones: titular claro, beneficios, pruebas de confianza y un botón que lleva al cliente a la acción.",
+    "La conectamos con tus campañas de Google y Meta, tu CRM o tu WhatsApp, y medimos cada conversión para que sepas qué funciona."
    ],
    "caps": [
-    "Diseño gráfico de empaques.",
-    "Diseño estructural de packaging.",
-    "Cajas plegadizas y corrugadas.",
-    "Etiquetas y sleeves.",
-    "Doypacks y empaques flexibles.",
-    "Diseño de familias de empaques.",
-    "Desarrollo de troqueles.",
-    "Planos estructurales.",
-    "Prototipado de packaging.",
-    "Mockups 3D.",
-    "Simulación visual de armado de empaques.",
-    "Visualización de materiales y acabados.",
-    "Revisión técnica de archivos.",
-    "Auditorías de preprensa.",
-    "Preparación gráfica para impresión.",
-    "Consultoría visual para packaging industrial."
+    "Textos persuasivos (copywriting)",
+    "Diseño enfocado en conversión",
+    "Formularios y botón de WhatsApp",
+    "Píxel de Meta y Google Ads",
+    "Pruebas A/B",
+    "Integración con CRM o correo",
+    "Carga ultrarrápida",
+    "Cuenta regresiva y ofertas"
    ],
    "deliverables": [
-    "Diseño gráfico y planos estructurales acordados",
-    "Mockups de evaluación",
-    "Archivos preparados según especificaciones de impresión"
+    "Landing publicada",
+    "Medición de conversiones configurada",
+    "Informe de lanzamiento"
    ],
    "steps": [
-    "Requerimientos de producto",
-    "Estructura y diseño",
-    "Revisión técnica"
+    "Objetivo y mensaje",
+    "Diseño y desarrollo",
+    "Medición y lanzamiento"
    ],
    "value": {
-    "title": "Diseño gráfico y planos estructurales acordados",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+    "title": "Más resultados por cada anuncio",
+    "text": "Una página enfocada convierte mejor que enviar tráfico a una página genérica."
    },
    "faq": [
     {
-     "q": "¿Un render valida la fabricación?",
-     "a": "No. Los planos y materiales requieren revisión técnica y pruebas físicas con el fabricante antes de producir."
+     "q": "¿Cuánto tarda una landing?",
+     "a": "Entre 5 y 10 días hábiles desde que tenemos la información de la campaña."
     },
     {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+     "q": "¿Pueden manejar también los anuncios?",
+     "a": "Sí, configuramos y optimizamos campañas en Google y Meta como servicio adicional."
     }
    ],
    "related": [
-    "shopper-marketing",
-    "diseno-web-apps"
+    "sitios-web",
+    "crm"
    ]
   },
   {
    "num": 5,
-   "slug": "shopper-marketing",
-   "title": "Shopper Marketing Visual Creativo",
-   "short": "Shopper Marketing",
-   "lead": "Diseñamos experiencias visuales de compra que hacen más comprensible y visible tu propuesta en el punto de venta.",
-   "visual": "retail",
-   "desc": "Diseñamos experiencias visuales de compra que hacen más comprensible y visible tu propuesta en el punto de venta.",
+   "slug": "crm",
+   "quoteKey": "crm",
+   "mock": "crm",
+   "visual": "strategy",
+   "badge": "A medida",
+   "title": "CRM a medida",
+   "short": "CRM",
+   "outcome": "Todos tus clientes, cotizaciones y seguimientos en un solo lugar para que ninguna venta se te escape.",
+   "points": [
+    "Embudo de ventas visual",
+    "Recordatorios y automatizaciones",
+    "WhatsApp y correo integrados"
+   ],
+   "lead": "Desarrollamos un CRM adaptado a tu forma de vender: embudo de ventas, cotizaciones, seguimiento y reportes, sin pagar por funciones que no usas.",
+   "desc": "Sistema de clientes y ventas a medida: embudo, cotizaciones, seguimiento y reportes.",
    "intro": [
-    "Diseñamos experiencias visuales de compra que hacen más comprensible y visible tu propuesta en el punto de venta.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+    "Si tus clientes viven en hojas de Excel, chats y libretas, estás perdiendo ventas. Un CRM ordena cada oportunidad y te dice a quién llamar hoy.",
+    "Lo construimos a tu medida y lo conectamos con tu sitio web, tus formularios, WhatsApp y tu facturación, para que tu equipo trabaje en un solo sistema."
    ],
    "caps": [
-    "Estrategia visual para retail.",
-    "Conceptualización de experiencias de compra.",
-    "Visual Merchandising.",
-    "Diseño de material POP y POS.",
-    "Exhibidores de mostrador.",
-    "Displays PDQ.",
-    "Exhibidores de piso.",
-    "Islas promocionales.",
-    "Cabeceras de góndola.",
-    "Diseño de vitrinas.",
-    "Category Management Visual.",
-    "Planogramas.",
-    "Diseño de señalética comercial.",
-    "Branding visual para tiendas.",
-    "Diseño conceptual de espacios comerciales.",
-    "Visualización 3D de exhibiciones.",
-    "Mockups de puntos de venta.",
-    "Diseño visual para lanzamientos de productos en retail."
+    "Contactos y empresas",
+    "Embudo de ventas (kanban)",
+    "Cotizaciones y propuestas en PDF",
+    "Tareas, recordatorios y agenda",
+    "Automatizaciones por etapa",
+    "Integración con WhatsApp y correo",
+    "Captura de prospectos desde tu web",
+    "Roles y permisos por vendedor",
+    "Reportes y tableros",
+    "Portal para clientes",
+    "Acceso desde el celular",
+    "Importación desde Excel"
    ],
    "deliverables": [
-    "Concepto de exhibición y recorrido visual",
-    "Diseños de POP, señalética o exhibidores",
-    "Visualizaciones y especificaciones de aplicación"
+    "Sistema en la nube con tu marca",
+    "Usuarios y permisos configurados",
+    "Migración de tus datos",
+    "Capacitación del equipo"
    ],
    "steps": [
-    "Recorrido de compra",
-    "Concepto de exhibición",
-    "Aplicaciones"
+    "Mapeo de tu proceso de ventas",
+    "Desarrollo por módulos",
+    "Migración, capacitación y lanzamiento"
    ],
    "value": {
-    "title": "Concepto de exhibición y recorrido visual",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+    "title": "Ninguna oportunidad se pierde",
+    "text": "Con un seguimiento ordenado, tu equipo cierra más ventas en menos tiempo."
    },
    "faq": [
     {
-     "q": "¿Incluye fabricación e instalación?",
-     "a": "El servicio se enfoca en estrategia y diseño visual. La fabricación e instalación no se incluyen de forma automática."
+     "q": "¿Por qué a medida y no una licencia?",
+     "a": "Porque se adapta a tu proceso real, no pagas por usuario cada mes por funciones que no usas y el sistema es tuyo."
     },
     {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+     "q": "¿Se puede usar desde el celular?",
+     "a": "Sí, funciona en cualquier navegador y puede instalarse como app."
+    },
+    {
+     "q": "¿Pueden migrar mis datos?",
+     "a": "Sí, importamos tus clientes y oportunidades desde Excel u otro sistema."
     }
    ],
    "related": [
-    "desarrollo-web",
-    "diseno-web-apps"
+    "erp",
+    "web-apps"
    ]
   },
   {
    "num": 6,
-   "slug": "desarrollo-web",
-   "title": "Desarrollo Web, E-commerce y Experiencia Digital",
-   "short": "Web y e-commerce",
-   "lead": "Creamos sitios, catálogos y experiencias de comercio digital que facilitan la navegación y la consulta comercial.",
-   "visual": "digital",
-   "desc": "Creamos sitios, catálogos y experiencias de comercio digital que facilitan la navegación y la consulta comercial.",
+   "slug": "erp",
+   "quoteKey": "erp",
+   "mock": "erp",
+   "visual": "structure",
+   "title": "ERP para tu empresa",
+   "short": "ERP",
+   "outcome": "Inventario, ventas, compras y finanzas conectados: decisiones con datos reales.",
+   "points": [
+    "Inventario y bodegas en tiempo real",
+    "Facturación electrónica integrada",
+    "Reportes para decidir"
+   ],
+   "lead": "Desarrollamos sistemas de gestión (ERP) a la medida de tu operación: inventario, ventas, compras, facturación, contabilidad y más, conectados en una sola plataforma.",
+   "desc": "Sistema de gestión empresarial a medida: inventario, ventas, compras y finanzas.",
    "intro": [
-    "Creamos sitios, catálogos y experiencias de comercio digital que facilitan la navegación y la consulta comercial.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+    "Cada empresa opera distinto. Por eso construimos tu ERP por módulos, empezando por lo que más te urge y creciendo contigo.",
+    "Integramos facturación electrónica, puntos de venta, sucursales y tu tienda en línea, para que la información fluya sin digitar dos veces."
    ],
    "caps": [
-    "Sitios web corporativos.",
-    "Sitios web multipágina.",
-    "Sitios institucionales.",
-    "Landing Pages.",
-    "Micrositios.",
-    "Portales informativos.",
-    "Catálogos digitales.",
-    "Sitios de productos por marca.",
-    "Catálogos con solicitudes por WhatsApp.",
-    "E-commerce.",
-    "Diseño UX/UI.",
-    "Rediseño web.",
-    "Experiencias responsive.",
-    "Interfaces interactivas.",
-    "Animaciones JavaScript.",
-    "Blogs corporativos.",
-    "SEO técnico y on-page.",
-    "Optimización de experiencia de usuario.",
-    "Optimización de conversión.",
-    "Integración de formularios.",
-    "Mantenimiento y mejora de sitios web."
+    "Inventario, bodegas y kardex",
+    "Ventas y facturación electrónica",
+    "Compras y proveedores",
+    "Cuentas por cobrar y pagar",
+    "Contabilidad",
+    "Nómina y recursos humanos",
+    "Punto de venta (POS)",
+    "Producción",
+    "Varias sucursales",
+    "Roles, permisos y auditoría",
+    "Reportes y tableros",
+    "Integración con tienda en línea y CRM"
    ],
    "deliverables": [
-    "Sitio y páginas acordadas",
-    "Código y recursos de publicación",
-    "Guía de configuración y mantenimiento"
+    "Sistema en la nube con tu marca",
+    "Módulos acordados funcionando",
+    "Migración de datos",
+    "Capacitación por área"
    ],
    "steps": [
-    "Arquitectura de contenidos",
-    "Diseño y desarrollo",
-    "Pruebas y entrega"
+    "Levantamiento de procesos",
+    "Desarrollo por módulos",
+    "Implementación y acompañamiento"
    ],
    "value": {
-    "title": "Sitio y páginas acordadas",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+    "title": "Tu operación bajo control",
+    "text": "Menos errores, menos tiempo digitando y más claridad para decidir."
    },
    "faq": [
     {
-     "q": "¿Qué requiere la publicación?",
-     "a": "Dominio, hosting y las credenciales de las integraciones contratadas. Esas dependencias se especifican en la propuesta."
+     "q": "¿Incluye facturación electrónica?",
+     "a": "Podemos integrarla con el SRI mediante tu firma electrónica o conectarnos a tu proveedor actual."
     },
     {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+     "q": "¿Se puede implementar por etapas?",
+     "a": "Sí. Recomendamos empezar por los módulos críticos y sumar los demás después."
+    },
+    {
+     "q": "¿Dónde se guarda la información?",
+     "a": "En la nube, con copias de seguridad automáticas y acceso por roles."
     }
    ],
    "related": [
-    "experiencia-eventos",
-    "diseno-web-apps"
+    "crm",
+    "tiendas-en-linea"
    ]
   },
   {
    "num": 7,
-   "slug": "experiencia-eventos",
-   "title": "Experiencia Visual de Marca en Eventos",
-   "short": "Experiencias en eventos",
-   "lead": "Traducimos la identidad de tu marca en espacios, escenografías gráficas y recursos visuales para eventos.",
-   "visual": "events",
-   "desc": "Traducimos la identidad de tu marca en espacios, escenografías gráficas y recursos visuales para eventos.",
-   "intro": [
-    "Traducimos la identidad de tu marca en espacios, escenografías gráficas y recursos visuales para eventos.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
-   ],
-   "caps": [
-    "Identidad visual de eventos.",
-    "Branding para ferias y congresos.",
-    "Conceptualización visual de stands.",
-    "Diseño de escenografías gráficas.",
-    "Diseño de backings.",
-    "Señalética para eventos.",
-    "Diseño de módulos de exhibición.",
-    "Diseño de corners de marca.",
-    "Gráficos para pantallas.",
-    "Presentaciones visuales de conferencias.",
-    "Diseño de espacios visuales para lanzamientos.",
-    "Visualización 3D de stands.",
-    "Renders de espacios de eventos.",
-    "Conceptos visuales para experiencias inmersivas.",
-    "Diseños visuales para activaciones de marca."
-   ],
-   "deliverables": [
-    "Sistema visual del evento",
-    "Artes de backings, señalética y pantallas",
-    "Visualizaciones de stands o espacios"
-   ],
-   "steps": [
-    "Brief del evento",
-    "Concepto espacial",
-    "Artes y visualizaciones"
-   ],
-   "value": {
-    "title": "Sistema visual del evento",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
-   },
-   "faq": [
-    {
-     "q": "¿Incluye organización del evento?",
-     "a": "No incluye logística, montaje, cobertura, relaciones públicas, networking ni coordinación operativa."
-    },
-    {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    }
-   ],
-   "related": [
-    "diseno-web-apps"
-   ]
-  },
-  {
-   "num": 8,
-   "slug": "diseno-web-apps",
-   "title": "Digital Product Studio — Diseño de Apps y Web Apps",
-   "short": "Apps y Web Apps",
-   "lead": "Transformamos una idea de producto en flujos, interfaces y prototipos que permiten evaluar su utilidad antes de escalar.",
-   "visual": "digital",
-   "desc": "Transformamos una idea de producto en flujos, interfaces y prototipos que permiten evaluar su utilidad antes de escalar.",
-   "intro": [
-    "Transformamos una idea de producto en flujos, interfaces y prototipos que permiten evaluar su utilidad antes de escalar.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
-   ],
-   "caps": [
-    "Arquitectura de productos digitales.",
-    "Diseño de Web Apps.",
-    "Diseño de aplicaciones móviles.",
-    "UX Research.",
-    "UX/UI Design.",
-    "Wireframes.",
-    "Prototipos interactivos.",
-    "Interfaces de plataformas SaaS.",
-    "Dashboards administrativos.",
-    "Marketplaces.",
-    "Sistemas de perfiles de usuarios.",
-    "Experiencias digitales geolocalizadas.",
-    "Diseño de flujos transaccionales.",
-    "Diseño de PWA.",
-    "Prototipado de MVP.",
-    "Design Systems para aplicaciones.",
-    "Diseño de interfaces para servicios bajo demanda.",
-    "Validación de usabilidad.",
-    "Desarrollo de MVP funcionales según alcance contratado."
-   ],
-   "deliverables": [
-    "Mapa de flujos y arquitectura de información",
-    "Prototipo interactivo y sistema de interfaz",
-    "MVP funcional cuando forme parte del contrato"
-   ],
-   "steps": [
-    "Descubrimiento de usuarios",
-    "Flujos y prototipo",
-    "Validación y MVP"
-   ],
-   "value": {
-    "title": "Mapa de flujos y arquitectura de información",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
-   },
-   "faq": [
-    {
-     "q": "¿El prototipo es una aplicación terminada?",
-     "a": "No. Un prototipo valida la experiencia. El desarrollo de un MVP funcional se define y contrata con un alcance específico."
-    },
-    {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    }
-   ],
-   "related": [
-    "creative-technology",
-    "desarrollo-web"
-   ]
-  },
-  {
-   "num": 9,
-   "slug": "creative-technology",
-   "title": "Creative Technology Lab — Herramientas Creativas Digitales",
-   "short": "Creative Technology Lab",
-   "lead": "Desarrollamos herramientas especializadas para simplificar tareas de diseño, revisión gráfica y configuración visual.",
-   "visual": "structure",
-   "desc": "Desarrollamos herramientas especializadas para simplificar tareas de diseño, revisión gráfica y configuración visual.",
-   "intro": [
-    "Desarrollamos herramientas especializadas para simplificar tareas de diseño, revisión gráfica y configuración visual.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
-   ],
-   "caps": [
-    "Prototipado de software creativo.",
-    "Desarrollo de plugins gráficos personalizados.",
-    "Extensiones para flujos de diseño.",
-    "Automatización de tareas creativas.",
-    "Herramientas de revisión de archivos.",
-    "Sistemas de Preflight.",
-    "Herramientas de validación gráfica.",
-    "Configuradores de productos.",
-    "Configuradores visuales 2D y 3D.",
-    "Generadores paramétricos.",
-    "Interfaces para diseño estructural.",
-    "Herramientas para procesos de packaging.",
-    "Integración de visualizadores gráficos.",
-    "Dashboards técnicos.",
-    "Soluciones digitales especializadas para la industria creativa."
-   ],
-   "deliverables": [
-    "Especificación funcional y prototipo",
-    "Herramienta o plugin dentro del alcance validado",
-    "Guía de uso y requisitos de compatibilidad"
-   ],
-   "steps": [
-    "Análisis del flujo",
-    "Prototipo técnico",
-    "Pruebas de compatibilidad"
-   ],
-   "value": {
-    "title": "Especificación funcional y prototipo",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
-   },
-   "faq": [
-    {
-     "q": "¿Funcionará en cualquier software?",
-     "a": "La compatibilidad se valida para aplicaciones, versiones y sistemas concretos. La viabilidad técnica se evalúa antes del desarrollo."
-    },
-    {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    }
-   ],
-   "related": [
-    "ai-creative-studio",
-    "diseno-web-apps"
-   ]
-  },
-  {
-   "num": 10,
-   "slug": "ai-creative-studio",
-   "title": "AI Creative Studio — Inteligencia Artificial Creativa",
-   "short": "AI Creative Studio",
-   "lead": "Exploramos nuevas posibilidades de imagen con inteligencia artificial, dirección de arte y criterio profesional.",
+   "slug": "web-apps",
+   "quoteKey": "webapp",
+   "mock": "app",
    "visual": "ideas",
-   "desc": "Exploramos nuevas posibilidades de imagen con inteligencia artificial, dirección de arte y criterio profesional.",
+   "title": "Web apps y plataformas a medida",
+   "short": "Web apps",
+   "outcome": "Tu idea convertida en una plataforma que funciona en cualquier dispositivo.",
+   "points": [
+    "Portales, reservas, marketplaces y SaaS",
+    "Instalable como app en el celular",
+    "Pagos, usuarios y notificaciones"
+   ],
+   "lead": "Diseñamos y desarrollamos aplicaciones web a medida: portales de clientes, plataformas de reservas, marketplaces y productos SaaS que funcionan en cualquier dispositivo.",
+   "desc": "Aplicaciones web a medida: portales, reservas, marketplaces y SaaS.",
    "intro": [
-    "Exploramos nuevas posibilidades de imagen con inteligencia artificial, dirección de arte y criterio profesional.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
+    "Si tu negocio necesita algo que no existe en una plantilla, lo construimos: desde un portal para tus clientes hasta una plataforma con suscripciones.",
+    "Trabajamos por etapas con un producto mínimo viable para salir rápido al mercado y mejorar con datos reales de uso."
    ],
    "caps": [
-    "Generación de imágenes publicitarias mediante IA.",
-    "Fotografía comercial sintética.",
-    "Fotografía conceptual de productos.",
-    "Generación de fondos publicitarios.",
-    "Retoque y mejora de imágenes con IA.",
-    "Composición visual avanzada.",
-    "Generación de Key Visuals.",
-    "Desarrollo de conceptos de campañas mediante IA.",
-    "Mockups hiperrealistas.",
-    "Visualización de productos.",
-    "Desarrollo de bibliotecas de prompts creativos.",
-    "Prototipado visual asistido por IA.",
-    "Producción de recursos gráficos para sitios y aplicaciones.",
-    "Adaptaciones visuales multiformato.",
-    "Prototipado de contenidos audiovisuales mediante IA.",
-    "Sistemas de consistencia visual de marca."
+    "Descubrimiento y prototipo",
+    "Diseño UX/UI",
+    "Registro e inicio de sesión",
+    "Roles y permisos",
+    "Pagos y suscripciones",
+    "Reservas y calendarios",
+    "Notificaciones por correo y WhatsApp",
+    "Panel de administración",
+    "App instalable (PWA)",
+    "Integración con APIs",
+    "Analítica de uso",
+    "Escalabilidad en la nube"
    ],
    "deliverables": [
-    "Selección de imágenes con dirección de arte",
-    "Adaptaciones a formatos contratados",
-    "Criterios de consistencia y biblioteca de prompts si se acuerda"
+    "Aplicación en producción",
+    "Panel de administración",
+    "Documentación técnica",
+    "Plan de evolución"
    ],
    "steps": [
-    "Brief y referencias",
-    "Exploración dirigida",
-    "Curaduría y retoque"
+    "Descubrimiento y prototipo",
+    "Desarrollo del MVP",
+    "Lanzamiento y mejoras"
    ],
    "value": {
-    "title": "Selección de imágenes con dirección de arte",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
+    "title": "De la idea al producto",
+    "text": "Validamos rápido y construimos lo que tus usuarios realmente necesitan."
    },
    "faq": [
     {
-     "q": "¿Cómo se mantiene el criterio de marca?",
-     "a": "Cada imagen pasa por selección, revisión y ajustes de dirección de arte. La IA acompaña el proceso creativo profesional."
+     "q": "¿Es una app para celular?",
+     "a": "Es una aplicación web que funciona en cualquier navegador y puede instalarse en el celular como una app (PWA)."
     },
     {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
+     "q": "¿El código es mío?",
+     "a": "Sí, la propiedad intelectual del desarrollo a medida es tuya."
     }
    ],
    "related": [
-    "visualizacion-3d-interactiva",
-    "diseno-web-apps"
-   ],
-   "heroImage": "ideas"
-  },
-  {
-   "num": 11,
-   "slug": "visualizacion-3d-interactiva",
-   "title": "3D & Interactive Visual Experiences",
-   "short": "3D e interacción",
-   "lead": "Hacemos visibles productos y espacios mediante modelado, motion y experiencias interactivas que explican sus posibilidades.",
-   "visual": "stage",
-   "desc": "Hacemos visibles productos y espacios mediante modelado, motion y experiencias interactivas que explican sus posibilidades.",
-   "intro": [
-    "Hacemos visibles productos y espacios mediante modelado, motion y experiencias interactivas que explican sus posibilidades.",
-    "Trabajamos con responsables de marca, marketing y producto para definir prioridades, aplicaciones y criterios de aprobación antes de producir."
-   ],
-   "caps": [
-    "Modelado 3D comercial.",
-    "Renders de productos.",
-    "Visualización de packaging.",
-    "Modelado de exhibidores.",
-    "Visualización de stands.",
-    "Renders de espacios comerciales.",
-    "Visualización conceptual de interiores.",
-    "Simulaciones visuales de materiales.",
-    "Animaciones 3D de productos.",
-    "Motion Graphics aplicados a marca.",
-    "Visualizadores 3D interactivos.",
-    "Configuradores visuales.",
-    "Presentaciones de productos 360°.",
-    "Escenas digitales para campañas.",
-    "Prototipos de experiencias inmersivas.",
-    "Microinteracciones web avanzadas."
-   ],
-   "deliverables": [
-    "Modelos y renders según alcance",
-    "Secuencias de motion o vistas de producto",
-    "Visualizador interactivo cuando se contrate"
-   ],
-   "steps": [
-    "Referencias y modelado",
-    "Materiales e iluminación",
-    "Render o interacción"
-   ],
-   "value": {
-    "title": "Modelos y renders según alcance",
-    "text": "Una base compartida para evaluar alternativas, dar consistencia a las decisiones y reducir ambigüedades durante la implementación."
-   },
-   "faq": [
-    {
-     "q": "¿Incluye archivos 3D editables?",
-     "a": "Los formatos, licencias y archivos de entrega se acuerdan expresamente según el uso, el render o la experiencia interactiva contratada."
-    },
-    {
-     "q": "¿Cómo se define el presupuesto y el plazo?",
-     "a": "Evaluamos cantidad de entregables, complejidad, recursos disponibles y rondas de revisión. La propuesta establece fases, fechas y dependencias antes de comenzar."
-    }
-   ],
-   "related": [
-    "consultoria-estrategica",
-    "diseno-web-apps"
+    "crm",
+    "erp"
    ]
   }
  ],
@@ -1904,58 +1694,54 @@
  ],
  "methodology": [
   {
-   "title": "Descubrimiento",
-   "text": "Comprendemos contexto, objetivos y necesidades."
+   "title": "Diagnóstico gratuito",
+   "text": "Conversamos 30 minutos sobre tu negocio, tus clientes y tus objetivos."
   },
   {
-   "title": "Diagnóstico",
-   "text": "Analizamos oportunidades, desafíos y restricciones."
+   "title": "Propuesta y cotización",
+   "text": "Te enviamos alcance, tiempos y precio cerrado por etapas."
   },
   {
-   "title": "Concepto",
-   "text": "Definimos una dirección creativa y estratégica."
+   "title": "Diseño UX/UI",
+   "text": "Diseñamos las pantallas clave y las validamos contigo antes de programar."
   },
   {
-   "title": "Diseño",
-   "text": "Transformamos el concepto en soluciones visuales."
+   "title": "Desarrollo",
+   "text": "Programamos con avances que puedes revisar cada semana."
   },
   {
-   "title": "Validación",
-   "text": "Revisamos coherencia, legibilidad y viabilidad."
+   "title": "Pruebas y lanzamiento",
+   "text": "Probamos en celulares y computadoras, configuramos dominio, correo y analítica, y publicamos."
   },
   {
-   "title": "Entrega",
-   "text": "Preparamos archivos y especificaciones acordadas."
-  },
-  {
-   "title": "Aprendizaje",
-   "text": "Identificamos oportunidades de mejora con los datos disponibles."
+   "title": "Capacitación y soporte",
+   "text": "Te enseñamos a administrarlo y seguimos contigo para mejorar resultados."
   }
  ],
  "differentiators": [
   {
-   "title": "Estrategia antes de estética",
-   "text": "Cada solución responde a un desafío concreto."
+   "title": "Pensado para vender",
+   "text": "Estructura, textos y botones que convierten visitas en clientes."
   },
   {
-   "title": "Visión integral",
-   "text": "Conectamos identidad, comunicación, empaque, retail y digital."
+   "title": "Tú tienes el control",
+   "text": "Administras contenidos, productos y precios sin depender de nadie."
   },
   {
-   "title": "Pensamiento B2B",
-   "text": "Priorizamos decisiones empresariales y claridad comercial."
+   "title": "Todo en un solo equipo",
+   "text": "Web, tienda, CRM y ERP conectados y hechos por las mismas personas."
   },
   {
-   "title": "Precisión técnica",
-   "text": "Diseñamos pensando en aplicaciones y especificaciones reales."
+   "title": "Rápido y seguro",
+   "text": "Sitios veloces, con SSL, copias de seguridad y buenas prácticas de SEO."
   },
   {
-   "title": "Innovación visual",
-   "text": "Integramos tecnología cuando mejora la solución."
+   "title": "Precio claro",
+   "text": "Cotización por etapas, sin costos ocultos."
   },
   {
-   "title": "Coherencia de marca",
-   "text": "Construimos sistemas visuales consistentes."
+   "title": "Acompañamiento real",
+   "text": "Capacitación, soporte y mejoras después del lanzamiento."
   }
  ],
  "icons": [],
@@ -7402,41 +7188,118 @@
   "display": "range",
   "rangePct": 10,
   "roundTo": 10,
-  "minTotal": 350,
+  "minTotal": 400,
   "depositPct": 50,
   "validityDays": 30,
-  "showLive": true,
+  "showLive": false,
   "showOptionPrices": false,
   "includedLabel": "Incluido",
   "autoEmail": true,
   "notify": "elemente.digital@gmail.com",
   "email": {
-   "subject": "Tu cotización de sitio web · Elemente",
-   "intro": "Hola {nombre}, gracias por usar nuestro cotizador. Este es el detalle de la estimación para tu proyecto.",
-   "finalSubject": "Propuesta para tu sitio web · Elemente",
+   "subject": "Tu cotización · {numero} · Elemente",
+   "intro": "Hola {nombre}, gracias por cotizar con nosotros. Este es el detalle de la inversión estimada para tu proyecto según lo que nos contaste.",
+   "finalSubject": "Propuesta para tu proyecto · {numero} · Elemente",
    "finalIntro": "Hola {nombre}, te compartimos la propuesta final para tu proyecto.",
    "footer": "Valores referenciales válidos por {dias} días. El precio final se confirma tras una reunión de diagnóstico sin costo. Forma de pago sugerida: {anticipo} de anticipo y el saldo a la entrega.",
-   "ctaLabel": "Agendar una reunión",
+   "ctaLabel": "Agendar una reunión de 30 minutos",
    "ctaHref": "contacto.html"
   },
   "steps": [
    {
     "key": "proyecto",
-    "title": "Tu proyecto",
-    "subtitle": "Cuéntanos qué necesitas",
+    "title": "¿Qué necesitas?",
+    "subtitle": "Elige una o varias soluciones",
     "questions": [
+     {
+      "key": "soluciones",
+      "label": "¿Qué quieres crear? (puedes elegir varias)",
+      "type": "multi",
+      "required": true,
+      "options": [
+       {
+        "key": "sitio",
+        "label": "Sitio web",
+        "price": 900,
+        "mode": "add",
+        "desc": "Presenta tu empresa y recibe contactos"
+       },
+       {
+        "key": "tienda",
+        "label": "Tienda en línea",
+        "price": 1800,
+        "mode": "add",
+        "desc": "Vende con pagos en línea"
+       },
+       {
+        "key": "catalogo",
+        "label": "Catálogo digital",
+        "price": 700,
+        "mode": "add",
+        "desc": "Pedidos directo a tu WhatsApp"
+       },
+       {
+        "key": "landing",
+        "label": "Landing page",
+        "price": 450,
+        "mode": "add",
+        "desc": "Una página para tu campaña"
+       },
+       {
+        "key": "crm",
+        "label": "CRM",
+        "price": 2500,
+        "mode": "add",
+        "desc": "Clientes, ventas y seguimiento"
+       },
+       {
+        "key": "erp",
+        "label": "ERP",
+        "price": 4500,
+        "mode": "add",
+        "desc": "Inventario, facturación y finanzas"
+       },
+       {
+        "key": "webapp",
+        "label": "Web app",
+        "price": 3500,
+        "mode": "add",
+        "desc": "Portal, reservas, marketplace o SaaS"
+       }
+      ]
+     },
+     {
+      "key": "etapa",
+      "label": "¿Partes de cero o ya tienes algo?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "nuevo",
+        "label": "Es un proyecto nuevo",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "renovar",
+        "label": "Quiero renovar lo que tengo",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "migrar",
+        "label": "Necesito migrar o integrar un sistema",
+        "price": 400,
+        "mode": "add"
+       }
+      ]
+     },
      {
       "key": "sector",
       "label": "Tu sector",
       "type": "single",
       "required": true,
       "options": [
-       {
-        "key": "turismo",
-        "label": "Turismo y hotelería",
-        "price": 0,
-        "mode": "none"
-       },
        {
         "key": "comercio",
         "label": "Comercio y retail",
@@ -7450,8 +7313,14 @@
         "mode": "none"
        },
        {
-        "key": "educacion",
-        "label": "Educación y formación",
+        "key": "industria",
+        "label": "Industria / distribución",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "turismo",
+        "label": "Turismo y hotelería",
         "price": 0,
         "mode": "none"
        },
@@ -7462,8 +7331,8 @@
         "mode": "none"
        },
        {
-        "key": "industria",
-        "label": "Industria / B2B",
+        "key": "educacion",
+        "label": "Educación",
         "price": 0,
         "mode": "none"
        },
@@ -7474,60 +7343,404 @@
         "mode": "none"
        }
       ]
-     },
+     }
+    ]
+   },
+   {
+    "key": "alcance",
+    "title": "Alcance",
+    "subtitle": "Lo justo para tu proyecto",
+    "questions": [
      {
-      "key": "tipo",
-      "label": "Tipo de sitio",
+      "key": "paginas",
+      "label": "Sitio web: ¿cuántas páginas?",
       "type": "single",
       "required": true,
       "options": [
        {
-        "key": "corporativo",
-        "label": "Sitio corporativo",
-        "price": 900,
-        "mode": "add",
-        "desc": "Presenta tu empresa, servicios y contacto"
+        "key": "p1",
+        "label": "1 a 5 páginas",
+        "price": 0,
+        "mode": "none"
        },
        {
-        "key": "tienda",
-        "label": "Tienda en línea",
-        "price": 1800,
-        "mode": "add",
-        "desc": "Vende tus productos con pagos en línea"
+        "key": "p2",
+        "label": "6 a 10 páginas",
+        "price": 350,
+        "mode": "add"
        },
        {
-        "key": "landing",
-        "label": "Landing page",
-        "price": 450,
-        "mode": "add",
-        "desc": "Una página enfocada en una campaña"
+        "key": "p3",
+        "label": "11 a 20 páginas",
+        "price": 800,
+        "mode": "add"
        },
        {
-        "key": "portafolio",
-        "label": "Portafolio / marca personal",
-        "price": 700,
-        "mode": "add",
-        "desc": "Muestra tu trabajo y tu perfil"
-       },
-       {
-        "key": "nose",
-        "label": "Aún no lo sé",
-        "price": 900,
-        "mode": "add",
-        "desc": "Te ayudamos a definirlo"
+        "key": "p4",
+        "label": "Más de 20 páginas",
+        "price": 1500,
+        "mode": "add"
        }
-      ]
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "sitio"
+     },
+     {
+      "key": "productos",
+      "label": "Tienda o catálogo: ¿cuántos productos?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "pr1",
+        "label": "Hasta 50",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "pr2",
+        "label": "51 a 200",
+        "price": 300,
+        "mode": "add"
+       },
+       {
+        "key": "pr3",
+        "label": "201 a 1.000",
+        "price": 700,
+        "mode": "add"
+       },
+       {
+        "key": "pr4",
+        "label": "Más de 1.000",
+        "price": 1200,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "tienda catalogo"
+     },
+     {
+      "key": "pagos",
+      "label": "Tienda: medios de pago",
+      "type": "multi",
+      "required": true,
+      "options": [
+       {
+        "key": "tarjeta",
+        "label": "Tarjetas (Payphone, Kushki o Datafast)",
+        "price": 300,
+        "mode": "add"
+       },
+       {
+        "key": "paypal",
+        "label": "PayPal",
+        "price": 120,
+        "mode": "add"
+       },
+       {
+        "key": "transferencia",
+        "label": "Transferencia o contra entrega",
+        "price": 60,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "tienda"
+     },
+     {
+      "key": "pedidos",
+      "label": "Catálogo: ¿cómo te harán pedidos?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "whatsapp",
+        "label": "Por WhatsApp",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "formulario",
+        "label": "Formulario de pedido",
+        "price": 150,
+        "mode": "add"
+       },
+       {
+        "key": "mayorista",
+        "label": "Lista de precios mayorista con acceso",
+        "price": 400,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "catalogo"
+     },
+     {
+      "key": "landing_obj",
+      "label": "Landing: ¿cuál es el objetivo?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "contactos",
+        "label": "Captar contactos",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "venta",
+        "label": "Vender un producto o servicio",
+        "price": 150,
+        "mode": "add"
+       },
+       {
+        "key": "evento",
+        "label": "Registro a un evento o webinar",
+        "price": 150,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "landing"
+     },
+     {
+      "key": "crm_usuarios",
+      "label": "CRM: ¿cuántas personas lo usarán?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "u1",
+        "label": "1 a 3",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "u2",
+        "label": "4 a 10",
+        "price": 500,
+        "mode": "add"
+       },
+       {
+        "key": "u3",
+        "label": "11 a 30",
+        "price": 1200,
+        "mode": "add"
+       },
+       {
+        "key": "u4",
+        "label": "Más de 30",
+        "price": 2000,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "crm"
+     },
+     {
+      "key": "crm_modulos",
+      "label": "CRM: ¿qué necesitas? (opcional, varias)",
+      "type": "multi",
+      "required": false,
+      "options": [
+       {
+        "key": "cotizaciones",
+        "label": "Cotizaciones y propuestas en PDF",
+        "price": 600,
+        "mode": "add"
+       },
+       {
+        "key": "automatizaciones",
+        "label": "Automatizaciones y recordatorios",
+        "price": 700,
+        "mode": "add"
+       },
+       {
+        "key": "whatsapp",
+        "label": "WhatsApp y correo integrados",
+        "price": 800,
+        "mode": "add"
+       },
+       {
+        "key": "portal",
+        "label": "Portal para clientes",
+        "price": 900,
+        "mode": "add"
+       },
+       {
+        "key": "reportes",
+        "label": "Reportes y tableros",
+        "price": 500,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "crm"
+     },
+     {
+      "key": "erp_modulos",
+      "label": "ERP: ¿qué módulos necesitas?",
+      "type": "multi",
+      "required": true,
+      "options": [
+       {
+        "key": "inventario",
+        "label": "Inventario y bodegas",
+        "price": 800,
+        "mode": "add"
+       },
+       {
+        "key": "facturacion",
+        "label": "Ventas y facturación electrónica",
+        "price": 1200,
+        "mode": "add"
+       },
+       {
+        "key": "compras",
+        "label": "Compras y proveedores",
+        "price": 700,
+        "mode": "add"
+       },
+       {
+        "key": "contabilidad",
+        "label": "Contabilidad",
+        "price": 1500,
+        "mode": "add"
+       },
+       {
+        "key": "nomina",
+        "label": "Nómina y RR. HH.",
+        "price": 1200,
+        "mode": "add"
+       },
+       {
+        "key": "pos",
+        "label": "Punto de venta (POS)",
+        "price": 900,
+        "mode": "add"
+       },
+       {
+        "key": "produccion",
+        "label": "Producción",
+        "price": 1500,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "erp"
+     },
+     {
+      "key": "erp_sucursales",
+      "label": "ERP: ¿cuántas sucursales o bodegas?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "s1",
+        "label": "Una",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "s2",
+        "label": "2 a 5",
+        "price": 800,
+        "mode": "add"
+       },
+       {
+        "key": "s3",
+        "label": "Más de 5",
+        "price": 1800,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "erp"
+     },
+     {
+      "key": "webapp_tipo",
+      "label": "Web app: ¿qué tipo de plataforma?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "portal",
+        "label": "Portal de clientes o usuarios",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "reservas",
+        "label": "Reservas o citas",
+        "price": 800,
+        "mode": "add"
+       },
+       {
+        "key": "marketplace",
+        "label": "Marketplace",
+        "price": 2500,
+        "mode": "add"
+       },
+       {
+        "key": "saas",
+        "label": "SaaS con suscripciones",
+        "price": 3000,
+        "mode": "add"
+       },
+       {
+        "key": "interna",
+        "label": "Herramienta interna para tu equipo",
+        "price": 0,
+        "mode": "none"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "webapp"
+     },
+     {
+      "key": "webapp_extras",
+      "label": "Web app: extras (opcional, varias)",
+      "type": "multi",
+      "required": false,
+      "options": [
+       {
+        "key": "pwa",
+        "label": "Instalable como app (PWA)",
+        "price": 600,
+        "mode": "add"
+       },
+       {
+        "key": "pagos",
+        "label": "Pagos en línea",
+        "price": 500,
+        "mode": "add"
+       },
+       {
+        "key": "apis",
+        "label": "Integración con otros sistemas",
+        "price": 700,
+        "mode": "add"
+       },
+       {
+        "key": "notificaciones",
+        "label": "Notificaciones",
+        "price": 400,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "soluciones",
+      "showIfValues": "webapp"
      }
     ]
    },
    {
     "key": "diseno",
-    "title": "Diseño y estructura",
-    "subtitle": "Cómo se verá tu sitio",
+    "title": "Diseño y contenido",
+    "subtitle": "Cómo se verá y qué dirá",
     "questions": [
      {
       "key": "marca",
-      "label": "¿Ya tienes identidad de marca? (logo, colores, tipografías)",
+      "label": "¿Tienes logo y colores de marca?",
       "type": "single",
       "required": true,
       "options": [
@@ -7558,166 +7771,31 @@
       "required": true,
       "options": [
        {
-        "key": "plantilla",
-        "label": "Plantilla premium personalizada",
+        "key": "esencial",
+        "label": "Esencial",
         "price": 0,
         "mode": "none",
-        "desc": "Rápido y económico"
+        "desc": "Limpio, rápido y profesional"
        },
        {
         "key": "medida",
-        "label": "Diseño a medida",
+        "label": "A medida",
         "price": 30,
         "mode": "percent",
         "desc": "Único, pensado para tu marca"
        },
        {
         "key": "premium",
-        "label": "A medida + animaciones premium",
+        "label": "Premium con animaciones",
         "price": 60,
         "mode": "percent",
-        "desc": "Efectos 3D, scroll y microinteracciones"
+        "desc": "Efectos, 3D y microinteracciones"
        }
       ]
      },
-     {
-      "key": "paginas",
-      "label": "Número de páginas",
-      "type": "single",
-      "required": true,
-      "options": [
-       {
-        "key": "p1",
-        "label": "1 a 5 páginas",
-        "price": 0,
-        "mode": "none"
-       },
-       {
-        "key": "p2",
-        "label": "6 a 10 páginas",
-        "price": 350,
-        "mode": "add"
-       },
-       {
-        "key": "p3",
-        "label": "11 a 20 páginas",
-        "price": 800,
-        "mode": "add"
-       },
-       {
-        "key": "p4",
-        "label": "Más de 20 páginas",
-        "price": 1500,
-        "mode": "add"
-       }
-      ],
-      "showIfQuestion": "tipo",
-      "showIfValues": "!landing"
-     },
-     {
-      "key": "complejidad",
-      "label": "Complejidad de las páginas",
-      "type": "single",
-      "required": true,
-      "options": [
-       {
-        "key": "simple",
-        "label": "Simple",
-        "price": 0,
-        "mode": "none"
-       },
-       {
-        "key": "media",
-        "label": "Media",
-        "price": 15,
-        "mode": "percent"
-       },
-       {
-        "key": "avanzada",
-        "label": "Avanzada",
-        "price": 30,
-        "mode": "percent"
-       },
-       {
-        "key": "nose",
-        "label": "No lo sé",
-        "price": 15,
-        "mode": "percent"
-       }
-      ]
-     },
-     {
-      "key": "productos",
-      "label": "Número de productos",
-      "type": "single",
-      "required": true,
-      "options": [
-       {
-        "key": "pr1",
-        "label": "Hasta 20",
-        "price": 0,
-        "mode": "none"
-       },
-       {
-        "key": "pr2",
-        "label": "21 a 100",
-        "price": 300,
-        "mode": "add"
-       },
-       {
-        "key": "pr3",
-        "label": "101 a 500",
-        "price": 700,
-        "mode": "add"
-       },
-       {
-        "key": "pr4",
-        "label": "Más de 500",
-        "price": 1200,
-        "mode": "add"
-       }
-      ],
-      "showIfQuestion": "tipo",
-      "showIfValues": "tienda"
-     },
-     {
-      "key": "pagos",
-      "label": "Medios de pago (puedes elegir varios)",
-      "type": "multi",
-      "required": true,
-      "options": [
-       {
-        "key": "tarjeta",
-        "label": "Tarjetas (Payphone, Kushki o Datafast)",
-        "price": 300,
-        "mode": "add"
-       },
-       {
-        "key": "paypal",
-        "label": "PayPal",
-        "price": 120,
-        "mode": "add"
-       },
-       {
-        "key": "transferencia",
-        "label": "Transferencia o contra entrega",
-        "price": 60,
-        "mode": "add"
-       }
-      ],
-      "showIfQuestion": "tipo",
-      "showIfValues": "tienda"
-     }
-    ]
-   },
-   {
-    "key": "funciones",
-    "title": "Contenidos y funciones",
-    "subtitle": "Lo que tu sitio debe hacer",
-    "questions": [
      {
       "key": "contenido",
-      "label": "¿Tienes los textos e imágenes de las páginas?",
+      "label": "¿Tienes los textos e imágenes?",
       "type": "single",
       "required": true,
       "options": [
@@ -7729,7 +7807,7 @@
        },
        {
         "key": "redaccion",
-        "label": "Redacción estándar",
+        "label": "Necesito redacción",
         "price": 300,
         "mode": "add"
        },
@@ -7742,63 +7820,7 @@
       ]
      },
      {
-      "key": "reservas",
-      "label": "¿Necesitas reservas en línea?",
-      "type": "single",
-      "required": true,
-      "options": [
-       {
-        "key": "no",
-        "label": "No",
-        "price": 0,
-        "mode": "none"
-       },
-       {
-        "key": "motor",
-        "label": "Ya tengo motor de reservas (integrarlo)",
-        "price": 250,
-        "mode": "add"
-       },
-       {
-        "key": "propio",
-        "label": "Sistema de reservas a medida",
-        "price": 900,
-        "mode": "add"
-       }
-      ],
-      "showIfQuestion": "sector",
-      "showIfValues": "turismo"
-     },
-     {
-      "key": "cursos",
-      "label": "¿Necesitas una plataforma de cursos en línea?",
-      "type": "single",
-      "required": true,
-      "options": [
-       {
-        "key": "no",
-        "label": "No",
-        "price": 0,
-        "mode": "none"
-       },
-       {
-        "key": "simple",
-        "label": "Cursos simples",
-        "price": 600,
-        "mode": "add"
-       },
-       {
-        "key": "completo",
-        "label": "Academia completa (pagos y certificados)",
-        "price": 1500,
-        "mode": "add"
-       }
-      ],
-      "showIfQuestion": "sector",
-      "showIfValues": "educacion"
-     },
-     {
-      "key": "funciones",
+      "key": "extras",
       "label": "Funciones adicionales (opcional, varias)",
       "type": "multi",
       "required": false,
@@ -7810,77 +7832,27 @@
         "mode": "add"
        },
        {
-        "key": "citas",
-        "label": "Agenda de citas",
-        "price": 250,
-        "mode": "add"
-       },
-       {
-        "key": "cotizador",
-        "label": "Formulario de cotización avanzado",
-        "price": 350,
-        "mode": "add"
-       },
-       {
         "key": "idiomas",
         "label": "Varios idiomas",
         "price": 25,
         "mode": "percent"
        },
        {
-        "key": "clientes",
-        "label": "Área de clientes con acceso",
-        "price": 600,
-        "mode": "add"
-       },
-       {
-        "key": "crm",
-        "label": "Integración con CRM o ERP",
-        "price": 500,
-        "mode": "add"
-       },
-       {
         "key": "chatbot",
-        "label": "Chatbot con inteligencia artificial",
+        "label": "Chatbot con IA",
         "price": 700,
         "mode": "add"
        },
        {
-        "key": "whatsapp",
-        "label": "Botón y catálogo de WhatsApp",
-        "price": 80,
+        "key": "citas",
+        "label": "Agenda de citas",
+        "price": 250,
         "mode": "add"
-       }
-      ]
-     },
-     {
-      "key": "produccion",
-      "label": "Producción visual (opcional, varias)",
-      "type": "multi",
-      "required": false,
-      "options": [
+       },
        {
         "key": "fotos",
-        "label": "Sesión de fotos",
-        "price": 400,
-        "mode": "add"
-       },
-       {
-        "key": "video",
-        "label": "Video o reel",
-        "price": 500,
-        "mode": "add"
-       },
-       {
-        "key": "ilustracion",
-        "label": "Ilustraciones e íconos a medida",
-        "price": 350,
-        "mode": "add"
-       },
-       {
-        "key": "mockups",
-        "label": "Mockups 3D de producto",
-        "price": 300,
+        "label": "Sesión de fotos o video",
+        "price": 450,
         "mode": "add"
        }
       ]
@@ -7889,12 +7861,12 @@
    },
    {
     "key": "crecimiento",
-    "title": "SEO y crecimiento",
-    "subtitle": "Para que te encuentren y vendas",
+    "title": "Crecimiento y soporte",
+    "subtitle": "Después del lanzamiento",
     "questions": [
      {
       "key": "seo",
-      "label": "Servicios de posicionamiento (opcional, varios)",
+      "label": "Marketing digital (opcional, varias)",
       "type": "multi",
       "required": false,
       "options": [
@@ -7912,19 +7884,13 @@
        },
        {
         "key": "analitica",
-        "label": "Analítica (Google Analytics 4)",
-        "price": 120,
-        "mode": "add"
-       },
-       {
-        "key": "analitica2",
-        "label": "Analítica avanzada y embudos",
+        "label": "Analítica y embudos",
         "price": 350,
         "mode": "add"
        },
        {
         "key": "ads",
-        "label": "Configuración de Google / Meta Ads",
+        "label": "Campañas en Google o Meta",
         "price": 300,
         "mode": "add"
        }
@@ -7956,7 +7922,7 @@
        },
        {
         "key": "premium",
-        "label": "Premium: + SEO y contenidos cada mes",
+        "label": "Premium: + mejoras y SEO cada mes",
         "price": 250,
         "mode": "monthly"
        }
@@ -7965,42 +7931,10 @@
     ]
    },
    {
-    "key": "objetivos",
-    "title": "Objetivos y plazo",
+    "key": "plazo",
+    "title": "Plazo y presupuesto",
     "subtitle": "Para priorizar lo importante",
     "questions": [
-     {
-      "key": "objetivo",
-      "label": "¿Cuál es tu objetivo principal?",
-      "type": "single",
-      "required": true,
-      "options": [
-       {
-        "key": "presencia",
-        "label": "Presencia y credibilidad",
-        "price": 0,
-        "mode": "none"
-       },
-       {
-        "key": "vender",
-        "label": "Vender en línea",
-        "price": 0,
-        "mode": "none"
-       },
-       {
-        "key": "contactos",
-        "label": "Generar contactos y citas",
-        "price": 0,
-        "mode": "none"
-       },
-       {
-        "key": "campana",
-        "label": "Lanzar una campaña",
-        "price": 0,
-        "mode": "none"
-       }
-      ]
-     },
      {
       "key": "plazo",
       "label": "¿Para cuándo lo necesitas?",
@@ -8009,19 +7943,13 @@
       "options": [
        {
         "key": "urgente",
-        "label": "Urgente (2 semanas)",
+        "label": "Urgente (menos de 3 semanas)",
         "price": 25,
         "mode": "percent"
        },
        {
         "key": "mes",
-        "label": "En 1 mes",
-        "price": 10,
-        "mode": "percent"
-       },
-       {
-        "key": "normal",
-        "label": "En 2 a 3 meses",
+        "label": "En 1 a 2 meses",
         "price": 0,
         "mode": "none"
        },
@@ -8032,9 +7960,50 @@
         "mode": "percent"
        }
       ]
+     },
+     {
+      "key": "presupuesto",
+      "label": "¿Tienes un presupuesto aproximado?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "b1",
+        "label": "Menos de $1.000",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "b2",
+        "label": "$1.000 a $3.000",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "b3",
+        "label": "$3.000 a $8.000",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "b4",
+        "label": "Más de $8.000",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "b0",
+        "label": "Aún no lo sé",
+        "price": 0,
+        "mode": "none"
+       }
+      ],
+      "help": "Nos ayuda a proponerte la mejor opción dentro de tu inversión."
      }
     ]
    }
-  ]
+  ],
+  "showResultPrice": false,
+  "preselectQuestion": "soluciones"
  }
 }
