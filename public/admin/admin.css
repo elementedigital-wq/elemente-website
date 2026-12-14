@@ -89,7 +89,8 @@ img{max-width:100%;display:block}
 .side__link:hover{background:rgba(255,255,255,.06);color:#fff}
 .side__link.is-active{background:rgba(0,229,227,.12);color:#fff}
 .side__link.is-active .ico{color:var(--mint)}
-.side__link>span:not(.ico){flex:1}
+.side__link>span:not(.ico):not(.side__badge){flex:1}
+.side__link>.side__badge{flex:none}
 .side__group>.side__link .ico:last-child{width:14px;transition:transform .2s;opacity:.6}
 .side__group.is-open>.side__link .ico:last-child{transform:rotate(180deg)}
 .side__sub{list-style:none;margin:2px 0 6px;padding:0 0 0 42px;display:none}
@@ -480,3 +481,24 @@ button.icon-tile:hover,.icon-tile.is-current{border-color:var(--navy);color:var(
 .news-switch p{margin:0;max-width:80ch}
 .switch--big{font-size:16px;gap:14px}
 .switch--big .switch__ui{transform:scale(1.25);transform-origin:left center;margin-right:8px}
+/* Campo numérico exacto (precios del cotizador) */
+.amount{display:flex;align-items:center;gap:8px}
+.amount .input--amount{max-width:180px;font-variant-numeric:tabular-nums}
+.amount__fix{font-size:13px;font-weight:600;color:var(--muted)}
+/* Cotizador */
+.quote-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.quote-stats .card{padding:16px}
+.quote-stats strong{display:block;font-size:24px}
+.quote-row{cursor:pointer}
+.quote-row:hover td{background:var(--soft)}
+.quote-detail{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr);gap:16px;align-items:start}
+.quote-lines{width:100%;border-collapse:collapse;font-size:13px}
+.quote-lines td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.quote-lines td:last-child{text-align:right;white-space:nowrap}
+.quote-lines .grp td{padding-top:14px;font-weight:700;color:var(--navy)}
+.quote-big{font-size:26px;font-weight:700;letter-spacing:-.02em}
+.quote-email{width:100%;height:620px;border:1px solid var(--line);border-radius:12px;background:#eef2f6}
+@media (max-width:1000px){.quote-detail{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 16px;margin:12px 0;font-size:13px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}

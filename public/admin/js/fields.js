@@ -158,6 +158,7 @@ function renderField(f, obj, opts) {
   const set = (v, silent) => { obj[f.key] = v; changed({ silent }); opts.onChange && opts.onChange(f.key, v); };
   const val = obj[f.key];
   switch (f.type) {
+    case 'html': return h('p.note.small', f.html || '');
     case 'text': case 'slug': {
       const inp = h('input.input', { type: 'text', value: val ?? '', placeholder: f.placeholder || '', oninput: () => { set(f.slug ? inp.value : inp.value); cnt && (cnt.textContent = `${inp.value.length}`); } });
       if (f.type === 'slug' || f.slug) inp.addEventListener('change', () => { inp.value = slugify(inp.value) || (val ?? ''); set(inp.value); });
@@ -186,6 +187,11 @@ function renderField(f, obj, opts) {
         inp.dispatchEvent(new Event('input'));
       } }, h('em', 'I'), ' Destacar');
       return wrap(f, h('div.title-field', h('div.input-group', inp, italic), prev));
+    }
+    case 'amount': {
+      /* número exacto (precios, porcentajes): admite decimales y negativos si se permite */
+      const inp = h('input.input.input--amount', { type: 'number', step: f.step || 'any', value: val ?? '', min: f.min, max: f.max, inputmode: 'decimal', oninput: () => { const v = inp.value === '' ? 0 : Number(inp.value); if (Number.isFinite(v)) set(v); } });
+      return wrap(f, h('div.amount', f.prefix ? h('span.amount__fix', f.prefix) : null, inp, f.unit ? h('span.amount__fix', f.unit) : null));
     }
     case 'range': case 'number': {
       const out = h('output.range__out', `${val ?? ''}${f.unit || ''}`);

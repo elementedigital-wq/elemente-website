@@ -181,12 +181,41 @@ resend.com **con elemente.digital@gmail.com** (así puede enviar a ese correo si
 key y guárdala en *Workers → elemente-website → Settings → Variables and Secrets*. Sin la clave, el resumen se genera
 cada día y se ve en el CMS, pero no se envía.
 
+## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
+Página `/cotizador.html`: el cliente responde 5 pasos (proyecto, diseño, contenidos y funciones, SEO y
+mantenimiento, objetivos y plazo) y en el 6.º deja sus datos. Ve una **estimación en vivo** mientras responde y, al
+final, el **resultado con el detalle**, el IVA, el anticipo y la mensualidad, con botón **Descargar PDF**. La
+estimación se le envía por correo y al equipo le llega un aviso.
+
+**CMS → Cotizador → Precios, pasos y textos** (con vista previa en vivo; se aplica al pulsar **Publicar**):
+- *Precios y cálculo*: moneda, IVA, mostrar rango o valor exacto (± %), redondeo, inversión mínima, anticipo,
+  validez, mostrar u ocultar el precio de cada opción y activar o desactivar el cotizador.
+- *Pasos, preguntas y precios*: añadir, ordenar o pausar pasos, preguntas y opciones. Cada opción tiene un **valor** y
+  un **tipo**: suma fija, porcentaje (recargo o, en negativo, descuento), mensual o sin costo. Las preguntas pueden ser
+  de una o varias respuestas, obligatorias u opcionales y **condicionales** («mostrar solo si *tipo* es *tienda*»;
+  con `!landing` se muestra cuando NO es landing).
+- *Correos*: asunto, introducción y pie del correo de estimación y de la propuesta final, botón y a quién avisar.
+- *Textos de la página*: encabezado, botones, panel lateral, «Qué incluye», resultado y SEO.
+
+Fórmula: (suma de valores fijos) × (1 + suma de porcentajes) → inversión mínima → redondeo. IVA y mensualidades aparte.
+El precio oficial siempre lo calcula el servidor con los precios publicados (no se puede manipular desde el navegador).
+
+**CMS → Cotizador → Cotizaciones recibidas**: todas las cotizaciones (número COT-año-0001), con búsqueda, estados
+(nueva, contactado, propuesta enviada, aceptada, rechazada) y exportación a CSV. En cada una puedes **ajustar el
+precio final**, escribir un mensaje para el cliente, ver la vista previa del correo y pulsar **Enviar al cliente por
+correo**. Si el correo aún no está configurado, el botón **Abrir en mi correo** prepara el mensaje en tu Gmail.
+
+**Para que los correos lleguen a los clientes** (una sola vez): crea una cuenta en resend.com, **verifica tu dominio**
+y añade en Cloudflare el secreto `RESEND_API_KEY` y la variable `MAIL_FROM` (p. ej. `Elemente <hola@tudominio.com>`).
+Sin dominio verificado, Resend solo entrega correos a la cuenta dueña de Resend. Sin la clave, las cotizaciones se
+guardan igual y el cliente ve su resultado en pantalla.
+
 ## 6. Configuración técnica opcional (Cloudflare)
 En *Cloudflare → Workers → elemente-website → Settings → Variables and Secrets*:
 
 | Nombre | Tipo | Para qué |
 | --- | --- | --- |
-| `RESEND_API_KEY` | Secreto | **Resumen diario del radar a las 10:00**, enlaces de recuperación y avisos de mensajes/comentarios por correo (cuenta gratuita en resend.com). |
+| `RESEND_API_KEY` | Secreto | **Correos del cotizador al cliente**, **resumen diario del radar a las 10:00**, enlaces de recuperación y avisos de mensajes/comentarios por correo (cuenta gratuita en resend.com). |
 | `MAIL_FROM` | Variable | Remitente, p. ej. `Elemente <hola@tudominio.com>` (dominio verificado en Resend). Por defecto `onboarding@resend.dev`. |
 | `ADMIN_RESET_KEY` | Secreto | Clave de emergencia (mín. 12 caracteres) que sirve como código de recuperación. |
 | `SITE_URL` | Variable | Dominio definitivo (`https://…`) para canonical y Open Graph. |

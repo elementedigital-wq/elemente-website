@@ -2,6 +2,7 @@
 import { h, icon, clear, $, api, state, can, onState, emit, route, matchRoute, parseHash, go, toast, modal, confirmDialog, saveNow, undo, redo, resetHistory, replaceDraft, timeAgo } from './core.js';
 import * as V from './views.js';
 import { viewNews } from './views-news.js';
+import { viewQuote } from './views-quote.js';
 import { SETTINGS } from './schema.js';
 
 const app = $('#app');
@@ -26,6 +27,9 @@ route('/actividad', V.viewActivity);
 route('/perfil', V.viewProfile);
 route('/noticias', viewNews);
 route('/noticias/:tab', viewNews);
+route('/cotizador', viewQuote);
+route('/cotizador/:tab', viewQuote);
+route('/cotizador/:tab/:id', viewQuote);
 
 const NAV = () => [
   { label: 'Escritorio', icon: 'dashboard', href: '/escritorio' },
@@ -33,6 +37,7 @@ const NAV = () => [
   { label: 'Páginas', icon: 'pages', href: '/paginas', perm: 'content' },
   { label: 'Portafolio', icon: 'briefcase', perm: 'content', children: [['Proyectos', '/contenido/projects'], ['Añadir proyecto', '/contenido/projects/nuevo'], ['Textos y categorías', '/paginas/portafolio'], ['Plantilla del caso', '/paginas/project']] },
   { label: 'Contenido', icon: 'layers', perm: 'content', children: [['Servicios', '/contenido/services'], ['Divisiones', '/contenido/divisions'], ['Exploraciones', '/contenido/explorations'], ['Portafolio y filtros', '/contenido/portafolio'], ['Micrositios', '/contenido/microsites'], ['Artículos', '/contenido/articles'], ['Metodología', '/contenido/methodology'], ['Diferenciadores', '/contenido/differentiators'], ['Páginas nuevas', '/contenido/customPages']] },
+  { label: 'Cotizador', icon: 'briefcase', perm: 'quotes', badge: () => state.counts.newQuotes, children: [['Cotizaciones recibidas', '/cotizador/cotizaciones'], ['Precios, pasos y textos', '/cotizador/configurar']] },
   { label: 'Noticias', icon: 'globe', perm: 'news', children: [['Publicaciones', '/noticias/publicaciones'], ['Fuentes', '/noticias/fuentes'], ['Resumen diario', '/noticias/resumen'], ['Ajustes y categorías', '/noticias/ajustes']] },
   { label: 'Comentarios', icon: 'chat', href: '/comentarios', perm: 'comments', badge: () => state.counts.pendingComments },
   { label: 'Mensajes', icon: 'mail', href: '/mensajes', perm: 'messages', badge: () => state.counts.newMessages },
@@ -150,7 +155,7 @@ function paintSide() {
       const badge = n.badge && n.badge() ? h('span.side__badge', String(n.badge())) : null;
       if (n.children && n.children.length > 1) {
         return h(`li.side__group${active ? '.is-open' : ''}`,
-          h('button.side__link', { type: 'button', onclick: (e) => e.currentTarget.parentElement.classList.toggle('is-open') }, icon(n.icon), h('span', n.label), icon('down')),
+          h('button.side__link', { type: 'button', onclick: (e) => e.currentTarget.parentElement.classList.toggle('is-open') }, icon(n.icon), h('span', n.label), badge, icon('down')),
           h('ul.side__sub', n.children.map(([l, href]) => h('li', h(`a${path === href || path.startsWith(`${href}/`) ? '.is-active' : ''}`, { href: `#${href}` }, l)))));
       }
       return h('li', h(`a.side__link${active ? '.is-active' : ''}`, { href: `#${n.href}` }, icon(n.icon), h('span', n.label), badge));

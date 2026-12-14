@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 7
+  "rev": 8
  },
  "settings": {
   "siteName": "Elemente",
@@ -86,6 +86,12 @@
     "label": "Noticias",
     "href": "noticias.html",
     "image": "ideas",
+    "inHeader": true
+   },
+   {
+    "label": "Cotizador",
+    "href": "cotizador.html",
+    "image": "vision",
     "inHeader": true
    },
    {
@@ -720,6 +726,47 @@
    "videosTitle": "Videos para ver aquí",
    "videosLead": "YouTube, TikTok, Instagram y Vimeo se reproducen sin salir del sitio.",
    "trendsLabel": "Tendencias"
+  },
+  "cotizador": {
+   "seoTitle": "Cotizador de sitios web",
+   "seoDescription": "Calcula en 2 minutos cuánto cuesta tu sitio web, tienda en línea o landing page con Elemente. Estimación personalizada, gratis y por correo.",
+   "kicker": "Cotizador online · gratis y sin compromiso",
+   "title": "Cotiza tu sitio web *en 2 minutos.*",
+   "lead": "Responde unas preguntas y obtén al instante una estimación personalizada de tu proyecto, con el detalle de cada componente. También te la enviamos por correo.",
+   "badges": [
+    "Gratis y sin compromiso",
+    "6 pasos · 2 minutos",
+    "Recíbela por correo"
+   ],
+   "stepLabel": "Paso {n} de {total}",
+   "prevLabel": "Paso anterior",
+   "nextLabel": "Siguiente paso",
+   "requiredText": "Elige una opción para continuar.",
+   "contactTitle": "Recibe tu cotización",
+   "contactSubtitle": "Tus datos",
+   "contactLead": "Déjanos tus datos y te mostramos el resultado al instante. También te enviamos el detalle por correo.",
+   "submitLabel": "Ver y recibir mi cotización",
+   "consentText": "Acepto que Elemente use mis datos para enviarme esta cotización y contactarme sobre mi proyecto, según la política de privacidad.",
+   "sideTitle": "Tu estimación",
+   "sideEmpty": "Elige tus opciones y verás aquí el valor estimado.",
+   "sideNote": "Valor referencial antes de impuestos. El precio final se confirma tras una reunión de diagnóstico sin costo.",
+   "includesTitle": "Qué incluye",
+   "includes": [
+    "Diseño y desarrollo del sitio",
+    "Versión adaptada a celulares",
+    "Funciones según tus necesidades",
+    "SEO técnico base",
+    "Capacitación para editarlo tú mismo"
+   ],
+   "talkTitle": "¿Prefieres conversarlo?",
+   "talkText": "30 minutos con un especialista de Elemente, por videollamada o WhatsApp.",
+   "talkLabel": "Escríbenos por WhatsApp",
+   "successTitle": "¡Tu cotización está lista, {nombre}!",
+   "successSent": "Te la enviamos a {email}. Si no la ves, revisa la carpeta de spam. Un especialista te contactará en menos de 24 horas hábiles.",
+   "successNoMail": "Un especialista te contactará en menos de 24 horas hábiles para confirmar los detalles y enviarte la propuesta formal.",
+   "printLabel": "Descargar PDF",
+   "restartLabel": "Hacer otra cotización",
+   "noscript": "El cotizador necesita JavaScript. Escríbenos y te enviamos tu cotización."
   }
  },
  "customPages": [],
@@ -7341,6 +7388,651 @@
      "camara",
      "camera",
      "lightroom"
+    ]
+   }
+  ]
+ },
+ "quote": {
+  "enabled": true,
+  "currency": "USD",
+  "locale": "es-EC",
+  "taxLabel": "IVA",
+  "taxRate": 15,
+  "pricesIncludeTax": false,
+  "display": "range",
+  "rangePct": 10,
+  "roundTo": 10,
+  "minTotal": 350,
+  "depositPct": 50,
+  "validityDays": 30,
+  "showLive": true,
+  "showOptionPrices": false,
+  "includedLabel": "Incluido",
+  "autoEmail": true,
+  "notify": "elemente.digital@gmail.com",
+  "email": {
+   "subject": "Tu cotización de sitio web · Elemente",
+   "intro": "Hola {nombre}, gracias por usar nuestro cotizador. Este es el detalle de la estimación para tu proyecto.",
+   "finalSubject": "Propuesta para tu sitio web · Elemente",
+   "finalIntro": "Hola {nombre}, te compartimos la propuesta final para tu proyecto.",
+   "footer": "Valores referenciales válidos por {dias} días. El precio final se confirma tras una reunión de diagnóstico sin costo. Forma de pago sugerida: {anticipo} de anticipo y el saldo a la entrega.",
+   "ctaLabel": "Agendar una reunión",
+   "ctaHref": "contacto.html"
+  },
+  "steps": [
+   {
+    "key": "proyecto",
+    "title": "Tu proyecto",
+    "subtitle": "Cuéntanos qué necesitas",
+    "questions": [
+     {
+      "key": "sector",
+      "label": "Tu sector",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "turismo",
+        "label": "Turismo y hotelería",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "comercio",
+        "label": "Comercio y retail",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "servicios",
+        "label": "Servicios profesionales",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "educacion",
+        "label": "Educación y formación",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "salud",
+        "label": "Salud y bienestar",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "industria",
+        "label": "Industria / B2B",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "otro",
+        "label": "Otro",
+        "price": 0,
+        "mode": "none"
+       }
+      ]
+     },
+     {
+      "key": "tipo",
+      "label": "Tipo de sitio",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "corporativo",
+        "label": "Sitio corporativo",
+        "price": 900,
+        "mode": "add",
+        "desc": "Presenta tu empresa, servicios y contacto"
+       },
+       {
+        "key": "tienda",
+        "label": "Tienda en línea",
+        "price": 1800,
+        "mode": "add",
+        "desc": "Vende tus productos con pagos en línea"
+       },
+       {
+        "key": "landing",
+        "label": "Landing page",
+        "price": 450,
+        "mode": "add",
+        "desc": "Una página enfocada en una campaña"
+       },
+       {
+        "key": "portafolio",
+        "label": "Portafolio / marca personal",
+        "price": 700,
+        "mode": "add",
+        "desc": "Muestra tu trabajo y tu perfil"
+       },
+       {
+        "key": "nose",
+        "label": "Aún no lo sé",
+        "price": 900,
+        "mode": "add",
+        "desc": "Te ayudamos a definirlo"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "diseno",
+    "title": "Diseño y estructura",
+    "subtitle": "Cómo se verá tu sitio",
+    "questions": [
+     {
+      "key": "marca",
+      "label": "¿Ya tienes identidad de marca? (logo, colores, tipografías)",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "completa",
+        "label": "Sí, completa",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "parcial",
+        "label": "Sí, pero incompleta",
+        "price": 250,
+        "mode": "add"
+       },
+       {
+        "key": "nueva",
+        "label": "No, necesito crearla",
+        "price": 900,
+        "mode": "add"
+       }
+      ]
+     },
+     {
+      "key": "estilo",
+      "label": "Nivel de diseño",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "plantilla",
+        "label": "Plantilla premium personalizada",
+        "price": 0,
+        "mode": "none",
+        "desc": "Rápido y económico"
+       },
+       {
+        "key": "medida",
+        "label": "Diseño a medida",
+        "price": 30,
+        "mode": "percent",
+        "desc": "Único, pensado para tu marca"
+       },
+       {
+        "key": "premium",
+        "label": "A medida + animaciones premium",
+        "price": 60,
+        "mode": "percent",
+        "desc": "Efectos 3D, scroll y microinteracciones"
+       }
+      ]
+     },
+     {
+      "key": "paginas",
+      "label": "Número de páginas",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "p1",
+        "label": "1 a 5 páginas",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "p2",
+        "label": "6 a 10 páginas",
+        "price": 350,
+        "mode": "add"
+       },
+       {
+        "key": "p3",
+        "label": "11 a 20 páginas",
+        "price": 800,
+        "mode": "add"
+       },
+       {
+        "key": "p4",
+        "label": "Más de 20 páginas",
+        "price": 1500,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "tipo",
+      "showIfValues": "!landing"
+     },
+     {
+      "key": "complejidad",
+      "label": "Complejidad de las páginas",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "simple",
+        "label": "Simple",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "media",
+        "label": "Media",
+        "price": 15,
+        "mode": "percent"
+       },
+       {
+        "key": "avanzada",
+        "label": "Avanzada",
+        "price": 30,
+        "mode": "percent"
+       },
+       {
+        "key": "nose",
+        "label": "No lo sé",
+        "price": 15,
+        "mode": "percent"
+       }
+      ]
+     },
+     {
+      "key": "productos",
+      "label": "Número de productos",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "pr1",
+        "label": "Hasta 20",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "pr2",
+        "label": "21 a 100",
+        "price": 300,
+        "mode": "add"
+       },
+       {
+        "key": "pr3",
+        "label": "101 a 500",
+        "price": 700,
+        "mode": "add"
+       },
+       {
+        "key": "pr4",
+        "label": "Más de 500",
+        "price": 1200,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "tipo",
+      "showIfValues": "tienda"
+     },
+     {
+      "key": "pagos",
+      "label": "Medios de pago (puedes elegir varios)",
+      "type": "multi",
+      "required": true,
+      "options": [
+       {
+        "key": "tarjeta",
+        "label": "Tarjetas (Payphone, Kushki o Datafast)",
+        "price": 300,
+        "mode": "add"
+       },
+       {
+        "key": "paypal",
+        "label": "PayPal",
+        "price": 120,
+        "mode": "add"
+       },
+       {
+        "key": "transferencia",
+        "label": "Transferencia o contra entrega",
+        "price": 60,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "tipo",
+      "showIfValues": "tienda"
+     }
+    ]
+   },
+   {
+    "key": "funciones",
+    "title": "Contenidos y funciones",
+    "subtitle": "Lo que tu sitio debe hacer",
+    "questions": [
+     {
+      "key": "contenido",
+      "label": "¿Tienes los textos e imágenes de las páginas?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "propios",
+        "label": "Sí, los entrego yo",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "redaccion",
+        "label": "Redacción estándar",
+        "price": 300,
+        "mode": "add"
+       },
+       {
+        "key": "seo",
+        "label": "Redacción optimizada para SEO",
+        "price": 600,
+        "mode": "add"
+       }
+      ]
+     },
+     {
+      "key": "reservas",
+      "label": "¿Necesitas reservas en línea?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "no",
+        "label": "No",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "motor",
+        "label": "Ya tengo motor de reservas (integrarlo)",
+        "price": 250,
+        "mode": "add"
+       },
+       {
+        "key": "propio",
+        "label": "Sistema de reservas a medida",
+        "price": 900,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "sector",
+      "showIfValues": "turismo"
+     },
+     {
+      "key": "cursos",
+      "label": "¿Necesitas una plataforma de cursos en línea?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "no",
+        "label": "No",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "simple",
+        "label": "Cursos simples",
+        "price": 600,
+        "mode": "add"
+       },
+       {
+        "key": "completo",
+        "label": "Academia completa (pagos y certificados)",
+        "price": 1500,
+        "mode": "add"
+       }
+      ],
+      "showIfQuestion": "sector",
+      "showIfValues": "educacion"
+     },
+     {
+      "key": "funciones",
+      "label": "Funciones adicionales (opcional, varias)",
+      "type": "multi",
+      "required": false,
+      "options": [
+       {
+        "key": "blog",
+        "label": "Blog o noticias",
+        "price": 250,
+        "mode": "add"
+       },
+       {
+        "key": "citas",
+        "label": "Agenda de citas",
+        "price": 250,
+        "mode": "add"
+       },
+       {
+        "key": "cotizador",
+        "label": "Formulario de cotización avanzado",
+        "price": 350,
+        "mode": "add"
+       },
+       {
+        "key": "idiomas",
+        "label": "Varios idiomas",
+        "price": 25,
+        "mode": "percent"
+       },
+       {
+        "key": "clientes",
+        "label": "Área de clientes con acceso",
+        "price": 600,
+        "mode": "add"
+       },
+       {
+        "key": "crm",
+        "label": "Integración con CRM o ERP",
+        "price": 500,
+        "mode": "add"
+       },
+       {
+        "key": "chatbot",
+        "label": "Chatbot con inteligencia artificial",
+        "price": 700,
+        "mode": "add"
+       },
+       {
+        "key": "whatsapp",
+        "label": "Botón y catálogo de WhatsApp",
+        "price": 80,
+        "mode": "add"
+       }
+      ]
+     },
+     {
+      "key": "produccion",
+      "label": "Producción visual (opcional, varias)",
+      "type": "multi",
+      "required": false,
+      "options": [
+       {
+        "key": "fotos",
+        "label": "Sesión de fotos",
+        "price": 400,
+        "mode": "add"
+       },
+       {
+        "key": "video",
+        "label": "Video o reel",
+        "price": 500,
+        "mode": "add"
+       },
+       {
+        "key": "ilustracion",
+        "label": "Ilustraciones e íconos a medida",
+        "price": 350,
+        "mode": "add"
+       },
+       {
+        "key": "mockups",
+        "label": "Mockups 3D de producto",
+        "price": 300,
+        "mode": "add"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "crecimiento",
+    "title": "SEO y crecimiento",
+    "subtitle": "Para que te encuentren y vendas",
+    "questions": [
+     {
+      "key": "seo",
+      "label": "Servicios de posicionamiento (opcional, varios)",
+      "type": "multi",
+      "required": false,
+      "options": [
+       {
+        "key": "seo1",
+        "label": "SEO esencial",
+        "price": 250,
+        "mode": "add"
+       },
+       {
+        "key": "seo2",
+        "label": "SEO avanzado",
+        "price": 600,
+        "mode": "add"
+       },
+       {
+        "key": "analitica",
+        "label": "Analítica (Google Analytics 4)",
+        "price": 120,
+        "mode": "add"
+       },
+       {
+        "key": "analitica2",
+        "label": "Analítica avanzada y embudos",
+        "price": 350,
+        "mode": "add"
+       },
+       {
+        "key": "ads",
+        "label": "Configuración de Google / Meta Ads",
+        "price": 300,
+        "mode": "add"
+       }
+      ]
+     },
+     {
+      "key": "mantenimiento",
+      "label": "Hosting y mantenimiento",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "nada",
+        "label": "No lo necesito",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "basico",
+        "label": "Básico: hosting, SSL y actualizaciones",
+        "price": 35,
+        "mode": "monthly"
+       },
+       {
+        "key": "pro",
+        "label": "Pro: + soporte y cambios mensuales",
+        "price": 90,
+        "mode": "monthly"
+       },
+       {
+        "key": "premium",
+        "label": "Premium: + SEO y contenidos cada mes",
+        "price": 250,
+        "mode": "monthly"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "key": "objetivos",
+    "title": "Objetivos y plazo",
+    "subtitle": "Para priorizar lo importante",
+    "questions": [
+     {
+      "key": "objetivo",
+      "label": "¿Cuál es tu objetivo principal?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "presencia",
+        "label": "Presencia y credibilidad",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "vender",
+        "label": "Vender en línea",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "contactos",
+        "label": "Generar contactos y citas",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "campana",
+        "label": "Lanzar una campaña",
+        "price": 0,
+        "mode": "none"
+       }
+      ]
+     },
+     {
+      "key": "plazo",
+      "label": "¿Para cuándo lo necesitas?",
+      "type": "single",
+      "required": true,
+      "options": [
+       {
+        "key": "urgente",
+        "label": "Urgente (2 semanas)",
+        "price": 25,
+        "mode": "percent"
+       },
+       {
+        "key": "mes",
+        "label": "En 1 mes",
+        "price": 10,
+        "mode": "percent"
+       },
+       {
+        "key": "normal",
+        "label": "En 2 a 3 meses",
+        "price": 0,
+        "mode": "none"
+       },
+       {
+        "key": "flexible",
+        "label": "Fecha flexible",
+        "price": -5,
+        "mode": "percent"
+       }
+      ]
+     }
     ]
    }
   ]

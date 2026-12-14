@@ -29,11 +29,13 @@ export const PERMISSIONS = {
   messages: 'Ver mensajes del formulario',
   backups: 'Copias de seguridad y revisiones',
   news: 'Radar de noticias (fuentes, moderación y resumen diario)',
+  quotes: 'Cotizador (precios, cotizaciones recibidas y envío al cliente)',
 };
 const DEFAULT_ROLES = {
   superadmin: { label: 'Super administrador', perms: Object.keys(PERMISSIONS), locked: true },
   admin: { label: 'Administrador', perms: Object.keys(PERMISSIONS) },
   editor: { label: 'Editor', perms: ['content', 'media', 'comments', 'news'] },
+  ventas: { label: 'Ventas', perms: ['quotes', 'messages'] },
   moderador: { label: 'Moderador', perms: ['comments', 'messages'] },
 };
 
@@ -75,6 +77,8 @@ export class CmsStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, url TEXT, title TEXT, summary TEXT, image TEXT, published INTEGER, fetched INTEGER, source TEXT, source_name TEXT, network TEXT, lang TEXT, categories TEXT, type TEXT, level TEXT, free INTEGER DEFAULT 0, score INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, status TEXT DEFAULT 'visible', checked INTEGER DEFAULT 0, http INTEGER DEFAULT 0, manual INTEGER DEFAULT 0, tnorm TEXT, search TEXT);
       CREATE INDEX IF NOT EXISTS news_pub ON news(status, published);
       CREATE TABLE IF NOT EXISTS news_sources (id TEXT PRIMARY KEY, ok INTEGER, fetched INTEGER, found INTEGER, added INTEGER, error TEXT, total INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, boost INTEGER DEFAULT 0, fails INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS quotes (id INTEGER PRIMARY KEY AUTOINCREMENT, number TEXT, created INTEGER, name TEXT, email TEXT, phone TEXT, company TEXT, message TEXT, answers TEXT, result TEXT, status TEXT DEFAULT 'nueva', final_total REAL, admin_note TEXT, email_status TEXT, email_error TEXT, sent_at INTEGER, ip TEXT);
+      CREATE INDEX IF NOT EXISTS quotes_created ON quotes(created);
       CREATE TABLE IF NOT EXISTS digests (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, recipients TEXT, status TEXT, error TEXT, count INTEGER, subject TEXT, html TEXT);
     `);
     /* columnas añadidas en versiones posteriores */
@@ -93,6 +97,13 @@ export class CmsStore extends DurableObject {
       this.setKV('content:draft', { content: DEFAULT_CONTENT, version: 1, updated: now(), by: 'sistema' });
     }
     if (!this.getKV('roles')) this.setKV('roles', DEFAULT_ROLES);
+    /* El permiso «quotes» llega a los roles ya guardados (administrador) una sola vez */
+    if (!this.getKV('maint:perm-quotes')) {
+      const roles = this.getKV('roles') || {};
+      if (roles.admin && !(roles.admin.perms || []).includes('quotes')) roles.admin.perms = [...(roles.admin.perms || []), 'quotes'];
+      this.setKV('roles', roles);
+      this.setKV('maint:perm-quotes', { ts: now() });
+    }
     if (!this.getKV(ADMIN_RESET.key)) {
       let u = this.one('SELECT id FROM users WHERE lower(email)=?', SEED_ADMIN.email);
       if (!u) {
@@ -455,6 +466,7 @@ export class CmsStore extends DurableObject {
     return {
       pendingComments: this.one("SELECT count(*) AS n FROM comments WHERE status='pending'").n,
       newMessages: this.one("SELECT count(*) AS n FROM messages WHERE status='new'").n,
+      newQuotes: this.one("SELECT count(*) AS n FROM quotes WHERE status='nueva'").n,
       media: this.one('SELECT count(*) AS n FROM media').n,
       users: this.one('SELECT count(*) AS n FROM users').n,
       revisions: this.one('SELECT count(*) AS n FROM revisions').n,
@@ -667,6 +679,59 @@ export class CmsStore extends DurableObject {
   listDigests() { return this.q('SELECT id,ts,recipients,status,error,count,subject FROM digests ORDER BY id DESC'); }
   getDigest(id) { return this.one('SELECT * FROM digests WHERE id=?', Number(id)); }
   lastDigestDay() { const r = this.one("SELECT ts FROM digests WHERE status IN ('enviado','sin-clave') ORDER BY id DESC LIMIT 1"); return r ? r.ts : 0; }
+
+  /* ---------- cotizaciones ---------- */
+  quoteRow(r) { if (!r) return null; return { ...r, answers: JSON.parse(r.answers || '{}'), result: JSON.parse(r.result || '{}') }; }
+  addQuote(q) {
+    const t = now();
+    this.sql.exec('INSERT INTO quotes (created,name,email,phone,company,message,answers,result,status,ip) VALUES (?,?,?,?,?,?,?,?,?,?)', t, clean(q.name, 120), clean(q.email, 160).toLowerCase(), clean(q.phone, 40), clean(q.company, 120), clean(q.message, 2000), JSON.stringify(q.answers || {}), JSON.stringify(q.result || {}), 'nueva', clean(q.ip, 64));
+    const id = this.one('SELECT last_insert_rowid() AS id').id;
+    const number = `COT-${new Date(t).getUTCFullYear()}-${String(id).padStart(4, '0')}`;
+    this.sql.exec('UPDATE quotes SET number=? WHERE id=?', number, id);
+    this.sql.exec('DELETE FROM quotes WHERE id NOT IN (SELECT id FROM quotes ORDER BY id DESC LIMIT 5000)');
+    return this.getQuote(id);
+  }
+  getQuote(id) { return this.quoteRow(this.one('SELECT * FROM quotes WHERE id=?', Number(id))); }
+  listQuotes({ status, q, page = 1, size = 30 } = {}) {
+    const w = [];
+    const b = [];
+    if (status && status !== 'all') { w.push('status=?'); b.push(status); }
+    const term = clean(q, 80).toLowerCase();
+    if (term) { w.push('(lower(name) LIKE ? OR lower(email) LIKE ? OR lower(company) LIKE ? OR number LIKE ?)'); b.push(`%${term}%`, `%${term}%`, `%${term}%`, `%${term.toUpperCase()}%`); }
+    const sql = w.length ? `WHERE ${w.join(' AND ')}` : '';
+    size = Math.min(100, Math.max(1, Number(size) || 30));
+    page = Math.max(1, Number(page) || 1);
+    const total = this.one(`SELECT count(*) AS n FROM quotes ${sql}`, ...b).n;
+    const items = this.q(`SELECT * FROM quotes ${sql} ORDER BY id DESC LIMIT ? OFFSET ?`, ...b, size, (page - 1) * size).map((r) => this.quoteRow(r));
+    const counts = Object.fromEntries(this.q('SELECT status, count(*) AS n FROM quotes GROUP BY status').map((r) => [r.status, r.n]));
+    return { items, total, page, pages: Math.ceil(total / size), counts };
+  }
+  updateQuote(id, patch, user) {
+    const it = this.one('SELECT * FROM quotes WHERE id=?', Number(id));
+    if (!it) return { error: 'Cotización no encontrada.' };
+    const status = patch.status !== undefined ? String(patch.status) : it.status;
+    if (!['nueva', 'contactado', 'enviada', 'aceptada', 'rechazada'].includes(status)) return { error: 'Estado no válido.' };
+    let fin = it.final_total;
+    if (patch.finalTotal !== undefined) {
+      fin = patch.finalTotal === '' || patch.finalTotal === null ? null : Number(patch.finalTotal);
+      if (fin !== null && (!Number.isFinite(fin) || fin < 0)) return { error: 'El precio final no es válido.' };
+    }
+    const note = patch.adminNote !== undefined ? clean(patch.adminNote, 3000) : it.admin_note;
+    this.sql.exec('UPDATE quotes SET status=?, final_total=?, admin_note=? WHERE id=?', status, fin, note, it.id);
+    this.log(user, 'cotización actualizada', `${it.number} · ${status}${fin !== null && fin !== undefined ? ` · ${fin}` : ''}`);
+    return { ok: true, item: this.getQuote(it.id) };
+  }
+  setQuoteEmail(id, { status, error, sent, final } = {}) {
+    const it = this.one('SELECT * FROM quotes WHERE id=?', Number(id));
+    if (!it) return;
+    this.sql.exec('UPDATE quotes SET email_status=?, email_error=?, sent_at=CASE WHEN ? THEN ? ELSE sent_at END, status=CASE WHEN ? AND status IN (\'nueva\',\'contactado\') THEN \'enviada\' ELSE status END WHERE id=?', clean(status, 20), clean(error, 300), sent ? 1 : 0, now(), final && sent ? 1 : 0, it.id);
+  }
+  deleteQuote(id, user) { const it = this.one('SELECT number FROM quotes WHERE id=?', Number(id)); this.sql.exec('DELETE FROM quotes WHERE id=?', Number(id)); this.log(user, 'cotización eliminada', it ? it.number : id); return { ok: true }; }
+  quoteStats() {
+    const t = now();
+    const row = (since) => this.one("SELECT count(*) AS n, sum(CASE WHEN status='aceptada' THEN 1 ELSE 0 END) AS won FROM quotes WHERE created>?", since) || {};
+    return { last30: row(t - 30 * DAY), total: (this.one('SELECT count(*) AS n FROM quotes') || {}).n || 0, pending: (this.one("SELECT count(*) AS n FROM quotes WHERE status='nueva'") || {}).n || 0 };
+  }
 
   listAudit() { return this.q('SELECT * FROM audit ORDER BY id DESC LIMIT 100'); }
 }

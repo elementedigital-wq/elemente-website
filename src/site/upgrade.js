@@ -94,5 +94,17 @@ export function upgradeContent(content, defaults) {
     c.news.enabled = false;
     c.meta.rev = 7;
   }
+  if (Number(c.meta.rev) < 8) {
+    /* rev 8: cotizador de sitios web (página, botón en el menú y precios editables) */
+    if (!c.quote) c.quote = JSON.parse(JSON.stringify(defaults.quote || {}));
+    c.pages = c.pages || {};
+    if (!c.pages.cotizador) c.pages.cotizador = JSON.parse(JSON.stringify((defaults.pages || {}).cotizador || {}));
+    const nav = ((c.settings = c.settings || {}).nav = c.settings.nav || []);
+    if (!nav.some((n) => n.href === 'cotizador.html')) {
+      const i = nav.findIndex((n) => n.href === 'contacto.html');
+      nav.splice(i >= 0 ? i : nav.length, 0, { label: 'Cotizador', href: 'cotizador.html', image: 'vision', inHeader: true });
+    }
+    c.meta.rev = 8;
+  }
   return c;
 }
