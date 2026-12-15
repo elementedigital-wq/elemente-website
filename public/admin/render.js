@@ -6,7 +6,7 @@
 import { steps as qSteps, questionsOf as qQuestions, optionsOf as qOptions, optionHint } from './quote.js';
 import { fillVars } from './seo.js';
 
-export const VERSION = '4.1.0';
+export const VERSION = '4.1.1';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core'];
