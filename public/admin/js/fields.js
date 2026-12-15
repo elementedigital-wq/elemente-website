@@ -5,7 +5,7 @@ import { BUILTIN_IMAGES, ICONS as SITE_ICONS, FONT_LIBRARY, rich, listRoutes, sa
 const uid = (() => { let n = 0; return (p = 'f') => `${p}${++n}`; })();
 
 /* ---------- imágenes ---------- */
-export const BRAND_IMAGES = ['/assets/images/brand-eye.webp', '/assets/branding/elemente-oscuro-480.webp', '/assets/branding/elemente-oscuro-960.webp', '/assets/branding/elemente-claro-480.webp', '/assets/branding/elemente-logo-original.jpg', '/assets/branding/isotipo-192.webp', '/assets/branding/isotipo-192.png', '/assets/branding/isotipo-32.png'];
+export const BRAND_IMAGES = ['/assets/video/nucleo-loop-poster.webp', '/assets/images/brand-eye.webp', '/assets/branding/elemente-oscuro-480.webp', '/assets/branding/elemente-oscuro-960.webp', '/assets/branding/elemente-claro-480.webp', '/assets/branding/elemente-logo-original.jpg', '/assets/branding/isotipo-192.webp', '/assets/branding/isotipo-192.png', '/assets/branding/isotipo-32.png'];
 export const thumbUrl = (v) => (!v ? '' : BUILTIN_IMAGES.includes(v) ? `/assets/images/${v}-640.webp` : v);
 const isRaster = (t) => /^image\/(png|jpeg|webp|avif)$/.test(t);
 
@@ -65,7 +65,7 @@ export function dropzone(onFiles, { accept = 'image/*,video/mp4,application/pdf'
   return zone;
 }
 
-export const SITE_VIDEOS = ['/assets/video/elemente-reel.mp4'];
+export const SITE_VIDEOS = ['/assets/video/nucleo-loop.mp4', '/assets/video/elemente-reel.mp4'];
 const isVideoUrl = (v) => /youtu\.?be|vimeo\.com|\.(mp4|webm|mov)(\?|$)/i.test(String(v || ''));
 export function mediaPicker({ current, title, kind = 'image' } = {}) {
   title = title || (kind === 'video' ? 'Elegir video' : 'Elegir imagen');

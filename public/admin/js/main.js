@@ -3,6 +3,7 @@ import { h, icon, clear, $, api, state, can, onState, emit, route, matchRoute, p
 import * as V from './views.js';
 import { viewNews } from './views-news.js';
 import { viewQuote } from './views-quote.js';
+import { viewSeo } from './views-seo.js';
 import { SETTINGS } from './schema.js';
 
 const app = $('#app');
@@ -27,6 +28,9 @@ route('/actividad', V.viewActivity);
 route('/perfil', V.viewProfile);
 route('/noticias', viewNews);
 route('/noticias/:tab', viewNews);
+route('/seo', viewSeo);
+route('/seo/:tab', viewSeo);
+route('/seo/:tab/:route', viewSeo);
 route('/cotizador', viewQuote);
 route('/cotizador/:tab', viewQuote);
 route('/cotizador/:tab/:id', viewQuote);
@@ -38,6 +42,7 @@ const NAV = () => [
   { label: 'Portafolio', icon: 'briefcase', perm: 'content', children: [['Proyectos', '/contenido/projects'], ['Añadir proyecto', '/contenido/projects/nuevo'], ['Textos y categorías', '/paginas/portafolio'], ['Plantilla del caso', '/paginas/project']] },
   { label: 'Contenido', icon: 'layers', perm: 'content', children: [['Servicios', '/contenido/services'], ['Divisiones', '/contenido/divisions'], ['Exploraciones', '/contenido/explorations'], ['Portafolio y filtros', '/contenido/portafolio'], ['Micrositios', '/contenido/microsites'], ['Artículos', '/contenido/articles'], ['Metodología', '/contenido/methodology'], ['Diferenciadores', '/contenido/differentiators'], ['Páginas nuevas', '/contenido/customPages']] },
   { label: 'Cotizador', icon: 'briefcase', perm: 'quotes', badge: () => state.counts.newQuotes, children: [['Cotizaciones recibidas', '/cotizador/cotizaciones'], ['Precios, pasos y textos', '/cotizador/configurar']] },
+  { label: 'SEO', icon: 'search', perm: 'content', children: [['Páginas y análisis', '/seo/paginas'], ['Redirecciones', '/seo/redirecciones'], ['Ajustes globales', '/ajustes/seo']] },
   { label: 'Noticias', icon: 'globe', perm: 'news', children: [['Publicaciones', '/noticias/publicaciones'], ['Fuentes', '/noticias/fuentes'], ['Resumen diario', '/noticias/resumen'], ['Ajustes y categorías', '/noticias/ajustes']] },
   { label: 'Comentarios', icon: 'chat', href: '/comentarios', perm: 'comments', badge: () => state.counts.pendingComments },
   { label: 'Mensajes', icon: 'mail', href: '/mensajes', perm: 'messages', badge: () => state.counts.newMessages },

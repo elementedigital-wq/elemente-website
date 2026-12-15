@@ -4,7 +4,8 @@
    · /media/* archivos subidos desde la biblioteca de medios.
    · /admin/  panel (archivos estáticos en public/admin).
    Si el almacenamiento falla, sirve las páginas estáticas de public/. */
-import { renderRoute, normalizePath, sanitizeSvg, newsCards, newsOn, quoteOn } from '../src/site/render.js';
+import { renderRoute, normalizePath, sanitizeSvg, newsCards, newsOn, quoteOn, listRoutes, seoMetaOf } from '../src/site/render.js';
+import { extractHtml, heuristicSuggest, phraseIn } from '../src/site/seo.js';
 import { computeQuote, missingRequired, priceText } from '../src/site/quote.js';
 import { quoteMail, quoteNotice } from './quote-mail.js';
 import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
@@ -247,6 +248,9 @@ async function adminApi(req, env, url, session) {
   if (p === '/import' && m === 'POST') { if ((r = need('backups'))) return r; const b = await readBody(req); r = await s.replaceDraft(b.content, who, 'importar copia'); return r.error ? fail(r.error) : json(r); }
   if (p === '/reset-defaults' && m === 'POST') { if ((r = need('backups'))) return r; return json(await s.resetDraftToDefaults(who)); }
 
+  /* SEO: autollenado con IA */
+  if (p === '/seo/suggest' && m === 'POST') { if ((r = need('content'))) return r; return json(await seoSuggest(env, url, await readBody(req))); }
+
   /* medios */
   if (p === '/media' && m === 'GET') return json({ ok: true, items: await s.listMedia() });
   if (p === '/media' && m === 'POST') {
@@ -470,6 +474,96 @@ async function runCron(event, env) {
   return s.newsTask('check', { limit: 10 });
 }
 
+/* ---------- SEO: sitemap, robots, redirecciones y sugerencias con IA ---------- */
+async function sitemap(env, url) {
+  const C = await publishedContent(env);
+  const origin = originOf(env, url);
+  const seo = ((C.settings || {}).seo) || {};
+  const urls = seo.indexing === false || seo.sitemap === false ? [] : listRoutes(C).filter((u) => u !== '404.html' && !seoMetaOf(C, u).noindex && !(seoMetaOf(C, u).canonical || '').startsWith('http'));
+  const prio = (u) => (u === 'index.html' ? '1.0' : !u.includes('/') ? '0.8' : '0.6');
+  const today = new Date((C.meta || {}).updated || Date.now()).toISOString().slice(0, 10);
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${origin}/${u === 'index.html' ? '' : u}</loc><lastmod>${today}</lastmod><priority>${prio(u)}</priority></url>`).join('\n')}\n</urlset>\n`;
+  return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', ...SECURITY } });
+}
+async function robots(env, url) {
+  const C = await publishedContent(env);
+  const seo = ((C.settings || {}).seo) || {};
+  const origin = originOf(env, url);
+  const extra = String(seo.robotsExtra || '').split('\n').map((l) => l.trim()).filter((l) => /^(dis)?allow:\s*\/\S*$/i.test(l));
+  const body = seo.indexing === false ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n${extra.join('\n')}${extra.length ? '\n' : ''}\nSitemap: ${origin}/sitemap.xml\n`;
+  return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600', ...SECURITY } });
+}
+const normRedirect = (p) => { p = String(p || '').trim().replace(/^https?:\/\/[^/]+/i, ''); if (!p.startsWith('/')) p = `/${p}`; return decodeURI(p).replace(/\/+$/, '').toLowerCase() || '/'; };
+async function findRedirect(env, url) {
+  const C = await publishedContent(env).catch(() => null);
+  const list = ((C || {}).seo || {}).redirects || [];
+  if (!list.length) return null;
+  const path = normRedirect(url.pathname);
+  for (const r of list) {
+    if (!r || !r.from || r.enabled === false) continue;
+    const from = normRedirect(r.from);
+    const wild = from.endsWith('*');
+    if (wild ? path.startsWith(from.slice(0, -1)) : path === from || path === from.replace(/\.html$/, '')) {
+      const type = Number(r.type) || 301;
+      if (type === 410) return new Response('Esta página ya no existe.', { status: 410, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex', ...SECURITY } });
+      let to = String(r.to || '/').trim();
+      if (wild && to.endsWith('*')) to = to.slice(0, -1) + path.slice(from.length - 1).replace(/^\//, '');
+      const target = new URL(to, url.origin);
+      if (target.href === url.href) return null;
+      return new Response(null, { status: [301, 302, 307, 308].includes(type) ? type : 301, headers: { Location: target.href, 'Cache-Control': type === 301 || type === 308 ? 'public, max-age=3600' : 'no-store' } });
+    }
+  }
+  return null;
+}
+const clipTxt = (s, n) => { s = String(s || '').replace(/\s+/g, ' ').trim(); return s.length > n ? `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…` : s; };
+function parseAiJson(t) {
+  if (t && typeof t === 'object') return t;
+  const m = String(t || '').match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  try { return JSON.parse(m[0]); } catch (e) { return null; }
+}
+/* Sugerencias SEO: Workers AI (sin claves) con respaldo heurístico si la IA no está disponible */
+async function seoSuggest(env, url, b) {
+  const s = store(env);
+  const C = b.content && typeof b.content === 'object' ? b.content : (await s.getDraft()).content;
+  const page = normalizePath(`/${String(b.route || 'index.html').replace(/^\//, '')}`);
+  const html = renderRoute(page, C, { siteUrl: originOf(env, url), preview: true, api: false });
+  if (!html) return { ok: false, error: 'No se encontró la página.' };
+  const data = extractHtml(html);
+  const S = C.settings || {};
+  const sep = ((S.seo || {}).separator) || '|';
+  const pageTitle = page === 'index.html' ? (data.title || '').replace(`${S.siteName} — `, '') : (data.title || '').split(` ${sep} `)[0];
+  const auto = heuristicSuggest({ data, pageTitle, siteName: S.siteName || 'Elemente', sep, focus: String(b.focus || '').trim() });
+  if (!env.AI) return { ok: true, source: 'auto', note: 'La IA de Cloudflare no está disponible en este entorno: se usaron sugerencias automáticas.', suggestion: auto };
+  const ctx = [`Sitio: ${S.siteName} — ${S.slogan || ''}. ${S.description || ''}`, `Ubicación del negocio: ${S.location || 'Ecuador'}`, `URL de la página: /${page === 'index.html' ? '' : page}`, `Título actual: ${data.title}`, `Meta descripción actual: ${data.desc}`, `H1: ${data.h1.join(' / ')}`, `Subtítulos: ${data.headings.filter((x) => x.level > 1).map((x) => x.text).slice(0, 14).join(' / ')}`, b.focus ? `Frase clave elegida por el usuario: ${b.focus}` : '', `Texto (extracto): ${clipTxt(data.text, 2600)}`].filter(Boolean).join('\n');
+  const system = 'Eres un consultor SEO senior experto en Google, en español de Latinoamérica (Ecuador). Respondes SOLO con un objeto JSON válido, sin texto adicional, sin markdown.';
+  const user = `${ctx}\n\nDevuelve un JSON con estas claves:\n"focus": la frase clave principal (2 a 4 palabras, la búsqueda real con más intención comercial para esta página${b.focus ? '; usa la frase elegida por el usuario' : ''}),\n"related": 3 a 5 frases clave relacionadas o sinónimos (array),\n"title": título SEO de 45 a 60 caracteres que empiece con la frase clave y termine con " ${sep} ${S.siteName}",\n"desc": meta descripción de 130 a 155 caracteres, persuasiva, con la frase clave y una llamada a la acción,\n"ogTitle": título para redes sociales (máx. 70 caracteres, atractivo, sin el nombre del sitio),\n"ogDesc": descripción para redes sociales (máx. 180 caracteres),\n"tips": 3 a 5 mejoras concretas y breves para que el contenido de esta página posicione mejor con la frase clave (array de textos).\nNo inventes datos, precios ni testimonios.`;
+  const models = ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct'];
+  let out = null; let lastErr = '';
+  for (const model of models) {
+    try {
+      const r = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 900, temperature: 0.4 });
+      out = parseAiJson(r && (r.response ?? r.result ?? r));
+      if (out && out.title) break;
+    } catch (e) { lastErr = String((e && e.message) || e).slice(0, 160); }
+  }
+  if (!out || !out.title) return { ok: true, source: 'auto', note: `La IA no respondió${lastErr ? ` (${lastErr})` : ''}: se usaron sugerencias automáticas.`, suggestion: auto };
+  const str = (v) => (typeof v === 'string' ? v : '').replace(/\s+/g, ' ').trim();
+  const arr = (v) => (Array.isArray(v) ? v.map(str).filter(Boolean) : []);
+  const focus = clipTxt(str(out.focus) || auto.focus, 60).toLowerCase();
+  const suggestion = {
+    focus,
+    related: arr(out.related).map((x) => x.toLowerCase()).filter((x) => x !== focus).slice(0, 5),
+    title: clipTxt(str(out.title) || auto.title, 70),
+    desc: clipTxt(str(out.desc) || auto.desc, 160),
+    ogTitle: clipTxt(str(out.ogTitle), 80),
+    ogDesc: clipTxt(str(out.ogDesc), 200),
+    tips: arr(out.tips).slice(0, 6),
+  };
+  if (!phraseIn(focus, suggestion.desc) && phraseIn(focus, auto.desc)) suggestion.descAlt = auto.desc;
+  return { ok: true, source: 'ai', suggestion };
+}
+
 /* ---------- páginas ---------- */
 async function servePage(req, env, ctx, url) {
   const s = store(env);
@@ -481,7 +575,7 @@ async function servePage(req, env, ctx, url) {
   }
   if (!content) content = await publishedContent(env);
   const page = normalizePath(url.pathname);
-  const opts = { siteUrl: env.SITE_URL || '', query: Object.fromEntries(url.searchParams) };
+  const opts = { siteUrl: originOf(env, url), query: Object.fromEntries(url.searchParams) };
   const art = page.match(/^insights\/([\w-]+)\.html$/);
   if (art) opts.comments = { [art[1]]: await s.approvedComments(art[1]) };
   if (page === 'noticias.html' && newsOn(content)) {
@@ -530,8 +624,12 @@ export default {
         return target ? new Response(null, { status: 302, headers: { Location: target, 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer-when-downgrade' } }) : Response.redirect(new URL('/noticias.html', url), 302);
       }
       if ((nw = p.match(/^\/noticias\/img\/([a-f0-9]+)$/))) return await newsImage(req, env, ctx, url, nw[1]);
+      if (p === '/sitemap.xml') return await sitemap(env, url);
+      if (p === '/robots.txt') return await robots(env, url);
       if (p === '/admin') return Response.redirect(new URL('/admin/', url), 301);
       if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('Método no permitido', { status: 405 });
+      const redir = await findRedirect(env, url);
+      if (redir) return redir;
       /* Archivos estáticos con extensión distinta de .html → assets */
       if (/\.(?!html$)[a-z0-9]+$/i.test(p)) return env.ASSETS.fetch(req);
       return await servePage(req, env, ctx, url);

@@ -4,11 +4,12 @@
    y el editor del CMS (vista previa instantánea en el navegador).
    Sin dependencias ni APIs de Node. */
 import { steps as qSteps, questionsOf as qQuestions, optionsOf as qOptions, optionHint } from './quote.js';
+import { fillVars } from './seo.js';
 
-export const VERSION = '4.0.0';
+export const VERSION = '4.1.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
-export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space'];
+export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core'];
 
 export const FONT_LIBRARY = {
   'Inter': { local: true, stack: 'Inter,system-ui,sans-serif' },
@@ -333,21 +334,60 @@ const PRELOADER = (S, lab) => `<div class="preloader${lab ? ' preloader--lab' : 
 </div>
 `;
 
-function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex, accent, modules = [] }) {
+/* Metadatos SEO por página (panel SEO del CMS) */
+export const seoMetaOf = (C, page) => (((C.seo || {}).pages || {})[page]) || {};
+const BREAD_PARENT = { servicios: ['servicios.html', 'servicios'], insights: ['insights.html', 'insights'], portafolio: ['portafolio.html', 'portafolio'], exploraciones: ['universo-creativo.html', 'universo'] };
+const AUTO_SCHEMA = { 'contacto.html': 'ContactPage', 'nosotros.html': 'AboutPage', 'servicios.html': 'CollectionPage', 'portafolio.html': 'CollectionPage', 'insights.html': 'CollectionPage', 'noticias.html': 'CollectionPage', 'universo-creativo.html': 'CollectionPage' };
+const absUrl = (siteUrl, v) => (!v ? '' : BUILTIN_IMAGES.includes(v) ? `${siteUrl}/assets/images/${v}-1280.webp` : /^https?:/.test(v) ? v : siteUrl + imgSrc('/', v));
+function jsonLd(x, { M, fullTitle, metaDesc, canonical, ogUrl, siteUrl, extra = [], title }) {
+  const { C, S, page } = x;
+  const seo = S.seo || {};
+  const home = `${siteUrl}/`;
+  const orgId = `${home}#organizacion`;
+  const org = { '@type': seo.orgType || 'Organization', '@id': orgId, name: S.siteName, url: home, slogan: S.slogan, description: S.description, email: S.email, sameAs: (S.socials || []).map((s) => s.url).filter(Boolean), contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${String(S.whatsapp || '').replace(/\D/g, '')}`, availableLanguage: 'es' } };
+  const logo = absUrl(siteUrl, seo.logo || (S.logo || {}).isotipo || '/assets/branding/isotipo-192.png');
+  if (logo) org.logo = logo;
+  if (seo.orgType === 'LocalBusiness' || seo.orgType === 'ProfessionalService') { org.address = { '@type': 'PostalAddress', addressLocality: seo.city || S.location || 'Ecuador', addressCountry: seo.country || 'EC' }; if (logo) org.image = logo; if (seo.priceRange) org.priceRange = seo.priceRange; }
+  const graph = [org, { '@type': 'WebSite', '@id': `${home}#sitio`, url: home, name: S.siteName, inLanguage: 'es-EC', publisher: { '@id': orgId } }];
+  if (siteUrl) {
+    const url = canonical || home + (page === 'index.html' ? '' : page);
+    const webPage = { '@type': M.schema || AUTO_SCHEMA[page] || 'WebPage', '@id': `${url}#pagina`, url, name: fullTitle, description: metaDesc, inLanguage: 'es-EC', isPartOf: { '@id': `${home}#sitio` }, about: { '@id': orgId } };
+    if (ogUrl) webPage.primaryImageOfPage = { '@type': 'ImageObject', url: ogUrl };
+    if (page !== 'index.html') {
+      const items = [['Inicio', home]];
+      const par = BREAD_PARENT[page.split('/')[0]];
+      if (par && page.includes('/')) items.push([plain(((C.pages || {})[par[1]] || {}).seoTitle || par[1]), home + par[0]]);
+      items.push([plain(title), url]);
+      webPage.breadcrumb = { '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], k) => ({ '@type': 'ListItem', position: k + 1, name, item })) };
+    }
+    graph.push(webPage, ...extra.map((e) => ({ ...e, ...(e['@type'] === 'Article' ? { mainEntityOfPage: { '@id': `${url}#pagina` }, publisher: { '@id': orgId }, author: { '@id': orgId } } : e['@type'] === 'Service' ? { provider: { '@id': orgId }, url } : {}) })));
+  }
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+}
+
+function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex, accent, modules = [], jsonld = [], ogType = 'website' }) {
   const { C, S, r, page, opts } = x;
   const E = (C.theme || {}).effects || {};
   const seo = S.seo || {};
+  const M = seoMetaOf(C, page);
   const isHome = page === 'index.html';
-  const fullTitle = isHome ? `${S.siteName} — ${plain(title)}` : `${plain(title)} | ${seo.titleSuffix || S.siteName}`;
+  const sep = seo.separator || '|';
+  const autoTitle = isHome ? `${S.siteName} — ${plain(title)}` : `${plain(title)} ${sep} ${seo.titleSuffix || S.siteName}`;
+  const fullTitle = M.title ? fillVars(M.title, { titulo: plain(title), sitio: S.siteName, sep, sufijo: seo.titleSuffix, frase: M.focus }) || autoTitle : autoTitle;
+  const metaDesc = plain(M.desc || desc);
   const siteUrl = (opts.siteUrl || '').replace(/\/$/, '');
-  const canonical = siteUrl ? `${siteUrl}/${isHome ? '' : page}` : '';
-  const og = ogImage || seo.ogImage || 'vision';
-  const ogUrl = siteUrl ? (BUILTIN_IMAGES.includes(og) ? `${siteUrl}/assets/images/${og}-1280.webp` : /^https?:/.test(og) ? og : siteUrl + imgSrc('/', og)) : '';
+  const canonical = /^https?:\/\//.test(M.canonical || '') ? M.canonical : siteUrl ? `${siteUrl}/${isHome ? '' : page}` : '';
+  const og = M.ogImage || ogImage || seo.ogImage || 'vision';
+  const ogUrl = siteUrl ? absUrl(siteUrl, og) : '';
+  const twUrl = siteUrl && M.twImage ? absUrl(siteUrl, M.twImage) : ogUrl;
   const cfg = {
     effects: E, page, preview: !!opts.preview, api: opts.api !== false,
     comments: !!(S.comments || {}).enabled,
   };
-  const indexable = seo.indexing !== false && !noindex && !opts.preview;
+  const indexable = seo.indexing !== false && !noindex && !M.noindex && !opts.preview;
+  const robots = indexable ? `${M.nofollow ? 'index,nofollow' : 'index,follow'},max-image-preview:large,max-snippet:-1,max-video-preview:-1` : `noindex${M.nofollow ? ',nofollow' : ''}`;
+  const ogTitle = plain(M.ogTitle || title);
+  const ogDesc = plain(M.ogDesc || metaDesc);
   const preloaderOn = isHome && E.preloader !== false && !opts.preview;
   const lab = isLab(C);
   return `<!DOCTYPE html>
@@ -356,12 +396,12 @@ function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex,
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${opts.base ? `<base href="${esc(opts.base)}">\n` : ''}<title>${esc(fullTitle)}</title>
-<meta name="description" content="${esc(plain(desc))}">
-<meta name="robots" content="${indexable ? 'index,follow' : 'noindex'}">
+<meta name="description" content="${esc(metaDesc)}">
+<meta name="robots" content="${robots}">
 <meta name="theme-color" content="${esc(cssColor(((C.theme || {}).colors || {}).bgDark, '#050d18'))}">
-${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="og:url" content="${esc(canonical)}">\n` : ''}${ogUrl ? `<meta property="og:image" content="${esc(ogUrl)}">\n` : ''}<meta property="og:type" content="website"><meta property="og:locale" content="es_EC"><meta property="og:site_name" content="${esc(S.siteName)}">
-<meta property="og:title" content="${esc(plain(title))}"><meta property="og:description" content="${esc(plain(desc))}">
-<meta name="twitter:card" content="summary_large_image">
+${seo.google ? `<meta name="google-site-verification" content="${esc(seo.google)}">\n` : ''}${seo.bing ? `<meta name="msvalidate.01" content="${esc(seo.bing)}">\n` : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="og:url" content="${esc(canonical)}">\n` : ''}${ogUrl ? `<meta property="og:image" content="${esc(ogUrl)}">\n` : ''}<meta property="og:type" content="${ogType}"><meta property="og:locale" content="es_EC"><meta property="og:site_name" content="${esc(S.siteName)}">
+<meta property="og:title" content="${esc(ogTitle)}"><meta property="og:description" content="${esc(ogDesc)}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(plain(M.twTitle || ogTitle))}"><meta name="twitter:description" content="${esc(plain(M.twDesc || ogDesc))}">${twUrl ? `<meta name="twitter:image" content="${esc(twUrl)}">` : ''}${seo.twitter ? `<meta name="twitter:site" content="@${esc(String(seo.twitter).replace(/^@/, ''))}">` : ''}
 <link rel="icon" href="${esc(imgSrc(r, (S.logo || {}).favicon || '/assets/branding/isotipo-32.png'))}">
 <link rel="apple-touch-icon" href="${esc(imgSrc(r, (S.logo || {}).isotipo || '/assets/branding/isotipo-192.png'))}">
 <link rel="preload" href="${r}assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
@@ -369,7 +409,7 @@ ${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="
 ${[((C.theme || {}).fonts || {}).display, ((C.theme || {}).fonts || {}).accent].includes('Monument Extended') ? `<link rel="preload" href="${r}assets/fonts/MonumentExtended-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>\n` : ''}${fontLinks(C)}${heroPreload && BUILTIN_IMAGES.includes(heroPreload) ? `<link rel="preload" as="image" href="${r}assets/images/${heroPreload}-1920.webp" imagesrcset="${r}assets/images/${heroPreload}-640.webp 640w, ${r}assets/images/${heroPreload}-1280.webp 1280w, ${r}assets/images/${heroPreload}-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">\n` : ''}<link rel="stylesheet" href="${r}assets/css/site.css?v=${VERSION}">
 ${themeStyle(C)}
 ${accent && cssColor(accent, '') ? `<style>:root{--mint:${cssColor(accent, '')}}</style>\n` : ''}<script>window.__EL=${JSON.stringify(cfg).replace(/</g, '\\u003c')};(function(d,w){var h=d.documentElement,s,e=w.__EL.effects||{};h.className=h.className.replace('no-js','js');try{s=w.sessionStorage}catch(x){}if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches&&e.textReveal!==false){h.classList.add('js-anim');try{if(e.pageTransitions!==false&&s&&s.getItem('el-nav')==='1'){h.classList.add('is-entering');s.removeItem('el-nav')}if(${preloaderOn}&&s&&!s.getItem('el-seen'))h.classList.add('show-preloader')}catch(x){}w.setTimeout(function(){if(!h.classList.contains('is-ready'))h.classList.remove('js-anim','is-entering','show-preloader')},3500)}})(document,window)</script>
-<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'Organization', name: S.siteName, slogan: S.slogan, description: S.description, email: S.email, sameAs: (S.socials || []).map((s) => s.url).filter(Boolean), contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${String(S.whatsapp || '').replace(/\D/g, '')}`, availableLanguage: 'es' } }).replace(/</g, '\\u003c')}</script>
+<script type="application/ld+json">${jsonLd(x, { M, fullTitle, metaDesc, canonical, ogUrl, siteUrl, extra: jsonld, title })}</script>
 </head>
 <body class="${cls}${lab ? ' ui-lab' : ''}${E.grain === false ? ' no-grain' : ''}${E.cursor === false ? ' no-cursor' : ''}${(S.logo || {}).invertOnLight === false ? ' no-logo-invert' : ''}" data-page="${esc(page)}">
 <a class="skip-link" href="#contenido">Saltar al contenido principal</a>
@@ -604,6 +644,21 @@ function labWindow(s, inner) {
 </div>`;
 }
 
+/* Fondo del banner principal: imagen o video en bucle (subido al CMS o del sitio) con velo para legibilidad */
+function heroBg(x, s) {
+  const type = s.bgType === 'video' || s.bgType === 'image' ? s.bgType : '';
+  if (!type) return '';
+  const shade = num(s.bgOverlay, 55, 0, 95) / 100;
+  const pos = ['center', 'top', 'bottom', 'left', 'right'].includes(s.bgPosition) ? s.bgPosition : 'center';
+  const veil = `<span class="wh__bg-shade" style="--shade:${shade}"></span>`;
+  if (type === 'image' && s.bgImage) return `<div class="wh__bg" aria-hidden="true" style="--bg-pos:${pos}">${img(x.r, s.bgImage, { alt: '', cls: 'wh__bg-media', eager: true, sizes: '100vw' })}${veil}</div>`;
+  if (type === 'video' && videoKind(s.bgVideo) === 'file') {
+    const poster = s.bgPoster ? ` poster="${esc(imgSrc(x.r, s.bgPoster))}"` : '';
+    return `<div class="wh__bg wh__bg--video${s.bgMobile === false ? ' wh__bg--desk' : ''}" aria-hidden="true" style="--bg-pos:${pos}"><video class="wh__bg-media" src="${esc(imgSrc(x.r, s.bgVideo))}"${poster} muted loop playsinline preload="none" disablepictureinpicture data-bgvideo${s.bgSpeed && Number(s.bgSpeed) !== 1 ? ` data-speed="${num(s.bgSpeed, 1, 0.25, 2)}"` : ''}></video>${s.bgPoster ? img(x.r, s.bgPoster, { alt: '', cls: 'wh__bg-poster', eager: true, sizes: '100vw' }) : ''}${veil}</div>`;
+  }
+  return '';
+}
+
 const WEB_SECTIONS = {
   /* Portada de ventas: 3 variantes visuales (dispositivos, mosaico, tipográfica) */
   webhero(x, s, i) {
@@ -622,8 +677,10 @@ const WEB_SECTIONS = {
     } else {
       visual = `<ul class="wh__pills">${svcs.map((v) => `<li><a href="${quoteHref(x, v)}">${esc(v.short || v.title)} ${ARROW}</a></li>`).join('')}</ul>`;
     }
-    return `<section class="wh wh--${variant}"${s.id ? ` id="${esc(s.id)}"` : ''} data-theme="dark"${sec(x, i)}>
+    const bg = heroBg(x, s);
+    return `<section class="wh wh--${variant}${bg ? ' wh--has-bg' : ''}"${s.id ? ` id="${esc(s.id)}"` : ''} data-theme="dark"${sec(x, i)}>
   ${s.h1 !== false ? `<h1 class="sr-only">${esc((x.C.home || {}).h1 || x.S.siteName)}</h1>` : ''}
+  ${bg}
   <div class="wh__glow" aria-hidden="true"></div>
   ${((x.C.theme || {}).effects || {}).particles !== false ? '<canvas class="fx-particles" data-particles aria-hidden="true"></canvas>' : ''}
   <div class="wrap wh__grid">
@@ -1022,7 +1079,10 @@ ${list.length > 1 ? `<nav class="nextnav" aria-label="Más servicios" data-theme
     <span class="nextnav__label"><small>${esc(P.nextLabel)} · ${pad(((i + 1) % list.length) + 1)}</small><span class="nextnav__title">${esc(next.short)}</span></span>${ARROW_R}
   </a>
 </nav>` : ''}`;
-  return layout(x, { title: s.seoTitle || s.title, desc: s.seoDescription || s.lead, body, ogImage: s.visual });
+  const faqLd = (s.faq || []).filter((q) => q && q.q && q.a);
+  const ld = [{ '@type': 'Service', name: plain(s.title), serviceType: plain(s.short || s.title), description: plain(s.lead || s.desc || ''), areaServed: { '@type': 'Country', name: 'Ecuador' } }];
+  if (faqLd.length) ld.push({ '@type': 'FAQPage', mainEntity: faqLd.map((q) => ({ '@type': 'Question', name: plain(q.q), acceptedAnswer: { '@type': 'Answer', text: plain(q.a) } })) });
+  return layout(x, { title: s.seoTitle || s.title, desc: s.seoDescription || s.lead, body, ogImage: s.visual, jsonld: ld });
 }
 
 function pageUniverso(x) {
@@ -1254,7 +1314,8 @@ ${commentsBlock(x, a)}
     <span class="nextnav__label"><small>${esc(P.nextLabel)}</small><span class="nextnav__title">${esc(next.title)}</span></span>${ARROW_R}
   </a>` : ''}
 </nav>`;
-  return layout(x, { title: a.seoTitle || a.title, desc: a.seoDescription || a.intro, body, ogImage: a.visual });
+  const artImg = x.opts.siteUrl ? absUrl(x.opts.siteUrl.replace(/\/$/, ''), a.visual) : '';
+  return layout(x, { title: a.seoTitle || a.title, desc: a.seoDescription || a.intro, body, ogImage: a.visual, ogType: 'article', jsonld: [{ '@type': 'Article', headline: plain(a.title).slice(0, 110), description: plain(a.intro || ''), inLanguage: 'es-EC', ...(artImg ? { image: artImg } : {}), ...(a.date ? { datePublished: a.date } : {}), articleSection: plain(a.tag || '') }] });
 }
 
 function pageContacto(x) {

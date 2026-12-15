@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 12
+  "rev": 13
  },
  "settings": {
   "siteName": "Elemente",
@@ -27,7 +27,11 @@
   "seo": {
    "titleSuffix": "Elemente — Sitios web, tiendas en línea, CRM y ERP",
    "ogImage": "vision",
-   "indexing": true
+   "indexing": true,
+   "separator": "|",
+   "sitemap": true,
+   "orgType": "ProfessionalService",
+   "country": "EC"
   },
   "logo": {
    "main": "/assets/branding/elemente-oscuro-480.webp",
@@ -252,7 +256,14 @@
      "Código a medida",
      "Datos en tiempo real"
     ],
-    "windowLabel": "https://elemente.lab/soluciones"
+    "windowLabel": "https://elemente.lab/soluciones",
+    "bgType": "video",
+    "bgVideo": "/assets/video/nucleo-loop.mp4",
+    "bgPoster": "/assets/video/nucleo-loop-poster.webp",
+    "bgOverlay": 55,
+    "bgPosition": "center",
+    "bgSpeed": 1,
+    "bgMobile": true
    },
    {
     "id": "cinta",
@@ -8050,5 +8061,9 @@
   ],
   "showResultPrice": false,
   "preselectQuestion": "soluciones"
+ },
+ "seo": {
+  "pages": {},
+  "redirects": []
  }
 }

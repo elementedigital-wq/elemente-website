@@ -15,6 +15,8 @@
     "bindings": [{ "name": "CMS", "class_name": "CmsStore" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CmsStore"] }],
+  // IA de Cloudflare (Workers AI) para el autollenado SEO del CMS: no necesita claves; si no está disponible se usan sugerencias automáticas.
+  "ai": { "binding": "AI" },
   // Radar de noticias: lo programa la alarma del Durable Object (cada hora + correo a las 10:00 de Ecuador).
   "observability": { "enabled": true }
 }
