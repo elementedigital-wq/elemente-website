@@ -1854,3 +1854,24 @@ body.menu-open .hud{opacity:0}
 
 @media (prefers-reduced-motion:reduce){.ui-lab .is-glitch,.ui-lab .is-glitch-img,.lab-boot .wh__tile .mk{animation:none}.ui-lab .lab-crt{display:none}}
 .wh__tile--1,.wh__note--1{--k:1}.wh__tile--2,.wh__note--2{--k:2}.wh__tile--3{--k:3}.wh__tile--4{--k:4}.wh__tile--5{--k:5}.wh__tile--6{--k:6}
+
+/* ============================================================
+   BANNER PRINCIPAL: FONDO EN IMAGEN O VIDEO (editable en el CMS)
+   ============================================================ */
+.wh__bg{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:var(--bg)}
+.wh__bg-media,.wh__bg-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--bg-pos,center)}
+.wh__bg img.wh__bg-media,.wh__bg-poster{display:block}
+.wh__bg--video .wh__bg-poster{transition:opacity .9s ease}
+.wh__bg--video.is-playing .wh__bg-poster{opacity:0}
+.wh__bg-shade{position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(3,7,12,calc(var(--shade) + .25)) 0%,rgba(3,7,12,var(--shade)) 45%,rgba(3,7,12,calc(var(--shade) - .15)) 100%),
+  linear-gradient(180deg,rgba(3,7,12,.35) 0%,transparent 30%,transparent 70%,var(--bg) 100%)}
+.wh--has-bg > .fx-particles{z-index:1}
+.wh--has-bg > .wrap{position:relative;z-index:2}
+.wh--has-bg .wh__glow{z-index:0;opacity:.35}
+.wh--has-bg .wh__visual{position:relative}
+@media (max-width:760px){
+  .wh__bg--desk video{display:none}
+  .wh__bg-shade{background:linear-gradient(180deg,rgba(3,7,12,calc(var(--shade) + .1)),rgba(3,7,12,calc(var(--shade) + .2)) 60%,var(--bg))}
+}
+@media (prefers-reduced-motion:reduce){.wh__bg--video .wh__bg-poster{opacity:1!important}}

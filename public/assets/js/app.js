@@ -336,6 +336,19 @@
       autoVideos.forEach((v) => io.observe(v));
     }
   }
+  /* ---------- fondo en video del banner principal: solo si está visible, sin «ahorro de datos» ni movimiento reducido ---------- */
+  $$('video[data-bgvideo]').forEach((v) => {
+    const box = v.closest('.wh__bg');
+    const saveData = navigator.connection && navigator.connection.saveData;
+    const deskOnly = box && box.classList.contains('wh__bg--desk');
+    if (reduce || saveData || (deskOnly && matchMedia('(max-width: 760px)').matches)) return;
+    v.preload = 'auto';
+    if (v.dataset.speed) v.playbackRate = Number(v.dataset.speed) || 1;
+    v.addEventListener('playing', () => box && box.classList.add('is-playing'), { once: true });
+    const play = () => { const p = v.play(); p && p.catch(() => {}); };
+    new IntersectionObserver((ens) => ens.forEach((en) => (en.isIntersecting ? play() : v.pause())), { threshold: 0.05 }).observe(v);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) v.pause(); else if (v.getBoundingClientRect().bottom > 0) play(); });
+  });
   /* Portada de proyecto: video al pasar el cursor */
   if (fine && !reduce) {
     $$('[data-hover-play]').forEach((v) => {

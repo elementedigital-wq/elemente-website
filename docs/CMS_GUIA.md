@@ -228,6 +228,50 @@ El sitio está orientado a vender **sitios web, tiendas en línea, catálogos di
   y *Líneas de escaneo*, cada uno con su interruptor.
 - **Portada** (*Constructor → Portada de ventas*): «Rótulo de la ventana» y «Notas técnicas» (hasta 3).
 
+## 5i. Fondo del banner principal (imagen o video)
+*Constructor → Portada de ventas → Fondo del banner*:
+- **Fondo**: *Sin fondo*, *Imagen de fondo* o *Video en bucle*. Al cambiarlo aparecen los campos que corresponden.
+- **Imagen de fondo** / **Video de fondo (MP4)**: elige uno de la biblioteca o **sube el tuyo** (video MP4 H.264 sin
+  audio, idealmente de menos de 8 MB y de 6 a 15 s, que empiece y termine igual para que el bucle no se note).
+- **Imagen mientras carga el video**: se ve mientras carga el video, en móviles con ahorro de datos y para quien tiene
+  activado «reducir movimiento».
+- **Oscurecer el fondo** (0–95 %): sube el valor si el texto pierde contraste. **Encuadre** y **Velocidad** del video.
+- **Reproducir el video también en celulares**: si lo desactivas, en teléfonos solo se muestra el póster (ahorra datos).
+- Video actual: «Viaje al núcleo» (`/assets/video/nucleo-loop.mp4`), generado con IA en Higgsfield, 8 s en bucle.
+  El video se reproduce solo cuando el banner está en pantalla y se pausa al cambiar de pestaña.
+
+## 5j. Imágenes del sitio (generadas con IA)
+Las 13 imágenes de servicios, proyectos y artículos se regeneraron con IA (Higgsfield) en el estilo azul/cian del
+sitio, conservando sus nombres, por lo que **todo lo que ya las usaba se actualizó solo**. Se añadió una nueva,
+*core* (núcleo cibernético). Para cambiar cualquiera: en el campo de imagen de la sección, proyecto o artículo pulsa
+**Elegir** y escoge otra de *Imágenes del sitio* o **sube una nueva** (JPG, PNG o WEBP, hasta 12 MB).
+
+## 5k. SEO (estilo Yoast) con autocompletado por IA
+Menú **SEO** del CMS:
+- **Páginas y análisis**: todas las páginas con su semáforo de **SEO** y **legibilidad**, si se indexan y su frase
+  clave. **Optimizar** abre el editor de la página. El botón **Autocompletar con IA las páginas sin frase clave**
+  rellena solo los campos vacíos de esas páginas.
+- **Editor de página**:
+  - **Frase clave objetivo** y **frases relacionadas**; marca de **contenido esencial** (cornerstone).
+  - **Vista previa de Google** (escritorio/móvil), **título SEO** con variables (`%%titulo%%`, `%%sitio%%`,
+    `%%sep%%`, `%%sufijo%%`, `%%frase%%`, `%%anio%%`) y barra de longitud en píxeles, **meta descripción** con barra de caracteres.
+  - **Redes sociales**: título, descripción e imagen para Facebook/LinkedIn y para X, con vista previa.
+  - **Avanzado**: permitir indexar, seguir enlaces, URL canónica y tipo de datos estructurados (Schema).
+  - **Análisis SEO** (frase clave en título, descripción, URL, introducción, subtítulos y textos alternativos;
+    densidad; longitud; enlaces internos y externos…), **legibilidad** (frases y párrafos largos, voz pasiva,
+    conectores, índice Fernández Huerta) y **sugerencias de enlaces internos**.
+  - **Autocompletar con IA**: lee el contenido de la página y propone frase clave, frases relacionadas, título,
+    meta descripción y textos para redes, además de consejos. Revisas las propuestas, marcas las que quieres y pulsas
+    **Aplicar**. Usa *Workers AI* de Cloudflare (no necesita clave); si no está disponible, usa un análisis automático
+    del texto.
+- **Redirecciones**: de una URL antigua a una nueva (301, 302, 307, 308 o 410 «eliminada»), con comodín `*` y un
+  probador de URL.
+- **Ajustes globales** (*Ajustes → SEO*): indexación del sitio, sufijo y separador del título, sitemap, reglas extra
+  de robots.txt, imagen y usuario de X para redes, tipo de organización y datos para Schema, y códigos de verificación
+  de Google Search Console y Bing.
+- El sitio genera solo `/sitemap.xml` y `/robots.txt`, y añade datos estructurados (Organization, WebSite, WebPage,
+  BreadcrumbList; Service y FAQPage en soluciones; Article en artículos). Los cambios se aplican al **Publicar**.
+
 ## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
 Página `/cotizador.html` («Cotiza tu proyecto»). El primer paso muestra las 7 soluciones web (se pueden elegir varias) y
 las preguntas siguientes se adaptan a lo elegido. Con *Mostrar el precio al terminar* y *estimación en vivo* desactivados

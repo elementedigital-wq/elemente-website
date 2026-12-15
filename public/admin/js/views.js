@@ -98,7 +98,7 @@ function sectionBuilder({ sections, route, title, back, sub, header }) {
         panel.append(
           h('button.backlink', { type: 'button', onclick: () => { selected = null; paint(); ed.preview.highlight(null, false); } }, icon('left'), 'Todas las secciones'),
           h('div.sec-head', icon(def.icon), h('div', h('h2', def.label), h('p.muted', def.desc)), h('label.switch', h('input', { type: 'checkbox', checked: s.enabled !== false, onchange: (e) => { s.enabled = e.target.checked; changed(); } }), h('span.switch__ui'), h('span.switch__text', 'Visible'))),
-          renderFields(def.fields, s));
+          renderFields(def.fields, s, { onChange: (k) => { if ((def.rerenderOn || []).includes(k)) paint(); } }));
         return;
       }
       if (header) panel.append(header());

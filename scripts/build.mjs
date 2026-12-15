@@ -28,6 +28,8 @@ copyFileSync(join(ROOT, 'src/site/render.js'), join(OUT, 'admin/render.js'));
 /* Motor del cotizador: compartido por la página (cálculo en vivo), el CMS y el Worker */
 copyFileSync(join(ROOT, 'src/site/quote.js'), join(OUT, 'admin/quote.js'));
 copyFileSync(join(ROOT, 'src/site/quote.js'), join(OUT, 'assets/js/quote.js'));
+/* Motor SEO: lo usan el renderer (variables de título), el panel SEO del CMS y el Worker */
+copyFileSync(join(ROOT, 'src/site/seo.js'), join(OUT, 'admin/seo.js'));
 
 let robots = 'User-agent: *\nAllow: /\nDisallow: /admin/\n';
 if (SITE_URL) {

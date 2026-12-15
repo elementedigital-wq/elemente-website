@@ -164,5 +164,23 @@ export function upgradeContent(content, defaults) {
     });
     c.meta.rev = 12;
   }
+  if (Number(c.meta.rev) < 13) {
+    /* rev 13: video en bucle «núcleo cibernético» de fondo en la portada y SEO avanzado (frase clave, análisis, redirecciones) */
+    const dh = ((defaults.home || {}).sections || []).find((x) => x.type === 'webhero') || {};
+    ((c.home || {}).sections || []).forEach((sec) => {
+      if (sec && sec.type === 'webhero' && !sec.bgType) {
+        for (const k of ['bgType', 'bgVideo', 'bgPoster', 'bgImage', 'bgOverlay', 'bgPosition', 'bgSpeed', 'bgMobile']) if (dh[k] !== undefined) sec[k] = dh[k];
+      }
+    });
+    const S = (c.settings = c.settings || {});
+    const DS = ((defaults.settings || {}).seo) || {};
+    S.seo = { ...DS, ...(S.seo || {}) };
+    for (const k of ['separator', 'orgType', 'country']) if (!S.seo[k]) S.seo[k] = DS[k];
+    if (S.seo.sitemap === undefined) S.seo.sitemap = true;
+    if (!c.seo || typeof c.seo !== 'object') c.seo = { pages: {}, redirects: [] };
+    if (!c.seo.pages) c.seo.pages = {};
+    if (!Array.isArray(c.seo.redirects)) c.seo.redirects = [];
+    c.meta.rev = 13;
+  }
   return c;
 }
