@@ -42,7 +42,7 @@ export async function viewDashboard(main) {
   const sec = [];
   if (u.mustChange) sec.push(['Cambia la contraseña inicial', 'Tu cuenta usa la clave entregada al crear el CMS.', '/perfil', 'Cambiar ahora']);
   if (!u.hasRecovery) sec.push(['Genera tus códigos de recuperación', 'Te permiten recuperar el acceso si olvidas la contraseña.', '/perfil', 'Generar']);
-  if (!state.emailEnabled) sec.push(['Recuperación por correo desactivada', 'Opcional: configura RESEND_API_KEY en Cloudflare para recibir enlaces de recuperación y avisos de mensajes por email.', null, null]);
+  if (!state.emailEnabled) sec.push(['Recuperación por correo desactivada', state.platform === 'php' ? 'Activa el envío de correo en Servidor y hosting para recibir enlaces de recuperación y avisos de mensajes.' : 'Opcional: configura RESEND_API_KEY en Cloudflare para recibir enlaces de recuperación y avisos de mensajes por email.', null, null]);
   put(main, 
     pageHead(`${hello}, ${u.name || 'equipo'}`, 'Este es el centro de control de tu sitio web.', [h('a.btn', { href: '/', target: '_blank', rel: 'noopener' }, icon('external'), 'Ver sitio')]),
     h('div.dash',

@@ -1,0 +1,3 @@
+# No publicar en Cloudflare los archivos propios de Hostinger (Apache)
+.htaccess
+**/.htaccess

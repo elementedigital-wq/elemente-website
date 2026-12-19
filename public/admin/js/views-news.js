@@ -3,6 +3,7 @@ import { h, put, icon, clear, state, can, api, toast, modal, confirmDialog, go, 
 import { renderGroups } from './fields.js';
 import { createPreview } from './preview.js';
 import { NEWS_GROUPS, PAGES } from './schema.js';
+import { isPhp, rebuildSite } from './static-build.js';
 
 const C = () => state.draft;
 const TYPES = [['article', 'Artículo'], ['video', 'Video'], ['discussion', 'Comunidad / discusión'], ['course', 'Curso'], ['tutorial', 'Tutorial'], ['launch', 'Lanzamiento'], ['social', 'Redes sociales']];
@@ -52,6 +53,7 @@ function newsSwitch() {
     try {
       const r = await api('/api/admin/news/active', { method: 'POST', body: { enabled: v } });
       (state.draft.news = state.draft.news || {}).enabled = r.enabled;
+      if (isPhp()) rebuildSite().catch(() => {});
       paint(r.enabled);
       toast(r.enabled ? 'Noticias activado: el botón ya está en el menú y el radar empieza a buscar contenido.' : 'Noticias desactivado: se ocultó del sitio y se detuvieron la búsqueda y el correo diario.');
       document.querySelectorAll('[data-needs-news]').forEach((b) => { b.disabled = !r.enabled; });
@@ -231,7 +233,7 @@ function digestTab(box) {
       h('div.card', h('h2', icon('mail'), 'Envío automático'),
         h('p', !newsActive() ? 'En pausa: Noticias está desactivado.' : D.enabled === false ? 'Desactivado.' : h('span', 'Todos los días a las ', h('strong', '10:00 (hora de Ecuador)'), ' a ', h('strong', D.recipients || 'elemente.digital@gmail.com'), '.')),
         h('p.muted.small', `Incluye las ${D.count || 12} publicaciones más relevantes de las últimas 24 horas, agrupadas por categoría. Las fijadas siempre entran.`),
-        state.emailEnabled ? h('p.alert', icon('check'), h('div', h('strong', 'Envío de correo configurado.'))) : h('div.alert.alert--warn', icon('shield'), h('div', h('strong', 'Falta configurar el envío de correo'), h('p', 'Crea una cuenta gratuita en resend.com con elemente.digital@gmail.com, genera una API key y añádela en Cloudflare → Workers → elemente-website → Settings → Variables and Secrets como secreto RESEND_API_KEY. Hasta entonces el resumen se genera cada día (lo ves aquí) pero no se envía.'))),
+        state.emailEnabled ? h('p.alert', icon('check'), h('div', h('strong', 'Envío de correo configurado.'))) : h('div.alert.alert--warn', icon('shield'), h('div', h('strong', 'Falta configurar el envío de correo'), h('p', state.platform === 'php' ? 'Actívalo en Servidor y hosting → «Envío de correo». Hasta entonces el resumen se genera cada día (lo ves aquí) pero no se envía.' : 'Crea una cuenta gratuita en resend.com con elemente.digital@gmail.com, genera una API key y añádela en Cloudflare → Workers → elemente-website → Settings → Variables and Secrets como secreto RESEND_API_KEY. Hasta entonces el resumen se genera cada día (lo ves aquí) pero no se envía.'))),
         h('div.row', send, h('button.btn', { type: 'button', onclick: () => go('/noticias/ajustes') }, icon('settings'), 'Destinatarios y textos'))),
       h('div.card', h('h2', icon('eye'), 'Vista previa del correo de hoy'), frame)),
     hist);

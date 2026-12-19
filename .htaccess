@@ -1,0 +1,67 @@
+# Elemente — Hostinger (Apache / LiteSpeed) · despliegue con Git en public_html
+# Todo pasa por index.php salvo los recursos estáticos (/assets, /admin), que se sirven desde public/.
+# El código (php/, src/, worker/…) y los archivos del repositorio nunca se sirven directamente.
+
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+AddDefaultCharset utf-8
+
+<IfModule mod_mime.c>
+  AddType application/javascript .js .mjs
+  AddType application/json .json
+  AddType image/webp .webp
+  AddType image/avif .avif
+  AddType image/svg+xml .svg
+  AddType font/woff2 .woff2
+  AddType font/woff .woff
+  AddType video/mp4 .mp4
+  AddType application/manifest+json .webmanifest
+</IfModule>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # 1) HTTPS obligatorio (el inicio de sesión del CMS usa cookies seguras)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:[0-9]+)?$
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # 2) Certificados SSL y verificaciones de dominio
+  RewriteRule ^\.well-known/ - [L]
+
+  # 3) Ya reescrito: no volver a procesar
+  RewriteRule ^index\.php$ - [L]
+  RewriteCond %{THE_REQUEST} \s/+public[/?\s] [NC]
+  RewriteRule ^ index.php [L]
+  RewriteRule ^public/ - [L]
+
+  # 4) Recursos estáticos y panel del CMS
+  RewriteRule ^admin/$ public/admin/index.html [L]
+  RewriteRule ^(assets|admin)/(.+)$ public/$1/$2 [L]
+
+  # 5) Todo lo demás (páginas, API, medios, sitemap…) lo atiende PHP
+  RewriteRule ^ index.php [L,QSA]
+</IfModule>
+
+# Sin mod_rewrite el sitio no puede funcionar: se bloquea todo menos la portada
+<IfModule !mod_rewrite.c>
+  <FilesMatch "^(?!index\.php$).+">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+
+# Archivos sensibles: denegados aunque alguna regla fallara
+<FilesMatch "(^\.|\.(sqlite|sqlite-wal|sqlite-shm|db|log|md|jsonc|lock|sh|env|ini)$|^(package|package-lock|composer)\.json$)">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+# Caché de /assets y cabeceras del panel: public/assets/.htaccess y public/admin/.htaccess
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml application/javascript application/json application/xml image/svg+xml
+</IfModule>
