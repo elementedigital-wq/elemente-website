@@ -11,7 +11,7 @@ import { computeQuote, missingRequired, priceText } from '../src/site/quote.js';
 import { quoteMail, quoteNotice } from './quote-mail.js';
 import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
-import { GOOGLE_KEY, publicConn, googleConnect, googleDisconnect, googleQuery } from './google.js';
+import { GOOGLE_KEY, CALLBACK_PATH, publicConn, googleConnect, googleDisconnect, googleQuery, googleSetApp, googleAppInfo, googleOauthStart, googleOauthCallback, callbackPage } from './google.js';
 
 export { CmsStore };
 
@@ -28,6 +28,7 @@ const SECURITY = {
 
 let cache = { at: 0, data: null };
 const store = (env) => env.CMS.get(env.CMS.idFromName('main'));
+const gkv = (s) => ({ get: (k) => s.getKV(k), set: (k, v) => s.setKV(k, v), del: (k) => s.delKV(k) });
 
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...SECURITY, ...headers } });
 const html = (body, status = 200, headers = {}) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, must-revalidate', ...SECURITY, ...headers } });
@@ -132,6 +133,14 @@ async function publicApi(req, env, ctx, url) {
     return json({ ok: true, total: res.total, page: res.page, pages: res.pages, html: newsCards(C, res.items) }, 200, { 'Cache-Control': 'public, max-age=60' });
   }
   /* Visitas: el navegador solo las envía si el visitante aceptó estadísticas */
+  /* Vuelta de «Iniciar sesión con Google»: el estado de un solo uso identifica a quien empezó */
+  if (url.pathname === CALLBACK_PATH && req.method === 'GET') {
+    const s = store(env);
+    const sp = url.searchParams;
+    const r = await googleOauthCallback(gkv(s), { code: sp.get('code') || '', state: sp.get('state') || '', error: sp.get('error') || '' });
+    if (r.ok) await s.log(r.who || 'google', 'Google conectado (inicio de sesión)', r.email || '');
+    return html(callbackPage(r), 200, { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
+  }
   if (url.pathname === '/api/track' && req.method === 'POST') {
     const b = await readBody(req);
     const ua = req.headers.get('User-Agent') || '';
@@ -391,16 +400,24 @@ async function adminApi(req, env, url, session) {
     }
     return fail('Ruta no encontrada.', 404);
   }
-  /* Analítica: conexión con Google (Analytics 4 y Search Console) mediante cuenta de servicio */
+  /* Analítica: conexión con Google (Analytics 4, Search Console y Tag Manager) */
   if (p.startsWith('/google')) {
     if ((r = need('settings'))) return r;
-    const kv = { get: (k) => s.getKV(k), set: (k, v) => s.setKV(k, v), del: (k) => s.delKV(k) };
-    if (p === '/google' && m === 'GET') return json({ ok: true, connection: publicConn(await kv.get(GOOGLE_KEY)), siteUrl: originOf(env, url) });
+    const kv = gkv(s);
+    if (p === '/google' && m === 'GET') return json({ ok: true, connection: publicConn(await kv.get(GOOGLE_KEY)), app: await googleAppInfo(kv), siteUrl: originOf(env, url), redirectUri: url.origin + CALLBACK_PATH, origin: url.origin });
+    if (p === '/google/app' && m === 'POST') {
+      const b = await readBody(req);
+      r = await googleSetApp(kv, b, who);
+      if (r.error) return fail(r.error);
+      await s.log(who, b.clear ? 'Google: credenciales de la app borradas' : 'Google: credenciales de la app guardadas', r.app.clientId || '');
+      return json(r);
+    }
+    if (p === '/google/oauth/start' && m === 'POST') { r = await googleOauthStart(kv, url.origin + CALLBACK_PATH, who); return r.error ? fail(r.error) : json(r); }
     if (p === '/google/connect' && m === 'POST') {
       const b = await readBody(req);
       r = await googleConnect(kv, b, who);
       if (r.error) return fail(r.error);
-      await s.log(who, b.key ? 'Google conectado' : 'Google: propiedad o sitio actualizados', `${r.connection.email} · GA ${r.connection.propertyId || '—'} · SC ${r.connection.scSite || '—'}`);
+      await s.log(who, b.key ? 'Google conectado (cuenta de servicio)' : 'Google: propiedad o sitio actualizados', `${r.connection.email} · GA ${r.connection.propertyId || '—'} · SC ${r.connection.scSite || '—'}`);
       return json(r);
     }
     if (p === '/google/disconnect' && m === 'POST') { r = await googleDisconnect(kv); await s.log(who, 'Google desconectado'); return json(r); }

@@ -392,14 +392,16 @@ export const SETTINGS = {
     { title: 'Datos estructurados (Schema.org)', fields: [{ key: 'seo', type: 'group', label: 'Organización', fields: [SEL('orgType', 'Tipo de organización', [['Organization', 'Organización'], ['ProfessionalService', 'Servicio profesional (recomendado para agencias)'], ['LocalBusiness', 'Negocio local'], ['Corporation', 'Empresa']]), IMG('logo', 'Logo para Google', 'Cuadrado, mínimo 112 × 112 px. Vacío = isotipo del sitio.'), T('city', 'Ciudad', 'Ej.: Quito'), T('country', 'País (código)', 'Ej.: EC'), T('priceRange', 'Rango de precios (negocio local)', 'Ej.: $$')] }] },
     { title: 'Verificación de propiedad', fields: [{ key: 'seo', type: 'group', label: 'Códigos', fields: [T('google', 'Código de Google Search Console', 'Solo el valor de content del meta google-site-verification.'), T('bing', 'Código de Bing Webmaster Tools', 'Solo el valor de content del meta msvalidate.01.')] }] },
   ], extraHome: true },
-  analitica: { label: 'Google Analytics', icon: 'activity', route: 'index.html', help: 'Conecta el sitio con Google Analytics 4. Solo se activa para los visitantes que aceptan «Estadísticas» en la barra de cookies (Ajustes → Barra de cookies debe estar activada).', groups: [
-    { title: 'Cómo obtener tu ID de medición', fields: [
-      { type: 'html', html: '1) Entra en analytics.google.com con tu cuenta de Google y pulsa «Administrar» (engranaje). 2) Crea una cuenta y una propiedad (zona horaria: Ecuador; moneda: USD). 3) En «Flujos de datos» elige «Web» y escribe la dirección de tu sitio. 4) Copia el «ID de medición», que empieza por G-, pégalo abajo, activa la conexión y guarda. 5) Publica el sitio y comprueba en Analytics → Informes → Tiempo real que llegan las visitas (acepta las cookies al probar).' },
+  analitica: { label: 'Google Analytics y Tag Manager', icon: 'activity', route: 'index.html', help: 'Etiquetas de Google del sitio: Google Analytics 4, Google Tag Manager y otras etiquetas de Google. Solo se cargan para los visitantes que aceptan «Estadísticas» en la barra de cookies (Ajustes → Barra de cookies debe estar activada).', groups: [
+    { title: 'La forma más fácil', fields: [
+      { type: 'html', html: 'Ve a <a href="#/analitica/conexion">Analítica → Conexión y ajustes</a> y pulsa «Iniciar sesión con Google»: eliges tu propiedad y el ID de medición (y el contenedor de Tag Manager, si tienes) se completan solos aquí. También puedes escribirlos a mano: el ID G- está en Analytics → Administrar → Flujos de datos → tu sitio web.' },
     ] },
-    { title: 'Conexión', fields: [{ key: 'analytics', type: 'group', label: 'Google Analytics 4', fields: [
-      TOG('enabled', 'Conectar Google Analytics', 'Desactívalo para dejar de enviar datos a Google sin borrar el ID.'),
-      T('gaId', 'ID de medición', 'Formato G-XXXXXXXXXX (Analytics → Administrar → Flujos de datos → tu sitio web). Si el formato no es válido, no se carga nada.'),
-      TOG('events', 'Medir contactos como conversiones', 'Envía el evento «generate_lead» al enviar el formulario de contacto o el cotizador, y «contact» al pulsar WhatsApp, correo o teléfono. En Analytics márcalos como «eventos clave».'),
+    { title: 'Etiquetas', fields: [{ key: 'analytics', type: 'group', label: 'Google Analytics 4 y Google Tag', fields: [
+      TOG('enabled', 'Activar las etiquetas de Google', 'Desactívalo para dejar de enviar datos a Google sin borrar los ID.'),
+      T('gaId', 'ID de medición de Google Analytics', 'Formato G-XXXXXXXXXX. Si el formato no es válido, no se carga.'),
+      T('gtmId', 'Contenedor de Google Tag Manager', 'Formato GTM-XXXXXXX (opcional). Si tu contenedor ya incluye la etiqueta de Google Analytics, deja vacío el ID G- de arriba para no contar las visitas dos veces.'),
+      T('tagIds', 'Otras etiquetas de Google (opcional)', 'IDs separados por comas: AW- (Google Ads), GT- (etiqueta de Google), DC- (Floodlight) u otro G-. Se cargan con el mismo consentimiento; la publicidad personalizada siempre queda desactivada.'),
+      TOG('events', 'Medir contactos como conversiones', 'Envía «generate_lead» al enviar el formulario de contacto, el cotizador o WhatsApp, y «contact» al pulsar WhatsApp, correo o teléfono (también al dataLayer de Tag Manager). En Analytics márcalos como «eventos clave».'),
     ] }] },
     { title: 'Aviso en la barra de cookies', fields: [{ key: 'cookies', type: 'group', label: 'Texto de «Estadísticas» con Google Analytics', fields: [
       TA('analyticsTextGa', 'Descripción de «Estadísticas»', 'Se muestra en lugar de la descripción normal mientras Google Analytics está conectado. Recuerda mencionarlo también en tu política de privacidad.'),

@@ -2,8 +2,9 @@
    Reúne Google Analytics 4 (visitantes, sesiones, páginas, canales, dispositivos, países,
    eventos clave y tiempo real), Search Console (clics, impresiones, consultas, sitemaps e
    inspección de URL) y PageSpeed Insights (Core Web Vitals), además de acciones rápidas y el
-   asistente de conexión. Los datos de Google pasan por el servidor (/api/admin/google/*), que
-   firma con la cuenta de servicio; la clave nunca llega al navegador. */
+   asistente de conexión. La conexión es como en Site Kit: «Iniciar sesión con Google» (OAuth) y
+   elegir la propiedad. Los datos pasan por el servidor (/api/admin/google/*); los tokens y
+   claves nunca llegan al navegador. La cuenta de servicio queda como método alternativo. */
 import { h, put, icon, clear, state, can, api, toast, confirmDialog, changed, download } from './core.js';
 import { listRoutes } from '../render.js';
 
@@ -31,6 +32,8 @@ function scBase() {
 
 let range = '28';
 let conn = null;
+let app = { configured: false };
+let redirectUri = '';
 const cache = new Map();
 let rtTimer = null;
 
@@ -47,6 +50,8 @@ async function loadConn(force) {
   if (conn && !force) return conn;
   const r = await api('/api/admin/google');
   conn = r.connection || { connected: false };
+  app = r.app || { configured: false };
+  redirectUri = r.redirectUri || `${location.origin}/api/google/callback`;
   return conn;
 }
 
@@ -126,7 +131,7 @@ const empty = (t) => h('p.muted.small.ga-empty', t || 'Sin datos en este periodo
 function loading(t = 'Cargando datos de Google…') { return h('div.ga-loading', h('span.ga-spin'), t); }
 function errorBox(e, retry) {
   const d = (e && e.data) || {};
-  return h('div.ga-error', icon('shield'), h('div', h('strong', e.message || 'No se pudo cargar.'), d.detail && d.detail !== e.message ? h('p.muted.small', d.detail) : null, d.reason === 'not-connected' || d.reason === 'no-property' || d.reason === 'no-site' ? h('a.btn.btn--sm', { href: '#/analitica/conexion' }, 'Ir a Conexión') : retry ? h('button.btn.btn--sm', { type: 'button', onclick: retry }, icon('refresh'), 'Reintentar') : null));
+  return h('div.ga-error', icon('shield'), h('div', h('strong', e.message || 'No se pudo cargar.'), d.detail && d.detail !== e.message ? h('p.muted.small', d.detail) : null, ['not-connected', 'no-property', 'no-site', 'reauth', 'no-app', 'scope', 'token'].includes(d.reason) ? h('a.btn.btn--sm', { href: '#/analitica/conexion' }, 'Ir a Conexión') : retry ? h('button.btn.btn--sm', { type: 'button', onclick: retry }, icon('refresh'), 'Reintentar') : null));
 }
 /* Gráfico de líneas: periodo actual (relleno) y anterior (punteado) */
 function lineChart(cur, prev, label, fmt = num) {
@@ -168,10 +173,18 @@ const scLink = (path = '') => `https://search.google.com/search-console${path}?r
 /* ============================================================
    VISTA
    ============================================================ */
-export async function viewAnalytics(main, params) {
+export async function viewAnalytics(main, params, query) {
   if (!can('settings')) { put(main, h('div.empty.empty--big', icon('shield'), h('h2', 'Sin permiso'), h('p', 'La analítica requiere el permiso «Ajustes del sitio».'))); return; }
   const tab = params.tab === 'conexion' ? 'conexion' : 'panel';
   clearInterval(rtTimer);
+  /* Vuelta del inicio de sesión con Google (/api/google/callback → #/analitica/conexion?google=…) */
+  const q = query || {};
+  if (q.google) {
+    cache.clear();
+    if (q.google === 'ok') toast(q.faltan ? `Cuenta conectada, pero no concediste permiso para: ${q.faltan}. Vuelve a iniciar sesión y marca todas las casillas.` : 'Cuenta de Google conectada. Ahora elige tu propiedad.', q.faltan ? 'warn' : 'ok', 9000);
+    else toast(q.msg || 'No se pudo conectar con Google.', 'error', 10000);
+    try { history.replaceState(null, '', `${location.pathname}#/analitica/conexion`); } catch (e) { /* sin history */ }
+  }
   const head = h('header.vhead', h('div', h('h1', 'Analítica'), h('p.muted', 'Resumen de Google Analytics, Search Console y PageSpeed de tu sitio, al estilo de Site Kit.')), h('div.vhead__actions'));
   const tabs = h('div.tabs', [['panel', 'Panel'], ['conexion', 'Conexión y ajustes']].map(([k, l]) => h(`a.tab${k === tab ? '.is-active' : ''}`, { href: `#/analitica${k === 'panel' ? '' : `/${k}`}` }, l)));
   const body = h('div.ga');
@@ -226,14 +239,13 @@ function panelView(body, actions) {
 
 /* Lista de comprobación de la configuración (como el «Setup» de Site Kit) */
 function checklist() {
-  const A = S().analytics || {};
   const cookies = (S().cookies || {}).enabled !== false;
-  const tag = A.enabled && /^G-[A-Z0-9]{4,15}$/i.test(String(A.gaId || '').trim());
+  const tag = tagOk();
   const items = [
-    [conn.connected, 'Cuenta de Google conectada', 'Conecta una cuenta de servicio para leer tus informes.', '#/analitica/conexion'],
+    [conn.connected, 'Cuenta de Google conectada', 'Inicia sesión con Google para leer tus informes.', '#/analitica/conexion'],
     [!!conn.propertyId, 'Propiedad de Analytics elegida', 'Elige de qué propiedad GA4 se leen los datos.', '#/analitica/conexion'],
     [!!conn.scSite, 'Search Console vinculado', 'Muestra clics, impresiones y búsquedas en Google.', '#/analitica/conexion'],
-    [tag, 'Etiqueta GA4 activa en el sitio', 'Pega el ID G- y activa la conexión en Ajustes → Google Analytics.', '#/ajustes/analitica'],
+    [tag, 'Etiqueta de Google activa en el sitio', 'Se completa sola al elegir la propiedad; luego guarda y publica.', '#/analitica/conexion'],
     [cookies, 'Barra de cookies activada', 'Google Analytics solo mide a quien acepta «Estadísticas».', '#/ajustes/cookies'],
   ];
   const done = items.filter((i) => i[0]).length;
@@ -420,107 +432,207 @@ function ownStats() {
 }
 
 function setupHero() {
-  return h('section.card.ga-hero', h('div', h('span.ga-hero__badge', icon('activity'), 'Google Analytics · Search Console · PageSpeed'), h('h2', 'Conecta Google para ver tus informes aquí'),
-    h('p', 'Verás visitantes, sesiones, páginas más vistas, canales, dispositivos, países, conversiones de formularios, búsquedas en Google y velocidad, sin salir del CMS. La conexión usa una cuenta de servicio con el acceso que tú le des en Analytics y Search Console; la clave se guarda en el servidor y nunca se muestra.'),
-    h('div.row', h('a.btn.btn--primary', { href: '#/analitica/conexion' }, 'Empezar la conexión'), h('a.btn', { href: '#/ajustes/analitica' }, 'Ajustes de la etiqueta'))),
+  return h('section.card.ga-hero', h('div', h('span.ga-hero__badge', icon('activity'), 'Google Analytics · Search Console · Tag Manager · PageSpeed'), h('h2', 'Conecta Google para ver tus informes aquí'),
+    h('p', 'Igual que Site Kit: inicias sesión con tu cuenta de Google, eliges la propiedad de Analytics y listo. Verás visitantes, sesiones, páginas más vistas, canales, dispositivos, países, conversiones de formularios, búsquedas en Google y velocidad, sin salir del CMS. El acceso se guarda solo en el servidor y puedes revocarlo cuando quieras.'),
+    h('div.row', h('a.btn.btn--primary', { href: '#/analitica/conexion' }, 'Conectar con Google'), h('a.btn', { href: '#/ajustes/analitica' }, 'Ajustes de las etiquetas'))),
   h('div.ga-hero__art', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 160 120"><rect x="10" y="70" width="22" height="40" rx="4"/><rect x="42" y="50" width="22" height="60" rx="4"/><rect x="74" y="30" width="22" height="80" rx="4"/><rect x="106" y="12" width="22" height="98" rx="4"/><path d="M8 60 L52 40 L86 22 L140 6" fill="none" stroke-width="4"/></svg>' }));
 }
 
 /* ============================================================
-   CONEXIÓN Y AJUSTES
+   CONEXIÓN Y AJUSTES (inicio de sesión con Google, como Site Kit)
    ============================================================ */
+const G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+const SCOPE_LABELS = [['analytics', 'Google Analytics'], ['webmasters', 'Search Console'], ['tagmanager', 'Tag Manager']];
+const hostOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+
 function connectionView(body) {
   const step = (n, title, done, ...content) => h(`section.card.ga-step${done ? '.is-done' : ''}`, h('div.ga-step__head', h('span.ga-step__n', done ? icon('check') : String(n)), h('h2', title)), h('div.ga-step__body', ...content));
   const link = (href, t) => h('a', { href, target: '_blank', rel: 'noopener' }, t);
   const c = conn;
-
-  /* 1 · crear la cuenta de servicio */
-  const s1 = step(1, 'Crea una cuenta de servicio en Google Cloud', c.connected,
-    h('ol.ga-howto',
-      h('li', 'Entra en ', link('https://console.cloud.google.com/projectcreate', 'Google Cloud'), ' con tu cuenta de Google y crea un proyecto (por ejemplo «elemente-analitica»). Es gratis y no necesita tarjeta.'),
-      h('li', 'Activa estas APIs en el proyecto: ', link('https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com', 'Google Analytics Data API'), ', ', link('https://console.cloud.google.com/apis/library/analyticsadmin.googleapis.com', 'Google Analytics Admin API'), ' y ', link('https://console.cloud.google.com/apis/library/searchconsole.googleapis.com', 'Google Search Console API'), '.'),
-      h('li', 'Ve a ', link('https://console.cloud.google.com/iam-admin/serviceaccounts', 'IAM → Cuentas de servicio'), ', pulsa «Crear cuenta de servicio», ponle un nombre y termina (no necesita roles del proyecto).'),
-      h('li', 'Abre la cuenta creada → pestaña «Claves» → «Agregar clave» → «Crear clave nueva» → JSON. Se descargará un archivo .json.')));
-
-  /* 2 · subir la clave */
-  const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
-  const paste = h('textarea.input.input--code', { rows: 4, placeholder: '{ "type": "service_account", ... }', spellcheck: 'false', autocomplete: 'off' });
-  const send = async (raw, btn) => {
-    if (!String(raw || '').trim()) { toast('Elige el archivo .json o pega su contenido.', 'error'); return; }
+  const reload = async () => { cache.clear(); await loadConn(true); clear(body); connectionView(body); };
+  const copyBtn = (text, label = 'Copiar') => h('button.btn.btn--sm', { type: 'button', onclick: () => navigator.clipboard.writeText(text).then(() => toast('Copiado.')) }, icon('copy'), label);
+  const signIn = async (btn) => {
+    if (!app.configured) { toast('Primero completa el paso 1 (credenciales de la app de Google).', 'warn', 7000); return; }
     btn.disabled = true;
-    try { await api('/api/admin/google/connect', { method: 'POST', body: { key: String(raw) } }); paste.value = ''; cache.clear(); toast('Cuenta de servicio conectada.'); await loadConn(true); clear(body); connectionView(body); }
-    catch (e) { toast(e.message, 'error', 9000); }
-    btn.disabled = false;
+    try { const r = await api('/api/admin/google/oauth/start', { method: 'POST' }); location.href = r.url; }
+    catch (e) { toast(e.message, 'error', 9000); btn.disabled = false; }
   };
-  file.onchange = async () => { const f = file.files[0]; if (f) send(await f.text(), upBtn); file.value = ''; };
-  const upBtn = h('button.btn.btn--primary', { type: 'button', onclick: () => file.click() }, icon('upload'), c.connected ? 'Reemplazar clave (.json)' : 'Subir archivo .json');
-  const s2 = step(2, 'Sube la clave JSON', c.connected,
-    c.connected ? h('div.ga-conn', icon('key'), h('div', h('strong', c.email), h('span.muted.small', `Proyecto ${c.project || '—'} · conectado ${c.connectedAt ? new Date(c.connectedAt).toLocaleString('es-EC') : ''}${c.by ? ` por ${c.by}` : ''}`)), h('button.btn.btn--sm', { type: 'button', onclick: () => navigator.clipboard.writeText(c.email).then(() => toast('Correo copiado.')) }, icon('copy'), 'Copiar correo')) : null,
-    h('p.muted.small', 'La clave se comprueba con Google y se guarda solo en el servidor (base de datos del CMS). No se muestra de nuevo, no se incluye en las copias de migración y puedes revocarla cuando quieras en Google Cloud.'),
-    h('div.row', upBtn, file),
-    h('details.ga-paste', h('summary', 'o pega el contenido del archivo'), paste, h('button.btn.btn--sm', { type: 'button', onclick: (e) => send(paste.value, e.currentTarget) }, 'Conectar')));
+  const gBtn = (label) => h(`button.btn.ga-gbtn${app.configured ? '' : '.is-off'}`, { type: 'button', onclick: (e) => signIn(e.currentTarget) }, h('span.ga-gbtn__g', { html: G_LOGO }), label);
 
-  /* 3 · dar acceso */
-  const s3 = step(3, 'Da acceso a la cuenta de servicio', !!(c.propertyId && c.scSite),
-    c.connected ? h('p', 'Agrega este correo como usuario: ', h('code.ga-code', c.email)) : h('p.muted', 'Primero sube la clave para ver el correo de la cuenta de servicio.'),
-    h('ul.ga-howto',
-      h('li', h('strong', 'Google Analytics: '), 'Administrar → Gestión de acceso a la propiedad → «+» → Agregar usuarios → pega el correo → rol «Lector». Usa «Editor» si quieres marcar eventos clave desde aquí.'),
-      h('li', h('strong', 'Search Console: '), link('https://search.google.com/search-console/users', 'Configuración → Usuarios y permisos'), ' → Agregar usuario → pega el correo → permiso «Completo» (necesario para enviar sitemaps).')));
+  /* 1 · app de Google (una sola vez) */
+  const cid = h('input.input', { value: app.clientId || '', placeholder: '123456789-abc….apps.googleusercontent.com', autocomplete: 'off', spellcheck: 'false', 'aria-label': 'ID de cliente' });
+  const sec = h('input.input', { type: 'password', placeholder: app.configured ? '•••••••• (déjalo vacío para mantener el actual)' : 'GOCSPX-…', autocomplete: 'new-password', 'aria-label': 'Secreto del cliente' });
+  const saveApp = async (btn) => {
+    btn.disabled = true;
+    try { await api('/api/admin/google/app', { method: 'POST', body: { clientId: cid.value.trim(), clientSecret: sec.value.trim() } }); toast('Credenciales guardadas. Ahora pulsa «Iniciar sesión con Google».', 'ok', 6000); await reload(); }
+    catch (e) { toast(e.message, 'error', 9000); btn.disabled = false; }
+  };
+  const clearApp = async () => {
+    if (!(await confirmDialog('Borrar credenciales de la app', 'Se borrarán el ID de cliente y el secreto guardados en el servidor. La conexión actual dejará de renovarse hasta que vuelvas a configurarlos.', { okLabel: 'Borrar', danger: true }))) return;
+    try { await api('/api/admin/google/app', { method: 'POST', body: { clear: true } }); toast('Credenciales borradas.'); await reload(); } catch (e) { toast(e.message, 'error', 9000); }
+  };
+  const appForm = [
+    h('ol.ga-howto',
+      h('li', 'Entra en ', link('https://console.cloud.google.com/projectcreate', 'Google Cloud'), ' con la cuenta de Google que administra tu Analytics y crea un proyecto (por ejemplo «Elemente CMS»). Es gratis y no pide tarjeta.'),
+      h('li', 'Activa estas 4 APIs en el proyecto: ', link('https://console.cloud.google.com/apis/library/analyticsdata.googleapis.com', 'Analytics Data'), ', ', link('https://console.cloud.google.com/apis/library/analyticsadmin.googleapis.com', 'Analytics Admin'), ', ', link('https://console.cloud.google.com/apis/library/searchconsole.googleapis.com', 'Search Console'), ' y ', link('https://console.cloud.google.com/apis/library/tagmanager.googleapis.com', 'Tag Manager'), '.'),
+      h('li', 'En ', link('https://console.cloud.google.com/auth/overview', 'Google Auth Platform'), ' configura la pantalla de consentimiento: tipo «Externo», nombre de la app y tu correo. Luego, en «Público», pulsa «Publicar app» (En producción) para que la conexión no caduque a los 7 días.'),
+      h('li', 'En ', link('https://console.cloud.google.com/auth/clients', 'Clientes'), ' → «Crear cliente» → tipo «Aplicación web». En «URIs de redireccionamiento autorizados» pega exactamente esta dirección:',
+        h('div.ga-uri', h('code.ga-code', redirectUri), copyBtn(redirectUri)),
+        h('span.muted.small', 'Si también abres el CMS desde otro dominio (por ejemplo tu dominio definitivo), agrega esa dirección cambiando solo el dominio: https://tudominio.com/api/google/callback')),
+      h('li', 'Copia el «ID de cliente» y el «Secreto del cliente» que muestra Google y pégalos aquí:')),
+    h('div.ga-appform', h('div.field', h('label', 'ID de cliente'), cid), h('div.field', h('label', 'Secreto del cliente'), sec)),
+    h('p.muted.small', 'El secreto se guarda solo en el servidor, nunca vuelve al navegador y no se incluye en las copias de migración.'),
+    h('div.row', h('button.btn.btn--primary', { type: 'button', onclick: (e) => saveApp(e.currentTarget) }, 'Guardar credenciales'), app.configured ? h('button.btn.btn--ghost', { type: 'button', onclick: clearApp }, 'Borrar credenciales') : null),
+  ];
+  const s1 = step(1, 'Crea la app de Google (solo una vez)', app.configured,
+    app.configured
+      ? [h('div.ga-conn', icon('key'), h('div', h('strong', 'App de Google configurada'), h('span.muted.small', `ID de cliente ${String(app.clientId || '').replace(/^(.{12}).*(.{26})$/, '$1…$2')}`))),
+        h('details.ga-paste', h('summary', 'Ver los pasos o cambiar las credenciales'), ...appForm)]
+      : [h('p', 'Google solo entrega tus datos a una app autorizada por ti. Site Kit usa una app que Google aprobó solo para WordPress; aquí creas la tuya en 5 minutos y nunca más tendrás que repetirlo.'), ...appForm]);
 
-  /* 4 · elegir propiedad y sitio */
-  const pick = h('div', c.connected ? loading('Buscando tus propiedades y sitios…') : h('p.muted', 'Disponible al conectar la cuenta de servicio.'));
-  const s4 = step(4, 'Elige la propiedad de Analytics y el sitio de Search Console', !!(c.propertyId && c.scSite), pick);
-  if (c.connected) fillPick(pick);
+  /* 2 · iniciar sesión */
+  const missing = c.connected && c.mode === 'oauth' ? SCOPE_LABELS.filter(([k]) => !String(c.scopes || '').includes(k)).map(([, l]) => l) : [];
+  const when = c.connectedAt ? new Date(c.connectedAt).toLocaleString('es-EC') : '';
+  const s2 = step(2, 'Inicia sesión con Google', c.connected,
+    !c.connected ? [h('p', 'Se abrirá la pantalla de Google: elige la cuenta que administra Analytics y Search Console y marca todas las casillas de permisos. Volverás aquí automáticamente.'),
+      h('p.muted.small', 'Si Google avisa «Google no verificó esta app», es normal: la app es tuya. Pulsa «Configuración avanzada» → «Ir a …» para continuar.'),
+      h('div.row', gBtn('Iniciar sesión con Google'))]
+      : c.mode === 'oauth' ? [h('div.ga-conn', icon('check'), h('div', h('strong', c.email || 'Cuenta de Google'), h('span.muted.small', `Conectado con tu cuenta de Google${when ? ` · ${when}` : ''}${c.by ? ` por ${c.by}` : ''}`)), gBtn('Cambiar de cuenta')),
+        missing.length ? h('p.ga-warn', `No concediste permiso para: ${missing.join(', ')}. Pulsa «Cambiar de cuenta», elige la misma cuenta y marca todas las casillas.`) : null]
+      : [h('div.ga-conn', icon('key'), h('div', h('strong', c.email), h('span.muted.small', `Cuenta de servicio (método alternativo)${c.project ? ` · proyecto ${c.project}` : ''}${when ? ` · ${when}` : ''}`))),
+        h('p.muted.small', 'Puedes pasar al inicio de sesión con Google cuando quieras: no hace falta agregar ningún correo en Analytics ni en Search Console.'),
+        h('div.row', gBtn('Usar inicio de sesión con Google'))]);
 
-  /* 5 · etiqueta del sitio */
-  const tag = h('div', h('p.muted', 'Comprueba que el sitio envía datos a la misma propiedad.'));
-  const s5 = step(5, 'Etiqueta de Google Analytics en el sitio', tagOk(), tag);
+  /* 3 · propiedad y sitio */
+  const pick = h('div', c.connected ? loading('Buscando tus propiedades y sitios…') : h('p.muted', 'Disponible al iniciar sesión con Google.'));
+  const s3 = step(3, 'Elige tu propiedad de Analytics y tu sitio de Search Console', !!c.propertyId, pick);
+  if (c.connected) fillPick(pick, reload);
+
+  /* 4 · etiquetas del sitio */
+  const tag = h('div', h('p.muted', 'Disponible al elegir la propiedad.'));
+  const s4 = step(4, 'Etiquetas en tu sitio: Google Analytics y Tag Manager', tagOk(), tag);
   if (c.connected && c.propertyId) fillTag(tag);
 
-  put(body, h('div.ga-steps', s1, s2, s3, s4, s5),
-    c.connected ? h('section.card.ga-danger', h('div', h('h2', 'Desconectar Google'), h('p.muted.small', 'Borra la clave y la configuración del servidor. La etiqueta del sitio (ID G-) sigue funcionando; se gestiona en Ajustes → Google Analytics.')),
-      h('button.btn.btn--danger', { type: 'button', onclick: async () => { if (!(await confirmDialog('Desconectar Google', 'Se borrará la clave de la cuenta de servicio de este servidor. El panel dejará de mostrar datos de Google hasta que vuelvas a conectarla.', { okLabel: 'Desconectar', danger: true }))) return; await api('/api/admin/google/disconnect', { method: 'POST' }); cache.clear(); toast('Google desconectado.'); await loadConn(true); clear(body); connectionView(body); } }, 'Desconectar')) : null);
-}
-function tagOk() { const A = S().analytics || {}; return !!(A.enabled && /^G-[A-Z0-9]{4,15}$/i.test(String(A.gaId || '').trim())); }
+  /* alternativa: cuenta de servicio */
+  const file = h('input', { type: 'file', accept: 'application/json,.json', hidden: true });
+  const paste = h('textarea.input.input--code', { rows: 4, placeholder: '{ "type": "service_account", ... }', spellcheck: 'false', autocomplete: 'off' });
+  const sendKey = async (raw, btn) => {
+    if (!String(raw || '').trim()) { toast('Elige el archivo .json o pega su contenido.', 'error'); return; }
+    btn.disabled = true;
+    try { await api('/api/admin/google/connect', { method: 'POST', body: { key: String(raw) } }); paste.value = ''; toast('Cuenta de servicio conectada.'); await reload(); }
+    catch (e) { toast(e.message, 'error', 9000); btn.disabled = false; }
+  };
+  const upBtn = h('button.btn', { type: 'button', onclick: () => file.click() }, icon('upload'), 'Subir clave .json');
+  file.onchange = async () => { const f = file.files[0]; if (f) sendKey(await f.text(), upBtn); file.value = ''; };
+  const alt = h('details.card.ga-alt', h('summary', h('strong', 'Método alternativo: cuenta de servicio'), h('span.muted.small', 'Solo para usuarios avanzados. Reemplaza el inicio de sesión.')),
+    h('ol.ga-howto',
+      h('li', 'En Google Cloud → ', link('https://console.cloud.google.com/iam-admin/serviceaccounts', 'Cuentas de servicio'), ' crea una cuenta y descarga una clave JSON.'),
+      h('li', 'Agrega el correo de la cuenta de servicio como usuario en Analytics (Gestión de acceso a la propiedad, rol «Lector») y en Search Console (Usuarios y permisos).'),
+      h('li', 'Sube aquí la clave. Si Analytics responde «Este correo electrónico no coincide con ninguna cuenta de Google», usa el inicio de sesión con Google (paso 2): no necesita agregar ningún correo.')),
+    h('div.row', upBtn, file),
+    h('details.ga-paste', h('summary', 'o pega el contenido del archivo'), paste, h('button.btn.btn--sm', { type: 'button', onclick: (e) => sendKey(paste.value, e.currentTarget) }, 'Conectar')));
 
-async function fillPick(box) {
+  const ready = c.connected && c.propertyId;
+  put(body,
+    ready ? h('div.ga-ready', icon('check'), h('div', h('strong', 'Google está conectado'), h('span.muted.small', `${c.propertyName || 'Propiedad'} (${c.propertyId})${c.scSite ? ` · ${c.scSite}` : ''}`)), h('a.btn.btn--primary', { href: '#/analitica' }, 'Ver el panel')) : null,
+    h('div.ga-steps', s1, s2, s3, s4), alt,
+    c.connected ? h('section.card.ga-danger', h('div', h('h2', 'Desconectar Google'), h('p.muted.small', c.mode === 'oauth' ? 'Revoca el acceso de este CMS en tu cuenta de Google y borra la conexión del servidor. Las credenciales de la app y las etiquetas del sitio (G- y GTM-) se mantienen.' : 'Borra la clave de la cuenta de servicio del servidor. Las etiquetas del sitio (G- y GTM-) siguen funcionando.')),
+      h('button.btn.btn--danger', { type: 'button', onclick: async () => { if (!(await confirmDialog('Desconectar Google', 'El panel dejará de mostrar datos de Google hasta que vuelvas a conectarlo.', { okLabel: 'Desconectar', danger: true }))) return; try { await api('/api/admin/google/disconnect', { method: 'POST' }); toast('Google desconectado.'); await reload(); } catch (e) { toast(e.message, 'error', 9000); } } }, 'Desconectar')) : null);
+}
+function tagOk() { const A = S().analytics || {}; return !!(A.enabled && (/^G-[A-Z0-9]{4,15}$/i.test(String(A.gaId || '').trim()) || /^GTM-[A-Z0-9]{4,12}$/i.test(String(A.gtmId || '').trim()))); }
+function setAnalytics(patch) { const st = state.draft.settings; st.analytics = { ...(st.analytics || {}), ...patch }; changed(); }
+
+async function fillPick(box, reload) {
   const [acc, sites] = await Promise.allSettled([gq('ga.accounts'), gq('sc.sites')]);
   const props = [];
   if (acc.status === 'fulfilled') (acc.value.accountSummaries || []).forEach((a) => (a.propertySummaries || []).forEach((p) => props.push({ id: String(p.property || '').split('/')[1], name: p.displayName, account: a.displayName })));
   const siteList = sites.status === 'fulfilled' ? (sites.value.siteEntry || []).filter((s) => s.permissionLevel !== 'siteUnverifiedUser') : [];
-  const pSel = h('select.input', h('option', { value: '' }, props.length ? 'Elige una propiedad…' : 'Sin propiedades visibles'), props.map((p) => h('option', { value: p.id, selected: p.id === conn.propertyId }, `${p.name} · ${p.account} (${p.id})`)));
-  const pMan = h('input.input', { placeholder: 'o escribe el ID numérico de la propiedad', value: props.some((p) => p.id === conn.propertyId) ? '' : conn.propertyId || '', inputmode: 'numeric' });
-  const host = (() => { try { return new URL(siteBase()).hostname.replace(/^www\./, ''); } catch (e) { return ''; } })();
-  const sSel = h('select.input', h('option', { value: '' }, siteList.length ? 'Elige un sitio…' : 'Sin sitios visibles'), siteList.map((s) => h('option', { value: s.siteUrl, selected: s.siteUrl === conn.scSite || (!conn.scSite && host && s.siteUrl.includes(host)) }, `${s.siteUrl}${s.permissionLevel ? ` · ${{ siteOwner: 'propietario', siteFullUser: 'completo', siteRestrictedUser: 'restringido' }[s.permissionLevel] || s.permissionLevel}` : ''}`)));
-  const sMan = h('input.input', { placeholder: 'o escribe https://tudominio.com/ o sc-domain:tudominio.com', value: siteList.some((s) => s.siteUrl === conn.scSite) ? '' : conn.scSite || '' });
+  const host = hostOf(siteBase());
+  const base = host.split('.')[0];
+  /* Selección automática: la propiedad actual, la única disponible o la que se llama como el dominio */
+  const auto = conn.propertyId || (props.length === 1 ? props[0].id : ((props.find((p) => host && String(p.name || '').toLowerCase().includes(host)) || props.find((p) => base && base.length > 3 && String(p.name || '').toLowerCase().includes(base)) || {}).id || ''));
+  const autoSite = conn.scSite || ((siteList.find((s) => host && (s.siteUrl.includes(`//${host}`) || s.siteUrl.includes(`//www.${host}`) || s.siteUrl === `sc-domain:${host}`)) || (siteList.length === 1 ? siteList[0] : {})).siteUrl || '');
+  const pSel = h('select.input', h('option', { value: '' }, props.length ? 'Elige una propiedad…' : 'Sin propiedades visibles'), props.map((p) => h('option', { value: p.id, selected: p.id === auto }, `${p.name} · ${p.account} · N.º ${p.id}`)));
+  const pMan = h('input.input', { placeholder: 'o escribe el número de propiedad (p. ej. 412345678)', value: props.some((p) => p.id === conn.propertyId) ? '' : conn.propertyId || '', inputmode: 'numeric', 'aria-label': 'Número de propiedad' });
+  const sSel = h('select.input', h('option', { value: '' }, siteList.length ? 'Elige un sitio…' : 'Sin sitios visibles'), siteList.map((s) => h('option', { value: s.siteUrl, selected: s.siteUrl === autoSite }, `${s.siteUrl}${s.permissionLevel ? ` · ${{ siteOwner: 'propietario', siteFullUser: 'completo', siteRestrictedUser: 'restringido' }[s.permissionLevel] || s.permissionLevel}` : ''}`)));
+  const sMan = h('input.input', { placeholder: 'o escribe https://tudominio.com/ o sc-domain:tudominio.com', value: siteList.some((s) => s.siteUrl === conn.scSite) ? '' : conn.scSite || '', 'aria-label': 'Sitio de Search Console' });
+  const oauth = conn.mode === 'oauth';
   const save = async (btn) => {
-    const pid = pMan.value.trim() || pSel.value;
+    const pid = pMan.value.trim().replace(/^properties\//, '') || pSel.value;
+    if (!pid) { toast('Elige una propiedad o escribe su número.', 'error'); return; }
     const p = props.find((x) => x.id === pid) || {};
     btn.disabled = true;
-    try { await api('/api/admin/google/connect', { method: 'POST', body: { propertyId: pid, propertyName: p.name || '', account: p.account || '', scSite: sMan.value.trim() || sSel.value } }); cache.clear(); toast('Conexión guardada.'); await loadConn(true); location.hash = '#/analitica'; }
-    catch (e) { toast(e.message, 'error', 9000); btn.disabled = false; }
+    try {
+      await api('/api/admin/google/connect', { method: 'POST', body: { propertyId: pid, propertyName: p.name || '', account: p.account || '', scSite: sMan.value.trim() || sSel.value } });
+      cache.clear();
+      await loadConn(true);
+      /* Igual que Site Kit: si el sitio aún no tiene ID de medición, se completa solo con el flujo web de la propiedad */
+      let applied = '';
+      const A = S().analytics || {};
+      if (!String(A.gaId || '').trim()) {
+        try {
+          const streams = ((await gq('ga.streams')).dataStreams || []).filter((s) => s.webStreamData);
+          const best = streams.find((s) => host && String(s.webStreamData.defaultUri || '').includes(host)) || streams[0];
+          if (best) { applied = best.webStreamData.measurementId; setAnalytics({ enabled: true, gaId: applied }); }
+        } catch (e) { /* se puede elegir a mano en el paso 4 */ }
+      }
+      toast(applied ? `Conexión guardada. Se completó el ID ${applied} en Ajustes: pulsa «Guardar» y «Publicar» para activarlo en el sitio.` : 'Conexión guardada.', 'ok', applied ? 9000 : 4000);
+      await reload();
+    } catch (e) { toast(e.message, 'error', 9000); btn.disabled = false; }
   };
-  put(clear(box), 
-    acc.status === 'rejected' ? h('p.ga-warn', `Analytics: ${acc.reason.message}`) : !props.length ? h('p.ga-warn', 'La cuenta de servicio aún no ve ninguna propiedad. Revisa el paso 3 (puede tardar unos minutos) o escribe el ID de la propiedad.') : null,
-    h('div.field', h('label', 'Propiedad de Google Analytics 4'), pSel, pMan),
-    sites.status === 'rejected' ? h('p.ga-warn', `Search Console: ${sites.reason.message}`) : !siteList.length ? h('p.ga-warn', 'La cuenta de servicio aún no ve ningún sitio de Search Console. Revisa el paso 3 o escríbelo a mano (opcional).') : null,
+  put(clear(box),
+    acc.status === 'rejected' ? h('p.ga-warn', `Analytics: ${acc.reason.message}`) : !props.length ? h('p.ga-warn', oauth ? 'Esta cuenta de Google no tiene propiedades de Google Analytics 4. Crea una en analytics.google.com, inicia sesión con otra cuenta o escribe el número de propiedad.' : 'La cuenta de servicio aún no ve ninguna propiedad. Revisa que su correo esté agregado en Analytics o escribe el número de propiedad.') : null,
+    h('div.field', h('label', 'Propiedad de Google Analytics 4'), pSel, pMan, h('span.muted.small', 'El número está en Analytics → Administrar → Detalles de la propiedad.')),
+    sites.status === 'rejected' ? h('p.ga-warn', `Search Console: ${sites.reason.message}`) : !siteList.length ? h('p.ga-warn', oauth ? 'Esta cuenta no tiene sitios verificados en Search Console. Puedes agregarlo en search.google.com/search-console o dejarlo vacío (es opcional).' : 'La cuenta de servicio aún no ve ningún sitio de Search Console. Escríbelo a mano o déjalo vacío (opcional).') : null,
     h('div.field', h('label', 'Sitio de Search Console (opcional)'), sSel, sMan),
-    h('div.row', h('button.btn.btn--primary', { type: 'button', onclick: (e) => save(e.currentTarget) }, 'Guardar y ver el panel'), h('button.btn', { type: 'button', onclick: () => { put(clear(box), loading('Buscando…')); fillPick(box); } }, icon('refresh'), 'Buscar de nuevo')));
+    h('div.row', h('button.btn.btn--primary', { type: 'button', onclick: (e) => save(e.currentTarget) }, conn.propertyId ? 'Guardar cambios' : 'Guardar y continuar'), h('button.btn', { type: 'button', onclick: () => { put(clear(box), loading('Buscando…')); fillPick(box, reload); } }, icon('refresh'), 'Buscar de nuevo')));
 }
 
 async function fillTag(box) {
   const A = S().analytics || {};
   const current = String(A.gaId || '').trim().toUpperCase();
+  const gaBox = h('div', loading('Buscando el ID de medición…'));
+  const gtmBox = h('div', loading('Buscando contenedores de Tag Manager…'));
+  put(clear(box),
+    h('h3.ga-sub', 'Google Analytics (ID G-)'), gaBox,
+    h('h3.ga-sub', 'Google Tag Manager (opcional)'), gtmBox,
+    h('p.muted.small', 'Las etiquetas solo se cargan cuando el visitante acepta «Estadísticas» en la barra de cookies. Otras etiquetas de Google (Ads AW-, GT-, DC-) y el seguimiento de eventos están en ', h('a', { href: '#/ajustes/analitica' }, 'Ajustes → Google Analytics y Tag Manager'), '.'));
+  fillGtm(gtmBox);
   let streams = [];
   try { streams = ((await gq('ga.streams')).dataStreams || []).filter((s) => s.webStreamData); }
-  catch (e) { put(clear(box), errorBox(e)); return; }
+  catch (e) { put(clear(gaBox), errorBox(e)); return; }
   const ids = streams.map((s) => s.webStreamData.measurementId);
   const match = current && ids.includes(current);
-  const use = (id) => { const st = state.draft.settings; st.analytics = { ...(st.analytics || {}), enabled: true, gaId: id }; changed(); toast(`ID ${id} aplicado. Guarda y publica para activarlo en el sitio.`, 'ok', 7000); clear(box); fillTag(box); };
-  put(clear(box), 
-    h('p', 'En el sitio: ', current ? h('code.ga-code', current) : h('span.muted', 'sin ID'), A.enabled ? '' : h('span.ga-pill', 'desactivada'), match && A.enabled ? h('span.ga-pill.ga-pill--ok', icon('check'), 'coincide con la propiedad') : null),
-    streams.length ? h('ul.ga-maps', streams.map((s) => h('li', h('div', h('strong', s.displayName || 'Flujo web'), h('span.muted.small', `${s.webStreamData.measurementId} · ${s.webStreamData.defaultUri || ''}`)), s.webStreamData.measurementId === current && A.enabled ? h('span.ga-pill.ga-pill--ok', 'En uso') : h('button.btn.btn--sm.btn--primary', { type: 'button', onclick: () => use(s.webStreamData.measurementId) }, 'Usar este ID')))) : h('p.ga-warn', 'Esta propiedad no tiene un flujo de datos web. Créalo en Analytics → Administrar → Flujos de datos → Web.'),
-    h('p.muted.small', 'Más opciones (eventos, texto de cookies) en ', h('a', { href: '#/ajustes/analitica' }, 'Ajustes → Google Analytics'), '.'));
+  const use = (id) => { setAnalytics({ enabled: true, gaId: id }); toast(`ID ${id} aplicado. Pulsa «Guardar» y «Publicar» para activarlo en el sitio.`, 'ok', 7000); fillTag(box); };
+  put(clear(gaBox),
+    h('p', 'En el sitio: ', current ? h('code.ga-code', current) : h('span.muted', 'sin ID'), A.enabled ? '' : h('span.ga-pill', 'desactivada'), match && A.enabled ? h('span.ga-pill.ga-pill--ok', icon('check'), 'coincide con la propiedad') : current && !match && ids.length ? h('span.ga-pill.ga-pill--err', 'no coincide con la propiedad') : null),
+    streams.length ? h('ul.ga-maps', streams.map((s) => h('li', h('div', h('strong', s.displayName || 'Flujo web'), h('span.muted.small', `${s.webStreamData.measurementId} · ${s.webStreamData.defaultUri || ''}`)), s.webStreamData.measurementId === current && A.enabled ? h('span.ga-pill.ga-pill--ok', 'En uso') : h('button.btn.btn--sm.btn--primary', { type: 'button', onclick: () => use(s.webStreamData.measurementId) }, 'Usar este ID')))) : h('p.ga-warn', 'Esta propiedad no tiene un flujo de datos web. Créalo en Analytics → Administrar → Flujos de datos → Web.'));
+}
+
+async function fillGtm(box) {
+  const A = S().analytics || {};
+  const cur = String(A.gtmId || '').trim().toUpperCase();
+  const man = h('input.input', { placeholder: 'GTM-XXXXXXX', value: '', 'aria-label': 'ID de contenedor de Tag Manager', autocapitalize: 'characters' });
+  const use = (id) => {
+    id = String(id || '').trim().toUpperCase();
+    if (!/^GTM-[A-Z0-9]{4,12}$/.test(id)) { toast('Escribe un ID de contenedor válido (GTM-XXXXXXX).', 'error'); return; }
+    setAnalytics({ enabled: true, gtmId: id }); toast(`Contenedor ${id} aplicado. Pulsa «Guardar» y «Publicar» para activarlo.`, 'ok', 7000); fillGtm(box);
+  };
+  const quit = () => { setAnalytics({ gtmId: '' }); toast('Contenedor quitado. Guarda y publica para aplicarlo.', 'ok', 6000); fillGtm(box); };
+  const manual = h('div.row.ga-man', man, h('button.btn.btn--sm', { type: 'button', onclick: () => use(man.value) }, 'Usar'));
+  let list = null; let err = null;
+  try {
+    const accounts = ((await gq('gtm.accounts')).account || []).slice(0, 10);
+    const all = await Promise.all(accounts.map((a) => gq('gtm.containers', { accountId: a.accountId }).then((r) => (r.container || []).filter((x) => (x.usageContext || []).includes('web')).map((x) => ({ id: x.publicId, name: x.name, account: a.name, domains: x.domainName || [] }))).catch(() => [])));
+    list = all.flat();
+  } catch (e) { err = e; }
+  put(clear(box),
+    h('p', 'En el sitio: ', cur ? h('code.ga-code', cur) : h('span.muted', 'sin contenedor'), cur && A.enabled === false ? h('span.ga-pill', 'desactivada') : null, cur ? h('button.btn.btn--sm.btn--ghost.ga-quit', { type: 'button', onclick: quit }, 'Quitar') : null),
+    err ? h('p.muted.small', err.data && err.data.reason === 'scope' ? 'No concediste el permiso de Tag Manager al iniciar sesión. Puedes volver a iniciar sesión o escribir el ID del contenedor.' : `No se pudieron leer tus contenedores (${err.message}). Puedes escribir el ID del contenedor.`)
+      : list.length ? h('ul.ga-maps', list.map((x) => h('li', h('div', h('strong', x.name), h('span.muted.small', `${x.id} · ${x.account}${x.domains.length ? ` · ${x.domains.join(', ')}` : ''}`)), x.id === cur ? h('span.ga-pill.ga-pill--ok', 'En uso') : h('button.btn.btn--sm', { type: 'button', onclick: () => use(x.id) }, 'Usar este contenedor'))))
+        : h('p.muted.small', 'No hay contenedores web en tu cuenta. Tag Manager es opcional: úsalo solo si gestionas otras etiquetas (Google Ads, píxeles, etc.) desde ', h('a', { href: 'https://tagmanager.google.com/', target: '_blank', rel: 'noopener' }, 'tagmanager.google.com'), '.'),
+    manual,
+    cur && String(A.gaId || '').trim() ? h('p.muted.small', 'Si tu contenedor ya incluye la etiqueta de Google Analytics con el mismo ID G-, borra el ID G- en Ajustes para no contar las visitas dos veces.') : null);
 }
 
 /* Tarjeta resumida para el Escritorio */

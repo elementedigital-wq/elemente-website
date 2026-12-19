@@ -423,8 +423,13 @@ function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex,
     comments: !!(S.comments || {}).enabled,
     lang: x.lang,
   };
-  const gaId = gaIdOf(S);
-  if (gaId && !opts.preview) { cfg.ga = gaId; if ((S.analytics || {}).events !== false) cfg.gaEvents = true; }
+  const gt = googleTagsOf(S);
+  if ((gt.ga || gt.gtm || gt.extra.length) && !opts.preview) {
+    if (gt.ga) cfg.ga = gt.ga;
+    if (gt.gtm) cfg.gtm = gt.gtm;
+    if (gt.extra.length) cfg.gtags = gt.extra;
+    if ((S.analytics || {}).events !== false) cfg.gaEvents = true;
+  }
   if (x.lang !== 'es') cfg.i18n = Object.fromEntries(UI_JS.filter((k) => t(k) !== k).map((k) => [k, t(k)]));
   const indexable = seo.indexing !== false && !noindex && !M.noindex && !opts.preview;
   const robots = indexable ? `${M.nofollow ? 'index,nofollow' : 'index,follow'},max-image-preview:large,max-snippet:-1,max-video-preview:-1` : `noindex${M.nofollow ? ',nofollow' : ''}`;
@@ -1829,11 +1834,20 @@ function projectsSection(x, s, i) {
 </section>`;
 }
 
-/* Google Analytics 4: ID de medición válido (G-XXXXXXXXXX) y conexión activada en Ajustes → Google Analytics */
+/* Google Analytics 4: ID de medición válido (G-XXXXXXXXXX) y etiquetas activadas en Ajustes → Google Analytics */
 export function gaIdOf(S) {
   const A = (S && S.analytics) || {};
   const id = String(A.gaId || '').trim().toUpperCase();
   return A.enabled && /^G-[A-Z0-9]{4,15}$/.test(id) ? id : '';
+}
+/* Todas las etiquetas de Google: GA4, contenedor de Tag Manager y etiquetas extra (AW-, GT-, DC-, G-) */
+export function googleTagsOf(S) {
+  const A = (S && S.analytics) || {};
+  if (!A.enabled) return { ga: '', gtm: '', extra: [] };
+  const ga = gaIdOf(S);
+  const gtm = String(A.gtmId || '').trim().toUpperCase();
+  const extra = [...new Set(String(A.tagIds || '').toUpperCase().split(/[\s,;]+/).filter((x) => /^(G|AW|GT|DC)-[A-Z0-9-]{4,20}$/.test(x) && x !== ga))].slice(0, 6);
+  return { ga, gtm: /^GTM-[A-Z0-9]{4,12}$/.test(gtm) ? gtm : '', extra };
 }
 
 /* Barra de cookies: consentimiento para estadísticas y contenido externo */
@@ -1847,7 +1861,7 @@ function cookieBar(x) {
     <p class="cookies__text">${esc(K.text)} ${K.policyHref ? `<a href="${link(x.r, K.policyHref)}">${esc(K.policyLabel)}</a>` : ''}</p>
     <div class="cookies__prefs" data-cookie-prefs hidden>
       ${row('necessary', K.necessaryTitle, K.necessaryText, true)}
-      ${row('analytics', K.analyticsTitle, gaIdOf(x.S) && K.analyticsTextGa ? K.analyticsTextGa : K.analyticsText)}
+      ${row('analytics', K.analyticsTitle, (({ ga, gtm, extra }) => ga || gtm || extra.length)(googleTagsOf(x.S)) && K.analyticsTextGa ? K.analyticsTextGa : K.analyticsText)}
       ${row('media', K.mediaTitle, K.mediaText)}
     </div>
     <div class="cookies__actions">
