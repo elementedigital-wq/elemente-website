@@ -194,5 +194,127 @@ export function upgradeContent(content, defaults) {
     I.manual = I.manual && typeof I.manual === 'object' ? I.manual : {};
     c.meta.rev = 14;
   }
+  if (Number(c.meta.rev) < 15) {
+    /* rev 15: SEO de todas las páginas (frase clave, títulos, descripciones), textos ampliados con enlaces
+       y entradas optimizadas. Solo cambia lo que sigue igual al texto original: respeta lo editado a mano. */
+    const D = defaults || {};
+    for (const [path, old] of SEO15_SET) {
+      const cur = getAt(c, path);
+      const next = getAt(D, path);
+      const same = old === null ? !cur.ok || cur.value === undefined || cur.value === '' : cur.ok && cur.value === old;
+      if (same && next.ok && typeof next.value === 'string' && walkPath(c, path)) setAt(c, path, next.value);
+    }
+    for (const path of SEO15_MORE) {
+      const t = getAt(c, path);
+      const d = getAt(D, path);
+      if (t.ok && t.value && d.ok && d.value && !(Array.isArray(t.value.more) && t.value.more.length) && Array.isArray(d.value.more)) t.value.more = JSON.parse(JSON.stringify(d.value.more));
+    }
+    const secs = ((c.home = c.home || {}).sections = c.home.sections || []);
+    const homeText = ((D.home || {}).sections || []).find((x) => x && x.id === 'desarrollo-web');
+    if (homeText && !secs.some((x) => x && x.id === 'desarrollo-web')) {
+      const k = secs.findIndex((x) => x && x.type === 'faq');
+      secs.splice(k >= 0 ? k : secs.length, 0, JSON.parse(JSON.stringify(homeText)));
+    }
+    c.seo = c.seo && typeof c.seo === 'object' ? c.seo : {};
+    const pages = (c.seo.pages = c.seo.pages && typeof c.seo.pages === 'object' ? c.seo.pages : {});
+    for (const [route, meta] of Object.entries(((D.seo || {}).pages) || {})) {
+      const cur = pages[route];
+      if (!cur || !String(cur.focus || '').trim()) pages[route] = { ...JSON.parse(JSON.stringify(meta)), ...(cur || {}), focus: meta.focus, related: (cur && cur.related && cur.related.length ? cur.related : meta.related) || [] };
+    }
+    const I = (c.i18n = c.i18n && typeof c.i18n === 'object' ? c.i18n : {});
+    I.en = I.en && typeof I.en === 'object' ? I.en : {};
+    for (const [k, v] of Object.entries(((D.i18n || {}).en) || {})) if (!(k in I.en)) I.en[k] = v;
+    c.meta.rev = 15;
+  }
   return c;
 }
+
+/* Rutas tipo «services[slug=crm].lead», «home.sections[id=inicio].text» o «a.b[2]» */
+function walkPath(o, path) {
+  const toks = String(path).split('.');
+  let cur = o;
+  for (let n = 0; n < toks.length; n++) {
+    const m = toks[n].match(/^(\w+)(?:\[(.+?)\])?$/);
+    if (!m || !cur || typeof cur !== 'object') return null;
+    const last = n === toks.length - 1;
+    if (last && m[2] === undefined) return { parent: cur, key: m[1] };
+    cur = cur[m[1]];
+    if (m[2] !== undefined) {
+      if (!Array.isArray(cur)) return null;
+      const eq = m[2].indexOf('=');
+      const idx = eq > 0 ? cur.findIndex((it) => it && String(it[m[2].slice(0, eq)]) === m[2].slice(eq + 1)) : Number(m[2]);
+      if (idx < 0 || idx >= cur.length) return null;
+      if (last) return { parent: cur, key: idx };
+      cur = cur[idx];
+    }
+  }
+  return { parent: { v: cur }, key: 'v' };
+}
+function getAt(o, path) {
+  const w = walkPath(o, path);
+  return w && w.parent && w.key in w.parent ? { ok: true, value: w.parent[w.key] } : { ok: false };
+}
+function setAt(o, path, value) {
+  const w = walkPath(o, path);
+  if (w && w.parent) w.parent[w.key] = value;
+}
+
+/* rev 15: textos originales (antes del SEO) que se reemplazan solo si no se editaron */
+const SEO15_SET = [
+  ["home.sections[id=inicio].text", "Diseñamos y desarrollamos soluciones web a la medida de tu negocio: rápidas, fáciles de administrar y pensadas para convertir visitas en clientes."],
+  ["home.sections[id=soluciones].text", "Siete soluciones para vender más, atender mejor y ordenar tu negocio. Cotiza la tuya en 2 minutos o pregúntanos cuál te conviene."],
+  ["home.sections[id=universo-3d].text", "Diseño, código y datos trabajando juntos: sitios, tiendas y sistemas conectados en un mismo universo digital que vende por ti."],
+  ["home.sections[id=enfoque].text", "No hacemos sitios para que se vean bonitos y se olviden. Diseñamos cada página, tienda o sistema para atraer clientes, facilitar la compra y ahorrarte horas de trabajo. Y tú mantienes el control: editas tus contenidos, ves tus resultados y creces con nosotros."],
+  ["home.sections[id=datos].text", "Usamos mapas de calor, grabaciones de sesión y analítica para saber qué leen, dónde hacen clic y qué los detiene. Así cada mensaje y cada botón quedan en el lugar correcto."],
+  ["home.sections[id=preguntas].items[0].a", "Depende del alcance. En nuestro cotizador eliges lo que necesitas y en 2 minutos recibes la cotización detallada en tu correo. Si prefieres, escríbenos por WhatsApp y te orientamos."],
+  ["home.sections[id=preguntas].items[4].a", "Trabajamos por etapas: un anticipo para iniciar y el saldo contra entrega. En proyectos grandes dividimos los pagos por módulos."],
+  ["home.sections[id=preguntas].items[3].a", "Te ayudamos a contratarlos o usamos los que ya tienes. Nuestros planes de mantenimiento incluyen hosting, SSL, copias de seguridad y actualizaciones."],
+  ["pages.servicios.lead", "Desde tu primera página hasta el sistema que ordena toda tu empresa: diseñamos, desarrollamos y te acompañamos."],
+  ["services[slug=sitios-web].lead", "Diseñamos sitios web rápidos, modernos y fáciles de administrar que presentan tu empresa con claridad y generan solicitudes de clientes."],
+  ["services[slug=crm].lead", "Desarrollamos un CRM adaptado a tu forma de vender: embudo de ventas, cotizaciones, seguimiento y reportes, sin pagar por funciones que no usas."],
+  ["pages.cotizador.lead", "Elige lo que necesitas, responde unas preguntas rápidas y te enviamos la cotización detallada directo a tu correo."],
+  ["pages.cotizador.contactLead", "Revisaremos tus respuestas y te llegará al correo el detalle de la inversión, los tiempos y los próximos pasos."],
+  ["pages.contacto.lead", "Escríbenos y te orientamos sin costo. Si ya sabes lo que necesitas, cotiza en línea en 2 minutos."],
+  ["pages.metodologia.lead", "Un proceso claro de seis etapas, con avances semanales y precio cerrado por etapas."],
+  ["pages.nosotros.lead", "Somos un estudio ecuatoriano que diseña y desarrolla sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps para empresas que quieren crecer."],
+  ["pages.privacidad.lead", "Información preliminar sobre el tratamiento de datos para solicitudes de contacto."],
+  ["pages.universo.lead", "Exploraciones creativas originales para visualizar posibles soluciones en identidad, packaging, retail, web y espacios de marca."],
+  ["pages.portafolio.lead", "Casos de identidad, packaging, retail, digital y espacios de marca: del desafío a la solución."],
+  ["explorations[slug=sistema-de-identidad].desc", "Exploración de arquitectura gráfica, aplicaciones editoriales y lenguaje de marca consistente."],
+  ["explorations[slug=packaging-en-contexto].desc", "Investigación visual de envases, jerarquía en anaquel y estructuras listas para evaluar técnicamente."],
+  ["explorations[slug=retail-que-conecta].desc", "Propuesta conceptual de exhibición y organización visual de productos dentro de espacios comerciales."],
+  ["explorations[slug=experiencia-digital].desc", "Exploración de una interfaz web con narrativa editorial, navegación accesible y foco en conversión."],
+  ["explorations[slug=espacios-de-marca].desc", "Conceptualización de una experiencia visual de exhibición con identidad y aplicaciones espaciales."],
+  ["microsites[slug=packaging-studio].desc", "Un recorrido por las capacidades de Elemente en diseño gráfico y estructural de empaques, preprensa y visualización 3D."],
+  ["microsites[slug=packaging-studio].intro[0]", "Integramos diferenciación visual, comunicación comercial y criterios técnicos de producción para desarrollar empaques coherentes con el producto."],
+  ["microsites[slug=packaging-studio].intro[1]", "Empaques pensados para destacar, informar y pasar del concepto a la producción."],
+  ["microsites[slug=retail-lab].desc", "Shopper marketing, exhibidores, material POP y espacios comerciales diseñados para comunicar con intención."],
+  ["microsites[slug=retail-lab].intro[0]", "Transformamos espacios comerciales en experiencias visuales que mejoran la presentación, visibilidad y comunicación de marcas y productos."],
+  ["microsites[slug=retail-lab].intro[1]", "Soluciones visuales para convertir el punto de venta en un contacto de marca coherente y atractivo."],
+  ["microsites[slug=brand-spaces].desc", "Diseño conceptual de stands, escenografías y experiencias visuales para entornos corporativos y de exhibición."],
+  ["microsites[slug=brand-spaces].intro[0]", "Conceptualizamos y diseñamos entornos visuales para ferias, congresos, exposiciones y experiencias corporativas; sin gestión operativa del evento."],
+  ["microsites[slug=brand-spaces].intro[1]", "Presencia de marca coherente en escenarios, soportes y espacios de exhibición."],
+  ["pages.insights.lead", "Reflexiones sobre estrategia, diseño visual, empaques, tecnología y experiencias en el punto de venta."],
+  ["articles[slug=estrategia-antes-de-estetica].intro", "Antes de elegir una tipografía o un color, conviene definir qué desafío empresarial debe resolver la comunicación."],
+  ["articles[slug=packaging-entre-diseno-y-produccion].intro", "Un empaque no se resuelve solamente en pantalla. Debe comunicar en el anaquel y responder a las características de su fabricación."],
+  ["articles[slug=shopper-marketing-visual].intro", "En un punto de venta, la comunicación visual convive con cientos de estímulos y necesita transmitir su mensaje con claridad."],
+  ["articles[slug=del-prototipo-al-mvp].intro", "Un prototipo ayuda a evaluar recorridos y jerarquías. Un MVP permite probar una parte funcional del producto con usuarios. Son entregables distintos y deben responder a preguntas distintas."],
+  ["articles[slug=ia-con-direccion-de-arte].intro", "Generar una imagen es solo una parte de la producción visual. Una marca necesita intención, consistencia, legibilidad y control sobre las aplicaciones finales."],
+  ["articles[slug=visualizacion-3d-para-decidir].intro", "Un render puede ayudar a comparar materiales, acabados y jerarquías visuales antes de producir una pieza física. Su utilidad depende de las preguntas que se quieren resolver."],
+  ["projects[slug=aurora-identidad].subtitle", "Sistema de identidad para una marca de bienestar"],
+  ["projects[slug=aurora-identidad].blocks[0].caption", "Aplicaciones editoriales del sistema."],
+  ["projects[slug=linea-botanica-packaging].summary", "Diseño estructural, sistema gráfico y visualización 3D de una línea de cuidado personal pensada para destacar en anaquel."],
+  ["projects[slug=linea-botanica-packaging].blocks[2].caption", "Simulación en punto de venta."],
+  ["projects[slug=portal-horizonte-digital].subtitle", "Experiencia web y producto digital"],
+  ["projects[slug=portal-horizonte-digital].blocks[0].caption", "La pantalla se endereza al hacer scroll."],
+  ["services[slug=sitios-web].imageAlt", null],
+  ["services[slug=landing-pages].imageAlt", null],
+  ["services[slug=crm].imageAlt", null],
+  ["services[slug=erp].imageAlt", null],
+  ["services[slug=web-apps].imageAlt", null],
+  ["pages.servicios.imageAlt", "Interfaces digitales con luz turquesa"],
+  ["pages.nosotros.imageAlt", "Universo Elemente: exploración visual"],
+  ["pages.metodologia.imageAlt", "Plano y volumen: exploración visual del proceso"],
+];
+/* rev 15: objetos que reciben el texto ampliado (more) si aún no tienen uno */
+const SEO15_MORE = ["pages.servicios", "services[slug=sitios-web]", "services[slug=tiendas-en-linea]", "services[slug=catalogos-digitales]", "services[slug=landing-pages]", "services[slug=crm]", "services[slug=erp]", "services[slug=web-apps]", "pages.cotizador", "pages.contacto", "pages.metodologia", "pages.nosotros", "pages.universo", "pages.portafolio", "explorations[slug=sistema-de-identidad]", "explorations[slug=packaging-en-contexto]", "explorations[slug=retail-que-conecta]", "explorations[slug=experiencia-digital]", "explorations[slug=espacios-de-marca]", "microsites[slug=packaging-studio]", "microsites[slug=retail-lab]", "microsites[slug=brand-spaces]", "pages.insights", "articles[slug=estrategia-antes-de-estetica]", "articles[slug=packaging-entre-diseno-y-produccion]", "articles[slug=shopper-marketing-visual]", "articles[slug=del-prototipo-al-mvp]", "articles[slug=ia-con-direccion-de-arte]", "articles[slug=visualizacion-3d-para-decidir]", "projects[slug=aurora-identidad]", "projects[slug=linea-botanica-packaging]", "projects[slug=portal-horizonte-digital]"];
