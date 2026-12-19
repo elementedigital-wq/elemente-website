@@ -4,6 +4,7 @@ import { renderFields, renderGroups, mediaPicker, uploadFiles, dropzone, thumbUr
 import { createPreview } from './preview.js';
 import { SECTION_DEFS, COLLECTIONS, PAGES, SETTINGS, COLOR_FIELDS, PALETTES, EFFECTS } from './schema.js';
 import { ICONS as SITE_ICONS, sanitizeSvg, rich, RESERVED } from '../render.js';
+import { dashCard } from './views-analytics.js';
 
 const C = () => state.draft;
 const routeOf = (r) => (typeof r === 'function' ? r(C()) : r);
@@ -55,6 +56,7 @@ export async function viewDashboard(main) {
         statsBox, topBox),
       h('div.dash__side',
         sec.length ? h('div.card.card--security', h('div.card__head', h('h2', icon('shield'), 'Seguridad')), sec.map(([t, d, href, cta]) => h('div.todo', h('div', h('strong', t), h('p.muted', d)), href ? h('button.btn.btn--sm.btn--primary', { type: 'button', onclick: () => go(href) }, cta) : null))) : h('div.card.card--ok', icon('shield'), h('div', h('strong', 'Cuenta protegida'), h('p.muted', 'Contraseña personalizada y códigos de recuperación listos.'))),
+        dashCard(),
         h('div.card', h('div.card__head', h('h2', 'Accesos rápidos')), h('div.quick', quick.map(([l, ic, href]) => h('button.quick__btn', { type: 'button', onclick: () => go(href) }, icon(ic), l)))),
         h('div.card.card--tip', h('h2', icon('sparkles'), 'Consejo'), h('p', 'En el constructor puedes hacer clic directamente sobre una sección de la vista previa para editarla. Usa Ctrl + Z para deshacer y Ctrl + S para guardar.')))));
   try {

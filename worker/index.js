@@ -11,6 +11,7 @@ import { computeQuote, missingRequired, priceText } from '../src/site/quote.js';
 import { quoteMail, quoteNotice } from './quote-mail.js';
 import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
+import { GOOGLE_KEY, publicConn, googleConnect, googleDisconnect, googleQuery } from './google.js';
 
 export { CmsStore };
 
@@ -387,6 +388,28 @@ async function adminApi(req, env, url, session) {
     if ((nm = p.match(/^\/news\/([a-f0-9]+)$/))) {
       if (m === 'PATCH') { r = await s.updateNews(nm[1], await readBody(req), who); return r.error ? fail(r.error) : json(r); }
       if (m === 'DELETE') return json(await s.deleteNews(nm[1], who));
+    }
+    return fail('Ruta no encontrada.', 404);
+  }
+  /* Analítica: conexión con Google (Analytics 4 y Search Console) mediante cuenta de servicio */
+  if (p.startsWith('/google')) {
+    if ((r = need('settings'))) return r;
+    const kv = { get: (k) => s.getKV(k), set: (k, v) => s.setKV(k, v), del: (k) => s.delKV(k) };
+    if (p === '/google' && m === 'GET') return json({ ok: true, connection: publicConn(await kv.get(GOOGLE_KEY)), siteUrl: originOf(env, url) });
+    if (p === '/google/connect' && m === 'POST') {
+      const b = await readBody(req);
+      r = await googleConnect(kv, b, who);
+      if (r.error) return fail(r.error);
+      await s.log(who, b.key ? 'Google conectado' : 'Google: propiedad o sitio actualizados', `${r.connection.email} · GA ${r.connection.propertyId || '—'} · SC ${r.connection.scSite || '—'}`);
+      return json(r);
+    }
+    if (p === '/google/disconnect' && m === 'POST') { r = await googleDisconnect(kv); await s.log(who, 'Google desconectado'); return json(r); }
+    if (p === '/google/query' && m === 'POST') {
+      const b = await readBody(req);
+      r = await googleQuery(kv, String(b.api || ''), b.body);
+      if (r.error) return json({ ok: false, error: r.error, reason: r.reason || '', detail: r.detail || '' }, r.status || 400);
+      if (/\.(create|submit)$/.test(String(b.api))) await s.log(who, `Google: ${b.api}`, JSON.stringify(b.body || {}).slice(0, 200));
+      return json(r);
     }
     return fail('Ruta no encontrada.', 404);
   }

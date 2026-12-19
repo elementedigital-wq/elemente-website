@@ -7,6 +7,7 @@ import { viewSeo } from './views-seo.js';
 import { viewI18n } from './views-i18n.js';
 import { isPhp, rebuildSite, upgradeStoredContent, buildOutdated } from './static-build.js';
 import { viewServer } from './views-server.js';
+import { viewAnalytics } from './views-analytics.js';
 import { SETTINGS } from './schema.js';
 
 const app = $('#app');
@@ -36,12 +37,15 @@ route('/seo/:tab', viewSeo);
 route('/seo/:tab/:route', viewSeo);
 route('/idiomas', viewI18n);
 route('/servidor', viewServer);
+route('/analitica', viewAnalytics);
+route('/analitica/:tab', viewAnalytics);
 route('/cotizador', viewQuote);
 route('/cotizador/:tab', viewQuote);
 route('/cotizador/:tab/:id', viewQuote);
 
 const NAV = () => [
   { label: 'Escritorio', icon: 'dashboard', href: '/escritorio' },
+  { label: 'Analítica', icon: 'activity', href: '/analitica', perm: 'settings' },
   { label: 'Constructor de inicio', icon: 'builder', href: '/constructor', perm: 'content' },
   { label: 'Páginas', icon: 'pages', href: '/paginas', perm: 'content' },
   { label: 'Portafolio', icon: 'briefcase', perm: 'content', children: [['Proyectos', '/contenido/projects'], ['Añadir proyecto', '/contenido/projects/nuevo'], ['Textos y categorías', '/paginas/portafolio'], ['Plantilla del caso', '/paginas/project']] },

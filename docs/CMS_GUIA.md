@@ -50,7 +50,8 @@ tus otras sesiones. En *Mi perfil* también puedes ver y cerrar sesiones abierta
 | **Mensajes** | Solicitudes del formulario de contacto: responder por correo o WhatsApp, archivar, exportar CSV. |
 | **Medios** | Subir imágenes (se optimizan a WebP, máx. 2400 px), editar texto alternativo, copiar ruta, eliminar. |
 | **Apariencia** | Colores (6 paletas o a medida), tipografías (incluidas o Google Fonts), tamaño/grosor de titulares, estilo y tamaño de botones, esquinas, efectos y animaciones (activar/desactivar cada uno), logo, isotipo, favicon, iconos (añadir SVG propios) y CSS personalizado. |
-| **Ajustes** | Identidad, contacto y redes, menú y cabecera, pie de página, llamada a la acción global, SEO, comentarios y formulario. |
+| **Ajustes** | Identidad, contacto y redes, menú y cabecera, pie de página, llamada a la acción global, SEO, Google Analytics, comentarios y formulario. |
+| **Analítica** | Panel resumido de Google Analytics, Search Console y PageSpeed (estilo Site Kit) y asistente de conexión. |
 | **Usuarios y permisos** | Crear usuarios, asignar roles, suspender, restablecer contraseñas y editar la matriz de permisos por rol (crear roles nuevos). |
 | **Copias y revisiones** | Descargar/importar copia JSON, restaurar revisiones, volver al diseño original. |
 | **Actividad** | Registro de accesos y acciones (publicaciones, cambios de usuarios…). |
@@ -303,6 +304,39 @@ El sitio se edita **en español** y se publica también **en inglés** en `/en/�
 - **Qué queda en español:**
   - los correos que recibe el equipo (cotizaciones, mensajes y comentarios);
   - las publicaciones del radar de noticias, que llegan de fuentes externas.
+
+## 5m. Google Analytics y panel «Analítica» (estilo Site Kit)
+**Etiqueta del sitio** (*Ajustes → Google Analytics*): pega el ID de medición `G-…`, activa la conexión,
+guarda y publica. GA4 solo se carga si el visitante acepta «Estadísticas» en la barra de cookies (modo de
+consentimiento básico). Si dejas activados los eventos, el sitio envía `generate_lead` (cotizador, formulario
+de contacto y WhatsApp) y `contact` (clics en WhatsApp, correo o teléfono).
+
+**Panel Analítica** (menú **Analítica**, permiso «Ajustes del sitio»): un resumen como el de Site Kit para
+WordPress, sin salir del CMS.
+- **Resumen**: usuarios, usuarios nuevos, sesiones, vistas, tasa de interacción, duración media, eventos clave y
+  rebote, comparados con el periodo anterior (7, 14, 28 o 90 días), gráfico diario (haz clic en una métrica
+  para verla) y **tiempo real** (se actualiza cada minuto).
+- **Tráfico**: canales, dispositivos, fuente/medio, países y ciudades.
+- **Contenido**: páginas más vistas y páginas de entrada (exportables a CSV).
+- **Conversiones**: cuántas veces ocurrieron `generate_lead` y `contact`, con botón **Marcar como evento clave**.
+- **Búsqueda** (Search Console): clics, impresiones, CTR, posición media, búsquedas y páginas principales,
+  **inspección de URL** (¿está indexada?) y **envío del sitemap** a Google.
+- **Velocidad**: PageSpeed Insights (Core Web Vitals reales y de laboratorio, oportunidades de mejora).
+- **Acciones**: atajos a Analytics, tiempo real, eventos, Search Console, Tag Assistant, resultados enriquecidos
+  y PageSpeed. Además, la **medición propia del CMS** (contador anónimo sin cookies) sirve de referencia.
+
+**Conectar Google** (*Analítica → Conexión y ajustes*, asistente de 5 pasos):
+1. En Google Cloud crea un proyecto y activa *Google Analytics Data API*, *Google Analytics Admin API* y
+   *Google Search Console API*.
+2. Crea una **cuenta de servicio**, añade una clave **JSON** y súbela en el CMS. La clave se comprueba con Google
+   y se guarda solo en el servidor: nunca se muestra, no va en el repositorio ni en la exportación de migración.
+3. Agrega el correo de la cuenta de servicio en **Analytics** (Gestión de acceso a la propiedad → «Lector»;
+   «Editor» para marcar eventos clave) y en **Search Console** (Usuarios y permisos → «Completo»).
+4. Elige la propiedad GA4 y el sitio de Search Console.
+5. Comprueba que el ID `G-` del sitio es el de la propiedad (botón **Usar este ID**) y publica.
+
+Notas: GA solo cuenta a quien acepta cookies, por eso sus cifras suelen ser menores que la medición propia.
+Search Console muestra datos con 2–3 días de retraso. Si cambias de hosting, vuelve a subir la clave JSON.
 
 ## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
 Página `/cotizador.html` («Cotiza tu proyecto»). El primer paso muestra las 7 soluciones web (se pueden elegir varias) y
