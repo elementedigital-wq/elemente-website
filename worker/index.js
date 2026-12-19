@@ -242,6 +242,13 @@ async function adminApi(req, env, url, session) {
   }
   if (p === '/publish' && m === 'POST') { if ((r = need('publish'))) return r; const b = await readBody(req); r = await s.publish(who, b.note); cache.at = 0; return json(r); }
   if (p === '/discard' && m === 'POST') { if ((r = need('content'))) return r; return json(await s.discardDraft(who)); }
+  if (p === '/migration/export' && m === 'GET') {
+    if ((r = need('users'))) return r;
+    const data = await s.exportAll();
+    data.origin = originOf(env, url);
+    await s.log(who, 'exportación para migrar de hosting');
+    return new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json; charset=utf-8', 'Content-Disposition': `attachment; filename="elemente-migracion-${new Date().toISOString().slice(0, 10)}.json"`, 'Cache-Control': 'no-store', ...SECURITY } });
+  }
   if (p === '/revisions' && m === 'GET') { if ((r = need('backups'))) return r; return json({ ok: true, items: await s.listRevisions() }); }
   let mm;
   if ((mm = p.match(/^\/revisions\/(\d+)$/)) && m === 'GET') { if ((r = need('backups'))) return r; return json({ ok: true, item: await s.getRevision(mm[1]) }); }

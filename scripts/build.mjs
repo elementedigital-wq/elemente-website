@@ -33,6 +33,9 @@ copyFileSync(join(ROOT, 'src/site/quote.js'), join(OUT, 'assets/js/quote.js'));
 copyFileSync(join(ROOT, 'src/site/seo.js'), join(OUT, 'admin/seo.js'));
 /* Idiomas: lo usan el renderer (páginas /en/), el panel «Idiomas» del CMS y el Worker */
 copyFileSync(join(ROOT, 'src/site/i18n.js'), join(OUT, 'admin/i18n.js'));
+/* Hosting PHP (Hostinger): el CMS genera las páginas en el navegador y aplica las novedades del contenido */
+copyFileSync(join(ROOT, 'src/site/upgrade.js'), join(OUT, 'admin/upgrade.js'));
+copyFileSync(join(ROOT, 'src/content.json'), join(OUT, 'admin/default-content.json'));
 
 let robots = 'User-agent: *\nAllow: /\nDisallow: /admin/\n';
 if (SITE_URL) {

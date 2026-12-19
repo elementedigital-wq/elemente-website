@@ -57,6 +57,14 @@ Tareas programadas: la **alarma del Durable Object** recolecta noticias y compru
 
 Secretos/variables opcionales (`RESEND_API_KEY` — necesario para el correo diario —, `MAIL_FROM`, `ADMIN_RESET_KEY`, `SITE_URL`): ver la guía del CMS.
 
+## Despliegue en Hostinger (PHP + Git)
+
+El mismo repositorio funciona en un hosting PHP 8.1+: `index.php` + `.htaccess` + `php/` replican el Worker
+(API del CMS, SQLite, medios, comentarios, cotizador, radar de noticias, sitemap). Al publicar, el CMS genera
+las páginas en el navegador con `render.js` y las sube al servidor. Los datos viven fuera de `public_html`
+(`elemente-data/`). Incluye exportación desde Cloudflare e importación en Hostinger desde
+**CMS → Servidor y hosting**. Guía paso a paso: [`docs/HOSTINGER.md`](docs/HOSTINGER.md).
+
 ## Seguridad del CMS
 
 - Contraseñas con PBKDF2‑SHA256 (100 000 iteraciones); la clave inicial solo existe como hash.

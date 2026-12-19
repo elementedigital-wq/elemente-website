@@ -1,0 +1,7 @@
+# Hostinger (Apache/LiteSpeed): panel del CMS — no indexar, no cachear, no incrustar
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "same-origin"
+  Header set Cache-Control "no-cache"
+</IfModule>

@@ -5,6 +5,8 @@ import { viewNews } from './views-news.js';
 import { viewQuote } from './views-quote.js';
 import { viewSeo } from './views-seo.js';
 import { viewI18n } from './views-i18n.js';
+import { isPhp, rebuildSite, upgradeStoredContent, buildOutdated } from './static-build.js';
+import { viewServer } from './views-server.js';
 import { SETTINGS } from './schema.js';
 
 const app = $('#app');
@@ -33,6 +35,7 @@ route('/seo', viewSeo);
 route('/seo/:tab', viewSeo);
 route('/seo/:tab/:route', viewSeo);
 route('/idiomas', viewI18n);
+route('/servidor', viewServer);
 route('/cotizador', viewQuote);
 route('/cotizador/:tab', viewQuote);
 route('/cotizador/:tab/:id', viewQuote);
@@ -55,6 +58,7 @@ const NAV = () => [
   { label: 'Usuarios y permisos', icon: 'users', href: '/usuarios', perm: 'users' },
   { label: 'Copias y revisiones', icon: 'archive', href: '/copias', perm: 'backups' },
   { label: 'Actividad', icon: 'activity', href: '/actividad', perm: 'users' },
+  { label: 'Servidor y hosting', icon: 'rocket', href: '/servidor', perm: 'users' },
 ];
 
 /* ============================================================
@@ -193,7 +197,7 @@ async function publishDraft() {
     title: 'Publicar cambios',
     body: h('div', h('p.muted', 'Los cambios del borrador se mostrarán en el sitio en unos segundos. Se guardará una revisión que podrás restaurar.'), h('label.field', h('span.field__label', 'Nota de la versión (opcional)'), note)),
     actions: [{ label: 'Cancelar' }, { label: 'Publicar ahora', primary: true, onClick: async () => {
-      try { const r = await api('/api/admin/publish', { method: 'POST', body: { note: note.value } }); state.version = r.version; state.dirty = false; emit('save'); toast('¡Publicado! Tu sitio ya muestra los cambios.'); }
+      try { const r = await api('/api/admin/publish', { method: 'POST', body: { note: note.value } }); state.version = r.version; state.publishedVersion = r.version; state.dirty = false; emit('save'); if (isPhp()) { toast('Publicado. Generando las páginas del sitio…'); rebuildSite().catch(() => {}); } else toast('¡Publicado! Tu sitio ya muestra los cambios.'); }
       catch (e) { toast(e.message, 'error'); return false; }
     } }],
   });
@@ -239,10 +243,14 @@ async function boot() {
   try {
     const b = await api('/api/admin/bootstrap');
     Object.assign(state, { user: b.user, perms: b.perms, roles: b.roles, permissions: b.permissions, counts: b.counts, emailEnabled: b.emailEnabled, resetKeyEnabled: b.resetKeyEnabled });
+    Object.assign(state, { platform: b.platform || 'cloudflare', siteUrl: b.siteUrl || location.origin, codeVersion: b.codeVersion || '', defaultRev: b.defaultRev || 0, publishedRev: b.publishedRev || 0, publishedVersion: b.publishedVersion || 0, publishedUpdated: b.publishedUpdated || 0, build: b.build || null });
     state.draft = b.draft.content; state.version = b.draft.version; state.dirty = b.draft.dirty; state.unsaved = false;
+    /* Hosting PHP: el CMS aplica las novedades del contenido y regenera el sitio si cambió el código */
+    if (isPhp()) { try { await upgradeStoredContent(); } catch (e) { toast(`No se pudo actualizar el contenido: ${e.message}`, 'warn'); } }
     resetHistory();
     buildShell();
     await render();
+    if (buildOutdated()) rebuildSite().catch(() => {});
     if (state.user.mustChange && !sessionStorage.getItem('cms-welcome')) {
       sessionStorage.setItem('cms-welcome', '1');
       modal({

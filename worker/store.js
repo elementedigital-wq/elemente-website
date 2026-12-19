@@ -130,6 +130,19 @@ export class CmsStore extends DurableObject {
     }
   }
 
+  /* Exportación completa para mudar el sitio a un hosting PHP (Hostinger): CMS → Servidor */
+  exportAll() {
+    const all = (sql) => this.sql.exec(sql).toArray();
+    return {
+      format: 'elemente-migration', version: 1, exported: now(),
+      kv: all("SELECT * FROM kv WHERE k NOT LIKE 'rl:%'"),
+      revisions: all('SELECT * FROM revisions ORDER BY id DESC LIMIT 15'),
+      users: all('SELECT * FROM users'), media: all('SELECT * FROM media'), comments: all('SELECT * FROM comments'), messages: all('SELECT * FROM messages'),
+      views: all('SELECT * FROM views'), audit: all('SELECT * FROM audit ORDER BY id DESC LIMIT 200'), news: all('SELECT * FROM news'), news_sources: all('SELECT * FROM news_sources'),
+      quotes: all('SELECT * FROM quotes'), digests: all('SELECT * FROM digests ORDER BY id DESC LIMIT 30'),
+    };
+  }
+
   log(user, action, detail = '') {
     this.sql.exec('INSERT INTO audit (ts,user,action,detail) VALUES (?,?,?,?)', now(), user || 'sistema', action, clean(detail, 300));
     this.sql.exec('DELETE FROM audit WHERE id NOT IN (SELECT id FROM audit ORDER BY id DESC LIMIT 500)');

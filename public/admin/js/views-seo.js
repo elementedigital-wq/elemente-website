@@ -4,8 +4,29 @@
    (Workers AI) y gestor de redirecciones. */
 import { h, put, icon, clear, state, can, api, toast, modal, changed, debounce, go, plain, confirmDialog } from './core.js';
 import { mediaPicker, thumbUrl } from './fields.js';
-import { renderRoute, listRoutes } from '../render.js';
-import { extractDom, analyzeSeo, analyzeReadability, ratingOf, linkSuggestions, fillVars, titleWidth, fold, stem, SCHEMA_TYPES, TITLE_VARS } from '../seo.js';
+import { renderRoute, listRoutes, normalizePath } from '../render.js';
+import { isPhp } from './static-build.js';
+import { extractHtml, heuristicSuggest, phraseIn, extractDom, analyzeSeo, analyzeReadability, ratingOf, linkSuggestions, fillVars, titleWidth, fold, stem, SCHEMA_TYPES, TITLE_VARS } from '../seo.js';
+
+/* Sugerencias SEO: en Cloudflare las calcula el Worker; en hosting PHP la página se genera aquí
+   y el servidor solo consulta la IA (si está activada). */
+async function seoSuggest(route, focus) {
+  if (!isPhp()) return api('/api/admin/seo/suggest', { method: 'POST', body: { route, focus, content: D() } });
+  const C = D();
+  const page = normalizePath(`/${String(route || 'index.html').replace(/^\//, '')}`);
+  const html = renderRoute(page, C, { siteUrl: state.siteUrl, preview: true, api: false });
+  if (!html) throw new Error('No se encontró la página.');
+  const data = extractHtml(html);
+  const S = C.settings || {};
+  const sep = ((S.seo || {}).separator) || '|';
+  const pageTitle = page === 'index.html' ? (data.title || '').replace(`${S.siteName} — `, '') : (data.title || '').split(` ${sep} `)[0];
+  const auto = heuristicSuggest({ data, pageTitle, siteName: S.siteName || 'Elemente', sep, focus: String(focus || '').trim() });
+  const res = await api('/api/admin/seo/suggest', { method: 'POST', body: { page, focus, sep, auto, site: { siteName: S.siteName, slogan: S.slogan, description: S.description, location: S.location }, data: { title: data.title, desc: data.desc, h1: data.h1, headings: (data.headings || []).slice(0, 30), text: String(data.text || '').slice(0, 4000) } } });
+  const sg = res.suggestion;
+  if (res.source === 'ai' && sg && !phraseIn(sg.focus, sg.desc) && phraseIn(sg.focus, auto.desc)) sg.descAlt = auto.desc;
+  return res;
+}
+
 
 const D = () => state.draft;
 const seoRoot = () => { const C = D(); if (!C.seo || typeof C.seo !== 'object') C.seo = {}; if (!C.seo.pages || typeof C.seo.pages !== 'object') C.seo.pages = {}; if (!Array.isArray(C.seo.redirects)) C.seo.redirects = []; return C.seo; };
@@ -114,7 +135,7 @@ function overview(main) {
       if (stop) break;
       bulk.textContent = `Analizando ${done + 1}/${todo.length}: ${r.label}…`;
       try {
-        const res = await api('/api/admin/seo/suggest', { method: 'POST', body: { route: r.route, content: D() } });
+        const res = await seoSuggest(r.route, '');
         if (res.suggestion) { applySuggestion(r.route, res.suggestion, { onlyEmpty: true }); if (res.source === 'ai') ai++; }
       } catch (e) { toast(`${r.label}: ${e.message}`, 'warn'); }
       done++;
@@ -242,7 +263,7 @@ function editor(main, route) {
   async function runAi() {
     aiBtn.disabled = true; clear(aiBtn).append(icon('sparkles'), 'Analizando la página…');
     try {
-      const res = await api('/api/admin/seo/suggest', { method: 'POST', body: { route, focus: M.focus || '', content: D() } });
+      const res = await seoSuggest(route, M.focus || '');
       reviewSuggestion(res);
     } catch (e) { toast(e.message, 'warn'); } finally { aiBtn.disabled = false; clear(aiBtn).append(icon('sparkles'), 'Autocompletar con IA'); }
   }
