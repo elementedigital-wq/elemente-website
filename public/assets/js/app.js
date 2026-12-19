@@ -12,6 +12,11 @@
   const fine = matchMedia('(hover:hover) and (pointer:fine)').matches;
   const gsap = window.gsap;
   const CFG = window.__EL || {};
+  /* Idioma: en /en/ la página trae la traducción de estos textos (CMS → Idiomas) */
+  const I18N = CFG.i18n || {};
+  const T = (s) => I18N[s] || s;
+  const LOCALE = CFG.lang === 'en' ? 'en-US' : 'es-EC';
+  try { if (CFG.lang) localStorage.setItem('el-lang', CFG.lang); } catch (e) { /* sin almacenamiento */ }
   const FX = CFG.effects || {};
   const on = (k) => FX[k] !== false;
   const anim = html.classList.contains('js-anim') && !!gsap && !!window.ScrollTrigger && !!window.SplitText;
@@ -27,8 +32,8 @@
   const clocks = $$('[data-clock]');
   if (clocks.length) {
     let fmt;
-    try { fmt = new Intl.DateTimeFormat('es-EC', { timeZone: clocks[0].dataset.tz || 'America/Guayaquil', hour: '2-digit', minute: '2-digit', hour12: false }); }
-    catch (e) { fmt = new Intl.DateTimeFormat('es-EC', { hour: '2-digit', minute: '2-digit', hour12: false }); }
+    try { fmt = new Intl.DateTimeFormat(LOCALE, { timeZone: clocks[0].dataset.tz || 'America/Guayaquil', hour: '2-digit', minute: '2-digit', hour12: false }); }
+    catch (e) { fmt = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', hour12: false }); }
     const tick = () => clocks.forEach((c) => (c.textContent = `${c.dataset.label || ''} ${fmt.format(new Date())}`.trim()));
     tick(); setInterval(tick, 30000);
   }
@@ -159,7 +164,7 @@
           if (anim) gsap.fromTo(c, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', delay: count * 0.05 });
         }
       });
-      $('.filters__status', filters).textContent = filters.dataset.unit ? `${count} ${filters.dataset.unit}` : `${count} ${count === 1 ? 'exploración' : 'exploraciones'}`;
+      $('.filters__status', filters).textContent = filters.dataset.unit ? `${count} ${filters.dataset.unit}` : `${count} ${count === 1 ? T('exploración') : T('exploraciones')}`;
       anim && ScrollTrigger.refresh();
     });
   }
@@ -191,7 +196,7 @@
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const via = (e.submitter && e.submitter.dataset.send) || 'api';
-      if (!form.checkValidity()) { form.reportValidity(); status('Revisa los campos obligatorios marcados con *.', 'error'); return; }
+      if (!form.checkValidity()) { form.reportValidity(); status(T('Revisa los campos obligatorios marcados con *.'), 'error'); return; }
       const f = new FormData(form);
       const service = select.value ? select.options[select.selectedIndex].text : 'Sin especificar';
       const text = [
@@ -206,23 +211,23 @@
       ].filter((l) => l !== null).join('\n');
       if (via === 'whatsapp') {
         window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-        status('Abrimos WhatsApp con tu mensaje listo para enviar.', 'success');
+        status(T('Abrimos WhatsApp con tu mensaje listo para enviar.'), 'success');
       } else {
         const sendBtn = e.submitter || $('[data-send="api"]', form);
         sendBtn && (sendBtn.disabled = true);
-        status('Enviando…');
+        status(T('Enviando…'));
         try {
           if (CFG.api === false) throw new Error('static');
           const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(f.entries())) });
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok) throw new Error(data.error || 'error');
           form.reset();
-          status(form.dataset.success || 'Gracias. Recibimos tu mensaje.', 'success');
+          status(form.dataset.success || T('Gracias. Recibimos tu mensaje.'), 'success');
         } catch (err) {
-          if (err.message !== 'static' && err.message !== 'error' && !/fetch|network|Failed/i.test(err.message)) { status(err.message, 'error'); }
+          if (err.message !== 'static' && err.message !== 'error' && !/fetch|network|Failed/i.test(err.message)) { status(T(err.message), 'error'); }
           else {
             location.href = `mailto:${form.dataset.email}?subject=${encodeURIComponent(`Nuevo proyecto — ${f.get('name')}`)}&body=${encodeURIComponent(text)}`;
-            status('Abrimos tu aplicación de correo con el mensaje listo. Si no se abre, escríbenos a ' + form.dataset.email + '.', 'success');
+            status(T('Abrimos tu aplicación de correo con el mensaje listo. Si no se abre, escríbenos a') + ' ' + form.dataset.email + '.', 'success');
           }
         } finally { sendBtn && (sendBtn.disabled = false); }
       }
@@ -238,14 +243,14 @@
       if (!cf.checkValidity()) { cf.reportValidity(); return; }
       const b = $('button[type=submit]', cf);
       b.disabled = true;
-      fb.className = 'form__feedback'; fb.textContent = 'Enviando…';
+      fb.className = 'form__feedback'; fb.textContent = T('Enviando…');
       try {
         const res = await fetch('/api/comments', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(cf).entries())) });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) throw new Error(data.error || 'No pudimos enviar tu comentario. Intenta de nuevo.');
+        if (!res.ok || !data.ok) throw new Error(T(data.error || 'No pudimos enviar tu comentario. Intenta de nuevo.'));
         cf.reset();
         fb.className = 'form__feedback is-success';
-        fb.textContent = data.pending ? 'Gracias. Tu comentario se publicará después de la revisión.' : 'Gracias por comentar.';
+        fb.textContent = data.pending ? T('Gracias. Tu comentario se publicará después de la revisión.') : T('Gracias por comentar.');
       } catch (err) { fb.className = 'form__feedback is-error'; fb.textContent = err.message; }
       finally { b.disabled = false; }
     });
@@ -394,7 +399,7 @@
     el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
     el.tabIndex = 0;
     el.setAttribute('role', 'img');
-    el.setAttribute('aria-label', 'Objeto 3D: arrástralo o usa las flechas para girarlo');
+    el.setAttribute('aria-label', T('Objeto 3D: arrástralo o usa las flechas para girarlo'));
     el.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { ry -= 15; apply(); } if (e.key === 'ArrowRight') { ry += 15; apply(); } });
     const tick = () => {
       if (visible && !drag) { vy *= 0.94; ry += (spin ? 0.35 : 0) + vy * 0.15; apply(); }
@@ -515,15 +520,15 @@
         if (append) gridEl.insertAdjacentHTML('beforeend', data.html);
         else gridEl.innerHTML = data.html;
         empty.hidden = data.total > 0;
-        if (!data.total) empty.textContent = 'Aún no hay publicaciones con estos filtros. El radar se actualiza cada hora.';
+        if (!data.total) empty.textContent = T('Aún no hay publicaciones con estos filtros. El radar se actualiza cada hora.');
         more.hidden = !(data.pages > st.page);
-        count.textContent = `${data.total} resultados`;
+        count.textContent = `${data.total} ${T('resultados')}`;
         if (anim) gsap.fromTo([...gridEl.children].slice(append ? before : 0), { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.03, ease: 'expo.out' });
         const q = params(false);
         history.replaceState(null, '', `noticias.html${q ? `?${q}` : ''}`);
         if (anim) ScrollTrigger.refresh();
       } catch (e) {
-        if (e.name !== 'AbortError') { empty.hidden = false; empty.textContent = 'No se pudo cargar el radar. Inténtalo de nuevo.'; }
+        if (e.name !== 'AbortError') { empty.hidden = false; empty.textContent = T('No se pudo cargar el radar. Inténtalo de nuevo.'); }
       } finally { gridEl.classList.remove('is-loading'); }
     }
     const apply = (patch) => { Object.assign(st, patch, { page: 1 }); paint(); load(false); };
@@ -876,7 +881,7 @@
     const setAuto = (on) => {
       autoplay = on;
       toggle.setAttribute('aria-pressed', String(!on));
-      toggle.setAttribute('aria-label', on ? 'Pausar presentación' : 'Reanudar presentación');
+      toggle.setAttribute('aria-label', on ? T('Pausar presentación') : T('Reanudar presentación'));
       if (stage) stage.setAttribute('aria-live', on ? 'off' : 'polite');
       startBar();
     };
@@ -1239,11 +1244,11 @@
     const tz = ($('[data-hud-clock]') || {}).dataset ? $('[data-hud-clock]').dataset.tz : 'America/Guayaquil';
     let tf, df;
     try {
-      tf = new Intl.DateTimeFormat('es-EC', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-      df = new Intl.DateTimeFormat('es-EC', { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric' });
+      tf = new Intl.DateTimeFormat(LOCALE, { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      df = new Intl.DateTimeFormat(LOCALE, { timeZone: tz, day: '2-digit', month: '2-digit', year: 'numeric' });
     } catch (e) {
-      tf = new Intl.DateTimeFormat('es-EC', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-      df = new Intl.DateTimeFormat('es-EC', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      tf = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      df = new Intl.DateTimeFormat(LOCALE, { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
     const clk = $$('[data-hud-clock]'), dt = $$('[data-lab-date]');
     const tick = () => { const n = new Date(); clk.forEach((c) => (c.textContent = tf.format(n))); dt.forEach((c) => (c.textContent = df.format(n))); };

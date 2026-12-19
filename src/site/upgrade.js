@@ -182,5 +182,17 @@ export function upgradeContent(content, defaults) {
     if (!Array.isArray(c.seo.redirects)) c.seo.redirects = [];
     c.meta.rev = 13;
   }
+  if (Number(c.meta.rev) < 14) {
+    /* rev 14: sitio bilingüe (español + inglés en /en/) con diccionario de traducciones editable */
+    const DI = defaults.i18n || {};
+    const I = (c.i18n = c.i18n && typeof c.i18n === 'object' ? c.i18n : {});
+    if (I.enabled === undefined) I.enabled = DI.enabled !== false;
+    if (I.switcher === undefined) I.switcher = DI.switcher !== false;
+    I.en = I.en && typeof I.en === 'object' ? I.en : {};
+    /* Solo añade traducciones que faltan: nunca pisa las que ya se corrigieron a mano */
+    for (const [k, v] of Object.entries(DI.en || {})) if (!(k in I.en)) I.en[k] = v;
+    I.manual = I.manual && typeof I.manual === 'object' ? I.manual : {};
+    c.meta.rev = 14;
+  }
   return c;
 }

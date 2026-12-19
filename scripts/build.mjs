@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { renderRoute, listRoutes } from '../src/site/render.js';
+import { renderRoute, listRoutes, listAllRoutes } from '../src/site/render.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public');
@@ -19,7 +19,8 @@ const write = (rel, data) => {
   writeFileSync(p, data);
 };
 const routes = listRoutes(C);
-for (const route of routes) write(route, renderRoute(route, C, { siteUrl: SITE_URL, api: false }));
+for (const route of listAllRoutes(C)) write(route, renderRoute(route, C, { siteUrl: SITE_URL, api: false }));
+if (!listAllRoutes(C).includes('en/noticias.html')) rmSync(join(OUT, 'en/noticias.html'), { force: true });
 if (!routes.includes('noticias.html')) rmSync(join(OUT, 'noticias.html'), { force: true });
 
 /* El CMS usa el mismo renderer para la vista previa en el navegador */
@@ -30,6 +31,8 @@ copyFileSync(join(ROOT, 'src/site/quote.js'), join(OUT, 'admin/quote.js'));
 copyFileSync(join(ROOT, 'src/site/quote.js'), join(OUT, 'assets/js/quote.js'));
 /* Motor SEO: lo usan el renderer (variables de título), el panel SEO del CMS y el Worker */
 copyFileSync(join(ROOT, 'src/site/seo.js'), join(OUT, 'admin/seo.js'));
+/* Idiomas: lo usan el renderer (páginas /en/), el panel «Idiomas» del CMS y el Worker */
+copyFileSync(join(ROOT, 'src/site/i18n.js'), join(OUT, 'admin/i18n.js'));
 
 let robots = 'User-agent: *\nAllow: /\nDisallow: /admin/\n';
 if (SITE_URL) {
@@ -38,4 +41,4 @@ if (SITE_URL) {
   robots += `Sitemap: ${SITE_URL}/sitemap.xml\n`;
 }
 write('robots.txt', robots);
-console.log(`✓ ${routes.length} páginas generadas en public/${SITE_URL ? ` · sitemap para ${SITE_URL}` : ''}`);
+console.log(`✓ ${listAllRoutes(C).length} páginas generadas en public/${SITE_URL ? ` · sitemap para ${SITE_URL}` : ''}`);

@@ -5,8 +5,16 @@
    Sin dependencias ni APIs de Node. */
 import { steps as qSteps, questionsOf as qQuestions, optionsOf as qOptions, optionHint } from './quote.js';
 import { fillVars } from './seo.js';
+import { LANGS, i18nOn, splitLang, langPath, translateContent, dictFor, localizeHtml, UI_JS } from './i18n.js';
 
-export const VERSION = '4.1.1';
+/* Idioma de la página que se está generando (el render es síncrono). En inglés las páginas viven en /en/…:
+   los enlaces internos relativos siguen dentro de /en/ y los recursos (assets) suben un nivel. */
+let LANG = 'es';
+let DICT = {};
+const t = (s) => (typeof DICT[s] === 'string' && DICT[s].trim() ? DICT[s] : s);
+const ar = (r) => (LANG === 'es' || r === '/' ? r : `../${r}`);
+
+export const VERSION = '4.2.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core'];
@@ -93,6 +101,7 @@ const SAFE_URL = /^(https?:|mailto:|tel:|#|\/|[\w.-]+(\/|\.html|$))/i;
 function link(r, href) {
   href = String(href ?? '').trim();
   if (!href || !SAFE_URL.test(href) || /^javascript:/i.test(href)) return '#';
+  if (LANG !== 'es' && /^\/(?!\/|en\/|assets\/|media\/|api\/|admin\/|noticias\/ir\/)/.test(href)) return esc(`/${LANG}${href}`);
   if (/^(https?:|mailto:|tel:|#|\/)/i.test(href)) return esc(href);
   return esc(r + href);
 }
@@ -104,6 +113,7 @@ const num = (v, d, min = -Infinity, max = Infinity) => { const n = Number(v); re
 /* Ruta de imagen: clave interna (con srcset), /media/… del CMS o URL */
 function imgSrc(r, v) {
   v = String(v || '');
+  r = ar(r);
   if (BUILTIN_IMAGES.includes(v)) return `${r}assets/images/${v}-1280.webp`;
   if (/^(https?:)?\/\//.test(v) || v.startsWith('/')) return v;
   return v ? r + v : `${r}assets/images/vision-1280.webp`;
@@ -113,8 +123,9 @@ function img(r, v, { alt = '', sizes = '100vw', cls = '', eager = false, w = 153
   const loading = eager ? 'fetchpriority="high" loading="eager"' : 'loading="lazy"';
   const c = cls ? ` class="${cls}"` : '';
   if (BUILTIN_IMAGES.includes(v)) {
-    const set = [640, 1280, 1920].map((s) => `${r}assets/images/${v}-${s}.webp ${s}w`).join(', ');
-    return `<img${c} src="${r}assets/images/${v}-1280.webp" srcset="${set}" sizes="${sizes}" width="${w}" height="${h}" ${loading} decoding="async" alt="${esc(alt)}">`;
+    const a = ar(r);
+    const set = [640, 1280, 1920].map((s) => `${a}assets/images/${v}-${s}.webp ${s}w`).join(', ');
+    return `<img${c} src="${a}assets/images/${v}-1280.webp" srcset="${set}" sizes="${sizes}" width="${w}" height="${h}" ${loading} decoding="async" alt="${esc(alt)}">`;
   }
   return `<img${c} src="${esc(imgSrc(r, v))}" width="${w}" height="${h}" ${loading} decoding="async" alt="${esc(alt)}">`;
 }
@@ -160,12 +171,12 @@ export const newsOn = (C) => !!(C && C.news && C.news.enabled !== false);
 const isNewsHref = (h) => /^(\.\.\/|\/)*noticias(\.html)?([?#].*)?$/.test(String(h || ''));
 function makeCtx(C, page, opts = {}) {
   const depth = page.split('/').length - 1;
-  const r = page === '404.html' ? '/' : '../'.repeat(depth);
+  const r = page === '404.html' ? (LANG === 'es' ? '/' : `/${LANG}/`) : '../'.repeat(depth);
   const hideNav = (n) => (!newsOn(C) && isNewsHref(n.href)) || (!quoteOn(C) && /^(\.\.\/|\/)*cotizador(\.html)?([?#].*)?$/.test(String(n.href || '')));
   const S = opts.preview ? C.settings : { ...C.settings, nav: (C.settings.nav || []).filter((n) => !hideNav(n)) };
   const svcs = C.services || [];
   return {
-    C, S, page, r, opts,
+    C, S, page, r, opts, lang: LANG,
     svc: (slug) => svcs.find((s) => s.slug === slug),
     svcIndex: (slug) => svcs.findIndex((s) => s.slug === slug),
     wa: (msg) => `https://wa.me/${String(S.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(msg || S.whatsappMessage || '')}`,
@@ -197,6 +208,15 @@ function fontLinks(C) {
 }
 
 /* ---------- piezas globales ---------- */
+/* Selector de idioma: enlaza a la misma página en el otro idioma */
+function langSwitch(x, cls = '') {
+  const I = x.C.i18n || {};
+  if (!i18nOn(x.C) || I.switcher === false) return '';
+  const target = x.page === '404.html' ? 'index.html' : x.page;
+  const links = ['es', 'en'].map((l) => `<a class="lang-switch__opt" href="${esc(langPath(l, target))}" hreflang="${LANGS[l].html}" lang="${l}"${l === x.lang ? ' aria-current="true"' : ''} data-lang="${l}"><span class="sr-only">${LANGS[l].label}</span><span aria-hidden="true">${LANGS[l].short}</span></a>`).join('<i aria-hidden="true">/</i>');
+  return `<nav class="lang-switch ${cls}" aria-label="${x.lang === 'es' ? 'Idioma' : 'Language'}" data-lang-switch>${links}</nav>`;
+}
+
 function header(x) {
   const { S, r, page } = x;
   const H = S.header || {};
@@ -209,6 +229,7 @@ function header(x) {
     <a class="brand" href="${r}index.html" aria-label="${esc(S.siteName)} — Inicio">${logo}</a>
     <nav class="nav" aria-label="Navegación principal">${links}</nav>
     <div class="header__actions">
+      ${langSwitch(x)}
       ${H.showCta !== false && H.ctaLabel ? `<a class="btn btn--primary btn--sm header__cta" href="${link(r, H.ctaHref)}" data-magnetic><span class="btn__label"><span data-text="${esc(H.ctaLabel)}">${esc(H.ctaLabel)}</span></span><span class="btn__icon">${ARROW}</span></a>` : ''}
       <button class="menu-btn" type="button" aria-controls="menu" aria-expanded="false" data-menu-open><span class="menu-btn__label">${esc(H.menuLabel || 'Menú')}</span><span class="menu-btn__lines" aria-hidden="true"><i></i><i></i></span></button>
     </div>
@@ -234,7 +255,7 @@ function menu(x) {
       <div class="menu__aside">
         ${M.showServices !== false ? `<p class="eyebrow"><span>${esc(M.servicesTitle)}</span></p><div class="menu__services">${(C.services || []).map((s) => `<a href="${r}servicios/${esc(s.slug)}.html">${esc(s.short)}</a>`).join('')}</div>` : ''}
         ${M.showMicrosites !== false ? `<p class="eyebrow"><span>${esc(M.micrositesTitle)}</span></p><div class="menu__services">${(C.microsites || []).map((m) => `<a href="${r}micrositios/${esc(m.slug)}.html">${esc(m.label)}</a>`).join('')}</div>` : ''}
-        <div class="menu__contact"><a href="mailto:${esc(S.email)}">${esc(S.email)}</a><a href="${esc(x.wa())}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
+        ${langSwitch(x, 'lang-switch--menu')}<div class="menu__contact"><a href="mailto:${esc(S.email)}">${esc(S.email)}</a><a href="${esc(x.wa())}" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a></div>
       </div>
     </div>
   </div>
@@ -344,19 +365,19 @@ function jsonLd(x, { M, fullTitle, metaDesc, canonical, ogUrl, siteUrl, extra = 
   const seo = S.seo || {};
   const home = `${siteUrl}/`;
   const orgId = `${home}#organizacion`;
-  const org = { '@type': seo.orgType || 'Organization', '@id': orgId, name: S.siteName, url: home, slogan: S.slogan, description: S.description, email: S.email, sameAs: (S.socials || []).map((s) => s.url).filter(Boolean), contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${String(S.whatsapp || '').replace(/\D/g, '')}`, availableLanguage: 'es' } };
+  const org = { '@type': seo.orgType || 'Organization', '@id': orgId, name: S.siteName, url: home, slogan: S.slogan, description: S.description, email: S.email, sameAs: (S.socials || []).map((s) => s.url).filter(Boolean), contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${String(S.whatsapp || '').replace(/\D/g, '')}`, availableLanguage: i18nOn(C) ? ['es', 'en'] : 'es' } };
   const logo = absUrl(siteUrl, seo.logo || (S.logo || {}).isotipo || '/assets/branding/isotipo-192.png');
   if (logo) org.logo = logo;
   if (seo.orgType === 'LocalBusiness' || seo.orgType === 'ProfessionalService') { org.address = { '@type': 'PostalAddress', addressLocality: seo.city || S.location || 'Ecuador', addressCountry: seo.country || 'EC' }; if (logo) org.image = logo; if (seo.priceRange) org.priceRange = seo.priceRange; }
-  const graph = [org, { '@type': 'WebSite', '@id': `${home}#sitio`, url: home, name: S.siteName, inLanguage: 'es-EC', publisher: { '@id': orgId } }];
+  const graph = [org, { '@type': 'WebSite', '@id': `${home}#sitio`, url: home, name: S.siteName, inLanguage: i18nOn(C) ? ['es-EC', 'en'] : 'es-EC', publisher: { '@id': orgId } }];
   if (siteUrl) {
-    const url = canonical || home + (page === 'index.html' ? '' : page);
-    const webPage = { '@type': M.schema || AUTO_SCHEMA[page] || 'WebPage', '@id': `${url}#pagina`, url, name: fullTitle, description: metaDesc, inLanguage: 'es-EC', isPartOf: { '@id': `${home}#sitio` }, about: { '@id': orgId } };
+    const url = canonical || siteUrl + langPath(x.lang, page);
+    const webPage = { '@type': M.schema || AUTO_SCHEMA[page] || 'WebPage', '@id': `${url}#pagina`, url, name: fullTitle, description: metaDesc, inLanguage: LANGS[x.lang].html, isPartOf: { '@id': `${home}#sitio` }, about: { '@id': orgId } };
     if (ogUrl) webPage.primaryImageOfPage = { '@type': 'ImageObject', url: ogUrl };
     if (page !== 'index.html') {
-      const items = [['Inicio', home]];
+      const items = [[t('Inicio'), siteUrl + langPath(x.lang, 'index.html')]];
       const par = BREAD_PARENT[page.split('/')[0]];
-      if (par && page.includes('/')) items.push([plain(((C.pages || {})[par[1]] || {}).seoTitle || par[1]), home + par[0]]);
+      if (par && page.includes('/')) items.push([plain(((C.pages || {})[par[1]] || {}).seoTitle || par[1]), siteUrl + langPath(x.lang, par[0])]);
       items.push([plain(title), url]);
       webPage.breadcrumb = { '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], k) => ({ '@type': 'ListItem', position: k + 1, name, item })) };
     }
@@ -376,22 +397,27 @@ function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex,
   const fullTitle = M.title ? fillVars(M.title, { titulo: plain(title), sitio: S.siteName, sep, sufijo: seo.titleSuffix, frase: M.focus }) || autoTitle : autoTitle;
   const metaDesc = plain(M.desc || desc);
   const siteUrl = (opts.siteUrl || '').replace(/\/$/, '');
-  const canonical = /^https?:\/\//.test(M.canonical || '') ? M.canonical : siteUrl ? `${siteUrl}/${isHome ? '' : page}` : '';
+  const canonical = /^https?:\/\//.test(M.canonical || '') ? M.canonical : siteUrl ? siteUrl + langPath(x.lang, page) : '';
   const og = M.ogImage || ogImage || seo.ogImage || 'vision';
   const ogUrl = siteUrl ? absUrl(siteUrl, og) : '';
   const twUrl = siteUrl && M.twImage ? absUrl(siteUrl, M.twImage) : ogUrl;
   const cfg = {
     effects: E, page, preview: !!opts.preview, api: opts.api !== false,
     comments: !!(S.comments || {}).enabled,
+    lang: x.lang,
   };
+  if (x.lang !== 'es') cfg.i18n = Object.fromEntries(UI_JS.filter((k) => t(k) !== k).map((k) => [k, t(k)]));
   const indexable = seo.indexing !== false && !noindex && !M.noindex && !opts.preview;
   const robots = indexable ? `${M.nofollow ? 'index,nofollow' : 'index,follow'},max-image-preview:large,max-snippet:-1,max-video-preview:-1` : `noindex${M.nofollow ? ',nofollow' : ''}`;
   const ogTitle = plain(M.ogTitle || title);
   const ogDesc = plain(M.ogDesc || metaDesc);
   const preloaderOn = isHome && E.preloader !== false && !opts.preview;
   const lab = isLab(C);
+  const L = LANGS[x.lang];
+  const multi = i18nOn(C) && siteUrl && indexable && page !== '404.html';
+  const alternates = multi ? ['es', 'en'].map((l) => `<link rel="alternate" hreflang="${LANGS[l].html}" href="${esc(siteUrl + langPath(l, page))}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${esc(siteUrl + langPath('es', page))}">\n` : '';
   return `<!DOCTYPE html>
-<html lang="es-EC" class="no-js">
+<html lang="${L.html}" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -399,14 +425,14 @@ ${opts.base ? `<base href="${esc(opts.base)}">\n` : ''}<title>${esc(fullTitle)}<
 <meta name="description" content="${esc(metaDesc)}">
 <meta name="robots" content="${robots}">
 <meta name="theme-color" content="${esc(cssColor(((C.theme || {}).colors || {}).bgDark, '#050d18'))}">
-${seo.google ? `<meta name="google-site-verification" content="${esc(seo.google)}">\n` : ''}${seo.bing ? `<meta name="msvalidate.01" content="${esc(seo.bing)}">\n` : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="og:url" content="${esc(canonical)}">\n` : ''}${ogUrl ? `<meta property="og:image" content="${esc(ogUrl)}">\n` : ''}<meta property="og:type" content="${ogType}"><meta property="og:locale" content="es_EC"><meta property="og:site_name" content="${esc(S.siteName)}">
+${seo.google ? `<meta name="google-site-verification" content="${esc(seo.google)}">\n` : ''}${seo.bing ? `<meta name="msvalidate.01" content="${esc(seo.bing)}">\n` : ''}${canonical ? `<link rel="canonical" href="${esc(canonical)}">\n<meta property="og:url" content="${esc(canonical)}">\n` : ''}${ogUrl ? `<meta property="og:image" content="${esc(ogUrl)}">\n` : ''}<meta property="og:type" content="${ogType}"><meta property="og:locale" content="${L.og}">${i18nOn(C) ? Object.values(LANGS).filter((o) => o.og !== L.og).map((o) => `<meta property="og:locale:alternate" content="${o.og}">`).join('') : ''}<meta property="og:site_name" content="${esc(S.siteName)}">
 <meta property="og:title" content="${esc(ogTitle)}"><meta property="og:description" content="${esc(ogDesc)}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(plain(M.twTitle || ogTitle))}"><meta name="twitter:description" content="${esc(plain(M.twDesc || ogDesc))}">${twUrl ? `<meta name="twitter:image" content="${esc(twUrl)}">` : ''}${seo.twitter ? `<meta name="twitter:site" content="@${esc(String(seo.twitter).replace(/^@/, ''))}">` : ''}
-<link rel="icon" href="${esc(imgSrc(r, (S.logo || {}).favicon || '/assets/branding/isotipo-32.png'))}">
+${alternates}<link rel="icon" href="${esc(imgSrc(r, (S.logo || {}).favicon || '/assets/branding/isotipo-32.png'))}">
 <link rel="apple-touch-icon" href="${esc(imgSrc(r, (S.logo || {}).isotipo || '/assets/branding/isotipo-192.png'))}">
-<link rel="preload" href="${r}assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="${r}assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-${[((C.theme || {}).fonts || {}).display, ((C.theme || {}).fonts || {}).accent].includes('Monument Extended') ? `<link rel="preload" href="${r}assets/fonts/MonumentExtended-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>\n` : ''}${fontLinks(C)}${heroPreload && BUILTIN_IMAGES.includes(heroPreload) ? `<link rel="preload" as="image" href="${r}assets/images/${heroPreload}-1920.webp" imagesrcset="${r}assets/images/${heroPreload}-640.webp 640w, ${r}assets/images/${heroPreload}-1280.webp 1280w, ${r}assets/images/${heroPreload}-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">\n` : ''}<link rel="stylesheet" href="${r}assets/css/site.css?v=${VERSION}">
+<link rel="preload" href="${ar(r)}assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="${ar(r)}assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+${[((C.theme || {}).fonts || {}).display, ((C.theme || {}).fonts || {}).accent].includes('Monument Extended') ? `<link rel="preload" href="${ar(r)}assets/fonts/MonumentExtended-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>\n` : ''}${fontLinks(C)}${heroPreload && BUILTIN_IMAGES.includes(heroPreload) ? `<link rel="preload" as="image" href="${ar(r)}assets/images/${heroPreload}-1920.webp" imagesrcset="${ar(r)}assets/images/${heroPreload}-640.webp 640w, ${ar(r)}assets/images/${heroPreload}-1280.webp 1280w, ${ar(r)}assets/images/${heroPreload}-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">\n` : ''}<link rel="stylesheet" href="${ar(r)}assets/css/site.css?v=${VERSION}">
 ${themeStyle(C)}
 ${accent && cssColor(accent, '') ? `<style>:root{--mint:${cssColor(accent, '')}}</style>\n` : ''}<script>window.__EL=${JSON.stringify(cfg).replace(/</g, '\\u003c')};(function(d,w){var h=d.documentElement,s,e=w.__EL.effects||{};h.className=h.className.replace('no-js','js');try{s=w.sessionStorage}catch(x){}if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches&&e.textReveal!==false){h.classList.add('js-anim');try{if(e.pageTransitions!==false&&s&&s.getItem('el-nav')==='1'){h.classList.add('is-entering');s.removeItem('el-nav')}if(${preloaderOn}&&s&&!s.getItem('el-seen'))h.classList.add('show-preloader')}catch(x){}w.setTimeout(function(){if(!h.classList.contains('is-ready'))h.classList.remove('js-anim','is-entering','show-preloader')},3500)}})(document,window)</script>
 <script type="application/ld+json">${jsonLd(x, { M, fullTitle, metaDesc, canonical, ogUrl, siteUrl, extra: jsonld, title })}</script>
@@ -423,12 +449,12 @@ ${footer(x)}
 ${E.whatsappFloat !== false ? `<a class="wa-float" href="${esc(x.wa())}" target="_blank" rel="noopener noreferrer" aria-label="Conversar con ${esc(S.siteName)} por WhatsApp" data-magnetic>${WA_ICON}</a>` : ''}
 ${cookieBar(x)}<div class="cursor${E.eyeCursor !== false ? ' cursor--eye' : ''}" aria-hidden="true"><div class="cursor__ring"><span class="cursor__label"></span></div><div class="cursor__dot">${E.eyeCursor !== false ? EYE_CURSOR : ''}</div></div>
 ${E.grain === false ? '' : '<div class="grain" aria-hidden="true"></div>'}
-<script src="${r}assets/vendor/gsap.min.js" defer></script>
-<script src="${r}assets/vendor/ScrollTrigger.min.js" defer></script>
-<script src="${r}assets/vendor/SplitText.min.js" defer></script>
-<script src="${r}assets/vendor/lenis.min.js" defer></script>
-${isHome && E.webgl !== false ? `<script src="${r}assets/js/hero-gl.js?v=${VERSION}" defer></script>\n` : ''}<script src="${r}assets/js/app.js?v=${VERSION}" defer></script>
-${modules.map((m) => `<script type="module" src="${r}assets/js/${m}?v=${VERSION}"></script>
+<script src="${ar(r)}assets/vendor/gsap.min.js" defer></script>
+<script src="${ar(r)}assets/vendor/ScrollTrigger.min.js" defer></script>
+<script src="${ar(r)}assets/vendor/SplitText.min.js" defer></script>
+<script src="${ar(r)}assets/vendor/lenis.min.js" defer></script>
+${isHome && E.webgl !== false ? `<script src="${ar(r)}assets/js/hero-gl.js?v=${VERSION}" defer></script>\n` : ''}<script src="${ar(r)}assets/js/app.js?v=${VERSION}" defer></script>
+${modules.map((m) => `<script type="module" src="${ar(r)}assets/js/${m}?v=${VERSION}"></script>
 `).join('')}${opts.preview ? PREVIEW_SCRIPT : ''}</body>
 </html>
 `;
@@ -829,7 +855,7 @@ const SECTIONS = {
     <div class="hscroll__track" data-hscroll-track>
       ${list.map((e, k) => `<article class="hcard">
         <a href="${x.r}exploraciones/${esc(e.slug)}.html" data-cursor="Explorar">
-          <div class="hcard__media"><div class="hcard__img">${img(x.r, e.visual, { alt: `Visualización conceptual: ${e.title}`, sizes: '(max-width:900px) 85vw, 42vw' })}</div><span class="hcard__num">${pad(k + 1)}</span></div>
+          <div class="hcard__media"><div class="hcard__img">${img(x.r, e.visual, { alt: `${t('Visualización conceptual')}: ${e.title}`, sizes: '(max-width:900px) 85vw, 42vw' })}</div><span class="hcard__num">${pad(k + 1)}</span></div>
           <div class="hcard__info"><p class="wcard__tag">${esc(e.tag)} · ${esc(x.C.pages.exploration.kicker)}</p><h3 class="hcard__title">${esc(e.title)} ${ARROW}</h3><p>${esc(e.desc)}</p></div>
         </a>
       </article>`).join('\n      ')}
@@ -850,7 +876,7 @@ const SECTIONS = {
       ${(x.C.microsites || []).map((m, k) => `<a class="panel${k === 0 ? ' is-active' : ''}" href="${x.r}micrositios/${esc(m.slug)}.html" data-cursor="Entrar">
         <div class="panel__img">${img(x.r, m.visual, { alt: '', sizes: '(max-width:900px) 100vw, 60vw' })}</div>
         <span class="panel__vlabel">${esc(m.label)}</span>
-        <div class="panel__info"><span class="panel__num">Micrositio ${pad(k + 1)}</span><h3 class="panel__title">${esc(m.title)}</h3><p>${esc(m.desc)}</p><span class="tlink"><span>${esc(s.linkLabel || 'Entrar')}</span>${ARROW}</span></div>
+        <div class="panel__info"><span class="panel__num">${t('Micrositio')} ${pad(k + 1)}</span><h3 class="panel__title">${esc(m.title)}</h3><p>${esc(m.desc)}</p><span class="tlink"><span>${esc(s.linkLabel || 'Entrar')}</span>${ARROW}</span></div>
       </a>`).join('\n      ')}
     </div>
   </div>
@@ -1019,7 +1045,7 @@ function pageService(x, s, i) {
   const body = `${pageHero(x, {
     kicker: `${P.kicker} ${pad(i + 1)} / ${pad(list.length)}`,
     crumbs: [[`${r}servicios.html`, plain(x.C.pages.servicios.seoTitle)], [null, s.short]],
-    title: s.title, lead: s.lead, image: s.heroImage || s.visual, alt: `Exploración visual de ${s.short}`,
+    title: s.title, lead: s.lead, image: s.heroImage || s.visual, alt: `${t('Exploración visual de')} ${s.short}`,
     visual: s.heroImage ? '' : s.mock || s.quoteKey ? mock(svcMock(s)) : '',
     actions: `${s.quoteKey ? btn(x, `cotizador.html?servicio=${encodeURIComponent(s.quoteKey)}`, P.requestLabel) : btn(x, `contacto.html?servicio=${s.slug}`, P.requestLabel)}${tlink(x, s.quoteKey ? `contacto.html?servicio=${s.slug}` : '#capacidades', s.quoteKey ? P.askLabel || 'Prefiero conversarlo' : P.capsLink)}`,
   })}
@@ -1050,7 +1076,7 @@ ${(s.steps || []).length ? `<section class="section" data-theme="dark">
 </section>` : ''}
 ${s.value && s.value.title ? `<section class="section" data-theme="light">
   <div class="wrap value">
-    <figure class="value__media" data-reveal="clip"><div data-parallax="10">${img(r, s.valueImage || s.visual, { alt: `Exploración visual de ${s.short}`, sizes: '(max-width:900px) 100vw, 50vw' })}</div></figure>
+    <figure class="value__media" data-reveal="clip"><div data-parallax="10">${img(r, s.valueImage || s.visual, { alt: `${t('Exploración visual de')} ${s.short}`, sizes: '(max-width:900px) 100vw, 50vw' })}</div></figure>
     <div class="value__copy">
       ${eyebrow(P.valueEyebrow, '05')}
       <h2 class="shead__title" data-split>${rich(s.value.title)}</h2>
@@ -1102,14 +1128,14 @@ function pageUniverso(x) {
       <span class="filters__status" role="status" aria-live="polite">${cards.length} exploraciones</span>
     </div>` : ''}
     <div class="masonry" data-filter-grid>
-      ${cards.map((c, k) => workCard(x, { ...c, alt: `Visualización conceptual: ${c.title}`, big: k === 0 || k === 3 })).join('\n      ')}
+      ${cards.map((c, k) => workCard(x, { ...c, alt: `${t('Visualización conceptual')}: ${c.title}`, big: k === 0 || k === 3 })).join('\n      ')}
     </div>
   </div>
 </section>
 <section class="section" data-theme="light">
   <div class="wrap">
     <div class="shead"><div>${eyebrow(P.micrositesEyebrow)}<h2 class="shead__title" data-split>${rich(P.micrositesTitle)}</h2></div></div>
-    <div class="grid3">${(x.C.microsites || []).map((m, k) => workCard(x, { href: `micrositios/${m.slug}.html`, image: m.visual, alt: '', tag: `Micrositio ${pad(k + 1)}`, title: m.title })).join('')}</div>
+    <div class="grid3">${(x.C.microsites || []).map((m, k) => workCard(x, { href: `micrositios/${m.slug}.html`, image: m.visual, alt: '', tag: `${t('Micrositio')} ${pad(k + 1)}`, title: m.title })).join('')}</div>
   </div>
 </section>
 ${ctaBand(x)}`;
@@ -1124,7 +1150,7 @@ function pageExploration(x, e, i) {
   const next = list[(i + 1) % list.length];
   const s = x.svc(e.service);
   const body = `<section class="xhero" data-theme="dark">
-  <div class="xhero__media" data-reveal="clip"><div class="xhero__img" data-parallax="14">${img(r, e.visual, { alt: `Visualización conceptual: ${e.title}`, eager: true })}</div></div>
+  <div class="xhero__media" data-reveal="clip"><div class="xhero__img" data-parallax="14">${img(r, e.visual, { alt: `${t('Visualización conceptual')}: ${e.title}`, eager: true })}</div></div>
   <div class="wrap xhero__copy">
     <nav class="crumbs" aria-label="Ruta de navegación"><a href="${r}index.html">Inicio</a><span>/</span><a href="${r}universo-creativo.html">${esc(plain(x.C.pages.universo.seoTitle))}</a><span>/</span><span aria-current="page">${esc(e.tag)}</span></nav>
     ${eyebrow(`${P.kicker} / ${pad(i + 1)}`)}
@@ -1805,7 +1831,7 @@ const FIXED = {
   'index.html': pageHome, 'servicios.html': pageServicios, 'universo-creativo.html': pageUniverso, 'nosotros.html': pageNosotros,
   'metodologia.html': pageMetodologia, 'insights.html': pageInsights, 'contacto.html': pageContacto, 'privacidad.html': pagePrivacidad, '404.html': pageNotFound,
 };
-export const RESERVED = Object.keys(FIXED).map((p) => p.replace('.html', '')).concat(['servicios', 'exploraciones', 'micrositios', 'insights', 'portafolio', 'noticias', 'cotizador', 'admin', 'api', 'media', 'assets']);
+export const RESERVED = Object.keys(FIXED).map((p) => p.replace('.html', '')).concat(['servicios', 'exploraciones', 'micrositios', 'insights', 'portafolio', 'noticias', 'cotizador', 'admin', 'api', 'media', 'assets', 'en']);
 
 /* Normaliza "/servicios/x", "/servicios/x/", "/" → "servicios/x.html", "index.html" */
 export function normalizePath(pathname) {
@@ -1817,7 +1843,18 @@ export function normalizePath(pathname) {
 
 /* Devuelve el HTML de una ruta o null si no existe. opts: {preview, siteUrl, comments, query, base} */
 export function renderRoute(pathname, C, opts = {}) {
-  const page = normalizePath(pathname);
+  const { lang, page } = splitLang(normalizePath(pathname));
+  if (lang === 'es') return renderPage(page, C, opts);
+  if (!i18nOn(C) && !opts.preview) return null;
+  const prev = [LANG, DICT];
+  LANG = lang;
+  DICT = dictFor(C, lang);
+  try {
+    const out = renderPage(page, translateContent(C, lang), opts);
+    return out && localizeHtml(out, DICT);
+  } finally { [LANG, DICT] = prev; }
+}
+function renderPage(page, C, opts) {
   const m = page.match(/^(servicios|exploraciones|micrositios|insights|portafolio)\/([\w-]+)\.html$/);
   if (page === 'noticias.html' && !newsOn(C) && !opts.preview) return null;
   if (page === 'cotizador.html' && !quoteOn(C) && !opts.preview) return null;
@@ -1836,6 +1873,11 @@ export function renderRoute(pathname, C, opts = {}) {
   return null;
 }
 
+/* Todas las direcciones públicas: español y, si está activo, inglés (/en/…) */
+export function listAllRoutes(C) {
+  const es = listRoutes(C);
+  return i18nOn(C) ? es.concat(es.map((p) => `en/${p}`)) : es;
+}
 export function listRoutes(C) {
   return [
     ...Object.keys(FIXED).filter((p) => (p !== 'noticias.html' || newsOn(C)) && (p !== 'cotizador.html' || quoteOn(C))),
