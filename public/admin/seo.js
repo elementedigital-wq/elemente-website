@@ -50,7 +50,7 @@ export function extractHtml(html) {
   html = String(html || '');
   const head = (html.match(/<head>([\s\S]*?)<\/head>/) || [])[1] || '';
   let main = (html.match(/<main[^>]*>([\s\S]*?)<\/main>/) || [])[1] || html;
-  main = main.replace(/<(script|style|svg|canvas|template|noscript)[\s\S]*?<\/\1>/gi, ' ').replace(/<(div|span|p|ul|i|b)\s[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/gi, ' ');
+  main = main.replace(/<(script|style|svg|canvas|template|noscript)[\s\S]*?<\/\1>/gi, ' ').replace(/<p\b[^>]*class="(?:eyebrow|[^"]*kicker|wcard__tag)[^"]*"[^>]*>[\s\S]*?<\/p>/gi, ' ').replace(/<(div|span|p|ul|i|b)\s[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/\1>/gi, ' ');
   const all = (re) => [...main.matchAll(re)];
   const headings = all(/<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi).map((m) => ({ level: Number(m[1]), text: strip(m[2]) })).filter((x) => x.text);
   const paragraphs = all(/<(p|li|blockquote|figcaption|dd)[^>]*>([\s\S]*?)<\/\1>/gi).map((m) => strip(m[2])).filter((t) => t.split(' ').length > 3);
@@ -59,13 +59,15 @@ export function extractHtml(html) {
   return { title: strip((head.match(/<title>([\s\S]*?)<\/title>/) || [])[1]), desc: decode((head.match(/<meta name="description" content="([^"]*)"/) || [])[1] || ''), headings, h1: headings.filter((x) => x.level === 1).map((x) => x.text), paragraphs, text: paragraphs.join('\n'), images, links };
 }
 
+/* Etiquetas (antetítulos, categorías): no son párrafos de contenido */
+const LABELS = '.eyebrow,[class*="kicker"],.wcard__tag';
 /* Versión con DOM (navegador): quita lo decorativo (aria-hidden) antes de leer */
 export function extractDom(doc) {
   const main = doc.querySelector('main') || doc.body;
   main.querySelectorAll('script,style,svg,canvas,template,noscript,[aria-hidden="true"],.labbar,.labghost,.mk,.hud').forEach((n) => n.remove());
   const t = (n) => (n.textContent || '').replace(/\s+/g, ' ').trim();
   const headings = [...main.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((n) => ({ level: Number(n.tagName[1]), text: t(n) })).filter((x) => x.text);
-  const blocks = [...main.querySelectorAll('p,li,blockquote,figcaption,dd')].filter((n) => !n.querySelector('p,li')).map(t).filter((x) => x.split(' ').length > 3);
+  const blocks = [...main.querySelectorAll('p,li,blockquote,figcaption,dd')].filter((n) => !n.querySelector('p,li') && !n.matches(LABELS)).map(t).filter((x) => x.split(' ').length > 3);
   const images = [...main.querySelectorAll('img')].map((n) => ({ alt: n.getAttribute('alt') || '', src: n.getAttribute('src') || '' }));
   const links = [...main.querySelectorAll('a[href]')].map((n) => { const href = n.getAttribute('href'); return { href, text: t(n), internal: !/^(https?:)?\/\//.test(href) }; }).filter((l) => l.href && !l.href.startsWith('#') && !/^(mailto|tel|javascript):/.test(l.href));
   return { title: (doc.querySelector('title') || {}).textContent || '', desc: (doc.querySelector('meta[name="description"]') || { getAttribute: () => '' }).getAttribute('content') || '', headings, h1: headings.filter((x) => x.level === 1).map((x) => x.text), paragraphs: blocks, text: blocks.join('\n'), images, links };

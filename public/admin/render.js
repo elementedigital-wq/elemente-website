@@ -14,7 +14,7 @@ let DICT = {};
 const t = (s) => (typeof DICT[s] === 'string' && DICT[s].trim() ? DICT[s] : s);
 const ar = (r) => (LANG === 'es' || r === '/' ? r : `../${r}`);
 
-export const VERSION = '4.2.0';
+export const VERSION = '4.3.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core'];
@@ -97,6 +97,23 @@ export function rich(s) {
 const plain = (s) => String(s ?? '').replace(/\*/g, '').replace(/\|/g, ' ');
 /* Párrafo: escapa, enlaza correos y respeta saltos de línea */
 const para = (s) => esc(s).replace(/([\w.+-]+@[\w-]+\.[\w.-]+)/g, '<a href="mailto:$1">$1</a>').replace(/\n/g, '<br>');
+/* Párrafo con enlaces en formato [texto](ruta-interna.html) o [texto](https://sitio-externo) */
+const MD_LINK = /\[([^\]\n]{1,200})\]\(((?:https?:\/\/)?[^\s()<>"]{1,300})\)/g;
+const paraL = (x, s) => para(s).replace(MD_LINK, (m, label, u) => {
+  const ext = /^https?:\/\//i.test(u);
+  const href = ext ? u : link(x.r, u.replace(/&amp;/g, '&'));
+  return `<a href="${href}"${ext ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
+});
+/* Sección de texto ampliado (SEO): [{ title, text }] — editable desde el CMS en cada página */
+function moreSection(x, items, theme = 'light') {
+  const list = (items || []).filter((b) => b && (String(b.title || '').trim() || String(b.text || '').trim()));
+  if (!list.length) return '';
+  return `<section class="section section--more" data-theme="${theme}">
+  <div class="wrap prose">
+    ${list.map((b) => `${b.title ? `<h2 data-reveal>${esc(b.title)}</h2>` : ''}${String(b.text || '').split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p data-reveal>${paraL(x, p)}</p>`).join('')}`).join('\n    ')}
+  </div>
+</section>`;
+}
 const SAFE_URL = /^(https?:|mailto:|tel:|#|\/|[\w.-]+(\/|\.html|$))/i;
 function link(r, href) {
   href = String(href ?? '').trim();
@@ -368,7 +385,7 @@ function jsonLd(x, { M, fullTitle, metaDesc, canonical, ogUrl, siteUrl, extra = 
   const org = { '@type': seo.orgType || 'Organization', '@id': orgId, name: S.siteName, url: home, slogan: S.slogan, description: S.description, email: S.email, sameAs: (S.socials || []).map((s) => s.url).filter(Boolean), contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: `+${String(S.whatsapp || '').replace(/\D/g, '')}`, availableLanguage: i18nOn(C) ? ['es', 'en'] : 'es' } };
   const logo = absUrl(siteUrl, seo.logo || (S.logo || {}).isotipo || '/assets/branding/isotipo-192.png');
   if (logo) org.logo = logo;
-  if (seo.orgType === 'LocalBusiness' || seo.orgType === 'ProfessionalService') { org.address = { '@type': 'PostalAddress', addressLocality: seo.city || S.location || 'Ecuador', addressCountry: seo.country || 'EC' }; if (logo) org.image = logo; if (seo.priceRange) org.priceRange = seo.priceRange; }
+  if (seo.orgType === 'LocalBusiness' || seo.orgType === 'ProfessionalService') { org.address = { '@type': 'PostalAddress', addressLocality: seo.city || S.location || 'Ecuador', addressCountry: seo.country || 'EC' }; if (logo) org.image = logo; if (seo.priceRange) org.priceRange = seo.priceRange; org.areaServed = { '@type': 'Country', name: seo.country === 'EC' || !seo.country ? 'Ecuador' : seo.country }; }
   const graph = [org, { '@type': 'WebSite', '@id': `${home}#sitio`, url: home, name: S.siteName, inLanguage: i18nOn(C) ? ['es-EC', 'en'] : 'es-EC', publisher: { '@id': orgId } }];
   if (siteUrl) {
     const url = canonical || siteUrl + langPath(x.lang, page);
@@ -929,7 +946,7 @@ const SECTIONS = {
   <div class="wrap intro">
     ${eyebrow(s.eyebrow, s.num)}
     <h2 class="intro__title" data-split>${rich(s.title)}</h2>
-    <div class="intro__cols">${(s.paragraphs || []).filter(Boolean).map((p) => `<p data-reveal>${para(p)}</p>`).join('')}</div>
+    <div class="intro__cols">${(s.paragraphs || []).filter(Boolean).map((p) => `<p data-reveal>${paraL(x, p)}</p>`).join('')}</div>
     ${s.buttonLabel ? `<div class="intro__foot" data-reveal>${btn(x, s.buttonHref, s.buttonLabel, 'dark')}</div>` : ''}
   </div>
 </section>`;
@@ -1031,6 +1048,7 @@ ${P.statement ? `<section class="section section--statement" data-theme="dark">
     <div class="statement__foot" data-reveal>${tlink(x, 'cotizador.html', P.statementLink)}</div>
   </div>
 </section>` : ''}
+${moreSection(x, P.more)}
 ${ctaBand(x)}`;
   return layout(x, { title: P.seoTitle, desc: P.seoDescription, body });
 }
@@ -1045,7 +1063,7 @@ function pageService(x, s, i) {
   const body = `${pageHero(x, {
     kicker: `${P.kicker} ${pad(i + 1)} / ${pad(list.length)}`,
     crumbs: [[`${r}servicios.html`, plain(x.C.pages.servicios.seoTitle)], [null, s.short]],
-    title: s.title, lead: s.lead, image: s.heroImage || s.visual, alt: `${t('Exploración visual de')} ${s.short}`,
+    title: s.title, lead: s.lead, image: s.heroImage || s.visual, alt: s.imageAlt || `${t('Exploración visual de')} ${s.short}`,
     visual: s.heroImage ? '' : s.mock || s.quoteKey ? mock(svcMock(s)) : '',
     actions: `${s.quoteKey ? btn(x, `cotizador.html?servicio=${encodeURIComponent(s.quoteKey)}`, P.requestLabel) : btn(x, `contacto.html?servicio=${s.slug}`, P.requestLabel)}${tlink(x, s.quoteKey ? `contacto.html?servicio=${s.slug}` : '#capacidades', s.quoteKey ? P.askLabel || 'Prefiero conversarlo' : P.capsLink)}`,
   })}
@@ -1092,6 +1110,7 @@ ${(s.faq || []).length ? `<section class="section" data-theme="dark">
     <div class="faq__list">${s.faq.map((q) => `<details class="faq__item" data-reveal><summary><span>${esc(q.q)}</span>${PLUS}</summary><div class="faq__a"><p>${para(q.a)}</p></div></details>`).join('')}</div>
   </div>
 </section>` : ''}
+${moreSection(x, s.more)}
 ${(s.related || []).length ? `<section class="section section--tight" data-theme="dark">
   <div class="wrap">
     ${eyebrow(P.relatedTitle)}
@@ -1138,6 +1157,7 @@ function pageUniverso(x) {
     <div class="grid3">${(x.C.microsites || []).map((m, k) => workCard(x, { href: `micrositios/${m.slug}.html`, image: m.visual, alt: '', tag: `${t('Micrositio')} ${pad(k + 1)}`, title: m.title })).join('')}</div>
   </div>
 </section>
+${moreSection(x, P.more)}
 ${ctaBand(x)}`;
   return layout(x, { title: P.seoTitle, desc: P.seoDescription, body });
 }
@@ -1168,6 +1188,7 @@ function pageExploration(x, e, i) {
     </div>
   </div>
 </section>
+${moreSection(x, e.more, 'dark')}
 ${list.length > 1 ? `<nav class="nextnav" aria-label="Más exploraciones" data-theme="dark">
   <a class="nextnav__prev" href="${esc(prev.slug)}.html">${ARROW_L}<span><small>${esc(P.prevLabel)}</small>${esc(prev.title)}</span></a>
   <a class="nextnav__next" href="${esc(next.slug)}.html" data-cursor="Siguiente">
@@ -1215,6 +1236,7 @@ ${stepsBlock(x, { theme: 'dark', eyebrowTxt: P.processEyebrow, title: P.processT
     </div>
   </div>
 </section>
+${moreSection(x, m.more, 'dark')}
 ${ctaBand(x, { title: P.ctaTitle, href: `contacto.html?servicio=${m.service}` })}`;
   return layout(x, { title: m.title, desc: m.desc, body, cls: 'is-micro', ogImage: m.visual });
 }
@@ -1246,6 +1268,7 @@ ${marquee(P.marquee, 1, 'outline')}
     </div>
   </div>
 </section>
+${moreSection(x, P.more)}
 ${ctaBand(x)}`;
   return layout(x, { title: P.seoTitle, desc: P.seoDescription, body });
 }
@@ -1261,6 +1284,7 @@ ${stepsBlock(x, { theme: 'dark', eyebrowTxt: P.stepsEyebrow, title: P.stepsTitle
     <div class="intro__cols">${(P.validateParagraphs || []).map((p) => `<p data-reveal>${para(p)}</p>`).join('')}</div>
   </div>
 </section>
+${moreSection(x, P.more)}
 ${ctaBand(x)}`;
   return layout(x, { title: P.seoTitle, desc: P.seoDescription, body });
 }
@@ -1278,6 +1302,7 @@ function pageInsights(x) {
     <div class="grid3 grid3--mt">${rest.map((a) => workCard(x, { href: `insights/${a.slug}.html`, image: a.visual, alt: '', tag: a.tag, title: a.title, desc: a.intro })).join('')}</div>
   </div>
 </section>
+${moreSection(x, P.more)}
 ${ctaBand(x)}`;
   return layout(x, { title: P.seoTitle, desc: P.seoDescription, body });
 }
@@ -1323,11 +1348,12 @@ function pageArticle(x, a, i) {
     <h1 class="ahero__title" data-split="hero">${esc(a.title)}</h1>
     <p class="phero__lead" data-reveal>${esc(a.intro)}</p>
   </div>
-  <figure class="ahero__media wrap" data-reveal="clip"><div data-parallax="10">${img(r, a.visual, { alt: '', eager: true, sizes: '(max-width:1440px) 92vw, 1320px' })}</div></figure>
+  <figure class="ahero__media wrap" data-reveal="clip"><div data-parallax="10">${img(r, a.visual, { alt: plain(a.imageAlt || a.title), eager: true, sizes: '(max-width:1440px) 92vw, 1320px' })}</div></figure>
 </header>
 <div class="section" data-theme="light">
   <div class="wrap prose">
-    ${(a.body || []).map((b) => `${b.title ? `<h2 data-reveal>${esc(b.title)}</h2>` : ''}${String(b.text || '').split(/\n{2,}/).map((p) => `<p data-reveal>${para(p)}</p>`).join('')}`).join('\n    ')}
+    ${(a.body || []).map((b) => `${b.title ? `<h2 data-reveal>${esc(b.title)}</h2>` : ''}${String(b.text || '').split(/\n{2,}/).map((p) => `<p data-reveal>${paraL(x, p)}</p>`).join('')}`).join('\n    ')}
+    ${(a.more || []).filter((b) => b && (b.title || b.text)).map((b) => `${b.title ? `<h2 data-reveal>${esc(b.title)}</h2>` : ''}${String(b.text || '').split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p data-reveal>${paraL(x, p)}</p>`).join('')}`).join('\n    ')}
     ${s ? `<aside class="prose__aside" data-reveal><p class="eyebrow"><span>${esc(P.relatedLabel)}</span></p><a href="${r}servicios/${esc(s.slug)}.html" class="related__item"><span class="related__num">${pad(k + 1)}</span><span>${esc(s.title)}</span>${ARROW}</a></aside>` : ''}
   </div>
 </div>
@@ -1365,7 +1391,8 @@ function pageContacto(x) {
     </div>
     ${projectForm(x, { sent })}
   </div>
-</section>`;
+</section>
+${moreSection(x, P.more)}`;
   return layout(x, { title: P.seoTitle, desc: P.seoDescription, body });
 }
 
@@ -1610,7 +1637,8 @@ function pageCotizador(x) {
     </aside>
     <div class="qz-bar" data-quote-bar${Q.showLive === false ? ' hidden' : ''}><span>${esc(P.sideTitle || 'Tu estimación')}</span><strong data-quote-bar-price>—</strong></div>
   </div>
-</section>`;
+</section>
+${moreSection(x, P.more)}`;
   return layout(x, { title: P.seoTitle || 'Cotizador', desc: P.seoDescription || P.lead, body, cls: 'is-quote', modules: ['quote-ui.js'] });
 }
 
@@ -1727,6 +1755,7 @@ ${marquee(P.marquee, 1, 'outline')}
     ${P.note ? `<p class="note pf-note" data-reveal>${esc(P.note)}</p>` : ''}
   </div>
 </section>
+${moreSection(x, P.more)}
 ${ctaBand(x)}`;
   return layout(x, { title: P.seoTitle || 'Portafolio', desc: P.seoDescription || P.lead, body, cls: 'is-portfolio' });
 }
@@ -1769,6 +1798,7 @@ ${p.challenge || p.solution ? `<section class="section" data-theme="light">
 <div class="pj-blocks" data-theme="dark">
 ${(p.blocks || []).filter((b) => b && BLOCKS[b.type]).map((b) => `<section class="pj-block pj-block--${esc(b.type)}">${BLOCKS[b.type](x, b)}</section>`).join('\n')}
 </div>
+${moreSection(x, p.more)}
 ${(p.results || []).length ? `<section class="section section--tight" data-theme="dark"><div class="wrap">${eyebrow(P.resultsTitle)}<div class="stats">${p.results.filter((it) => it.value).map((it) => `<div class="stats__item" data-reveal><span class="stats__value">${esc(it.value)}</span><span class="stats__label">${esc(it.label)}</span></div>`).join('')}</div></div></section>` : ''}
 ${(p.credits || []).length ? `<section class="section section--tight" data-theme="dark"><div class="wrap pj-credits">${eyebrow(P.creditsTitle)}<dl>${p.credits.filter((c) => c.role || c.name).map((c) => `<div data-reveal><dt>${esc(c.role)}</dt><dd>${esc(c.name)}</dd></div>`).join('')}</dl></div></section>` : ''}
 ${ctaBand(x, { title: P.ctaTitle })}
