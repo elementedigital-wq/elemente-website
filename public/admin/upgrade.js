@@ -231,6 +231,19 @@ export function upgradeContent(content, defaults) {
     for (const [k, v] of Object.entries(((D.i18n || {}).en) || {})) if (!(k in I.en)) I.en[k] = v;
     c.meta.rev = 16;
   }
+  if (Number(c.meta.rev) < 17) {
+    /* rev 17: conexión con Google Analytics 4 (desactivada hasta que se pegue el ID de medición) */
+    const D = defaults || {};
+    const S = (c.settings = c.settings || {});
+    if (!S.analytics || typeof S.analytics !== 'object') S.analytics = JSON.parse(JSON.stringify(((D.settings || {}).analytics) || { enabled: false, gaId: '', events: true }));
+    const K = S.cookies && typeof S.cookies === 'object' ? S.cookies : null;
+    const dk = (D.settings || {}).cookies || {};
+    if (K && !K.analyticsTextGa && dk.analyticsTextGa) K.analyticsTextGa = dk.analyticsTextGa;
+    const I = (c.i18n = c.i18n && typeof c.i18n === 'object' ? c.i18n : {});
+    I.en = I.en && typeof I.en === 'object' ? I.en : {};
+    for (const [k, v] of Object.entries(((D.i18n || {}).en) || {})) if (!(k in I.en)) I.en[k] = v;
+    c.meta.rev = 17;
+  }
   return c;
 }
 
