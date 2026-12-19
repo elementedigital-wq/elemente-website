@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 16
+  "rev": 17
  },
  "settings": {
   "siteName": "Elemente",
@@ -155,7 +155,13 @@
    "analyticsTitle": "Estadísticas",
    "analyticsText": "Cuentan visitas de forma anónima y agregada para mejorar el sitio. Sin perfiles ni terceros.",
    "mediaTitle": "Contenido externo",
-   "mediaText": "Permite reproducir videos incrustados de YouTube, TikTok, Instagram o Vimeo, que pueden usar sus propias cookies."
+   "mediaText": "Permite reproducir videos incrustados de YouTube, TikTok, Instagram o Vimeo, que pueden usar sus propias cookies.",
+   "analyticsTextGa": "Cuentan visitas de forma agregada con Google Analytics para mejorar el sitio. Solo se activan si las aceptas."
+  },
+  "analytics": {
+   "enabled": false,
+   "gaId": "",
+   "events": true
   }
  },
  "theme": {
@@ -10029,7 +10035,8 @@
    "Sitios veloces y con buenas prácticas de SEO. Además, te recomendamos hosting y SSL confiables.": "Fast sites built with SEO best practices. We also recommend reliable hosting and SSL.",
    "Soporte después del lanzamiento": "Post-launch support",
    "El dominio, el hosting y el SSL los contratas tú con el proveedor que elijas; te recomendamos opciones.": "You sign up for the domain, hosting and SSL with the provider you choose; we recommend options.",
-   "Básico: actualizaciones y correcciones": "Basic: updates and fixes"
+   "Básico: actualizaciones y correcciones": "Basic: updates and fixes",
+   "Cuentan visitas de forma agregada con Google Analytics para mejorar el sitio. Solo se activan si las aceptas.": "They count visits in aggregate with Google Analytics to improve the site. They only turn on if you accept them."
   },
   "manual": {}
  }

@@ -35,7 +35,7 @@ const SKIP_KEYS = new Set(['key', 'mode', 'type', 'slug', 'id', 'href', 'url', '
   'showIfQuestion', 'showIfValues', 'when', 'code', 'defaultView', 'currency', 'locale', 'notify', 'email', 'recipients', 'whatsapp', 'timezone',
   'separator', 'orgType', 'country', 'col2Source', 'left', 'right', 'top', 'main', 'retina', 'isotipo', 'favicon', 'space_visual', 'color',
   'keywords', 'customCss', 'year', 'logo', 'ogImage', 'twImage', 'canonical', 'schema', 'focus', 'bgType', 'bgPosition', 'svg', 'markup',
-  'phone', 'phoneDisplay', 'value', 'num', 'cats', 'cat', 'route', 'from', 'to', 'google', 'bing', 'twitter', 'priceRange', 'city', 'policyHref']);
+  'phone', 'phoneDisplay', 'value', 'num', 'cats', 'cat', 'route', 'from', 'to', 'google', 'bing', 'twitter', 'priceRange', 'city', 'policyHref', 'gaId']);
 const SKIP_KEY_RE = /(^image\d*$|Image\d*$|Href$|Url$|^bg[A-Z]|Video$|Poster$|Color$|Key$|^on[A-Z])/;
 /* Secciones del contenido que no son texto visible del sitio */
 const SKIP_ROOT = new Set(['meta', 'theme', 'icons', 'i18n', 'customPages_', 'seo_']);

@@ -212,6 +212,7 @@
       if (via === 'whatsapp') {
         window.open(`https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
         status(T('Abrimos WhatsApp con tu mensaje listo para enviar.'), 'success');
+        d.dispatchEvent(new CustomEvent('el:lead', { detail: { form: 'contacto-whatsapp' } }));
       } else {
         const sendBtn = e.submitter || $('[data-send="api"]', form);
         sendBtn && (sendBtn.disabled = true);
@@ -223,6 +224,7 @@
           if (!res.ok || !data.ok) throw new Error(data.error || 'error');
           form.reset();
           status(form.dataset.success || T('Gracias. Recibimos tu mensaje.'), 'success');
+          d.dispatchEvent(new CustomEvent('el:lead', { detail: { form: 'contacto' } }));
         } catch (err) {
           if (err.message !== 'static' && err.message !== 'error' && !/fetch|network|Failed/i.test(err.message)) { status(T(err.message), 'error'); }
           else {
@@ -313,6 +315,43 @@
   };
   track();
   consent.on((s) => { if (s.analytics && !track.done) { track.done = true; track(); } });
+
+  /* Google Analytics 4 (Ajustes → Google Analytics): se carga solo si el visitante acepta las estadísticas.
+     Modo de consentimiento de Google: todo denegado por defecto; nunca se activa publicidad. */
+  const ga = (() => {
+    const id = CFG.ga;
+    if (!id || CFG.preview) return { event() {} };
+    window.dataLayer = window.dataLayer || [];
+    const gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
+    window.gtag = gtag;
+    gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
+    let loaded = false;
+    const load = () => {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+      if (loaded) return;
+      loaded = true;
+      const s = d.createElement('script');
+      s.async = true;
+      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+      d.head.append(s);
+      gtag('js', new Date());
+      gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false, language: CFG.lang || 'es' });
+    };
+    if (consent.get('analytics')) load();
+    consent.on((s) => (s.analytics ? load() : loaded && gtag('consent', 'update', { analytics_storage: 'denied' })));
+    return { event: (name, params) => { if (loaded && consent.get('analytics')) gtag('event', name, params || {}); } };
+  })();
+  /* Conversiones: formularios enviados y clics en WhatsApp, correo o teléfono */
+  if (CFG.gaEvents) {
+    d.addEventListener('el:lead', (e) => ga.event('generate_lead', { form: (e.detail || {}).form || 'form', page_path: location.pathname }));
+    d.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      const h = a.getAttribute('href') || '';
+      const method = /^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(h) ? 'whatsapp' : /^mailto:/i.test(h) ? 'email' : /^tel:/i.test(h) ? 'phone' : '';
+      if (method) ga.event('contact', { method, page_path: location.pathname });
+    }, true);
+  }
 
   /* Videos de YouTube/Vimeo: se cargan solo tras aceptar contenido externo */
   const loadEmbed = (box) => {

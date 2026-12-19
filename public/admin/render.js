@@ -14,7 +14,7 @@ let DICT = {};
 const t = (s) => (typeof DICT[s] === 'string' && DICT[s].trim() ? DICT[s] : s);
 const ar = (r) => (LANG === 'es' || r === '/' ? r : `../${r}`);
 
-export const VERSION = '4.3.1';
+export const VERSION = '4.4.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core'];
@@ -423,6 +423,8 @@ function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex,
     comments: !!(S.comments || {}).enabled,
     lang: x.lang,
   };
+  const gaId = gaIdOf(S);
+  if (gaId && !opts.preview) { cfg.ga = gaId; if ((S.analytics || {}).events !== false) cfg.gaEvents = true; }
   if (x.lang !== 'es') cfg.i18n = Object.fromEntries(UI_JS.filter((k) => t(k) !== k).map((k) => [k, t(k)]));
   const indexable = seo.indexing !== false && !noindex && !M.noindex && !opts.preview;
   const robots = indexable ? `${M.nofollow ? 'index,nofollow' : 'index,follow'},max-image-preview:large,max-snippet:-1,max-video-preview:-1` : `noindex${M.nofollow ? ',nofollow' : ''}`;
@@ -1827,6 +1829,13 @@ function projectsSection(x, s, i) {
 </section>`;
 }
 
+/* Google Analytics 4: ID de medición válido (G-XXXXXXXXXX) y conexión activada en Ajustes → Google Analytics */
+export function gaIdOf(S) {
+  const A = (S && S.analytics) || {};
+  const id = String(A.gaId || '').trim().toUpperCase();
+  return A.enabled && /^G-[A-Z0-9]{4,15}$/.test(id) ? id : '';
+}
+
 /* Barra de cookies: consentimiento para estadísticas y contenido externo */
 function cookieBar(x) {
   const K = x.S.cookies;
@@ -1838,7 +1847,7 @@ function cookieBar(x) {
     <p class="cookies__text">${esc(K.text)} ${K.policyHref ? `<a href="${link(x.r, K.policyHref)}">${esc(K.policyLabel)}</a>` : ''}</p>
     <div class="cookies__prefs" data-cookie-prefs hidden>
       ${row('necessary', K.necessaryTitle, K.necessaryText, true)}
-      ${row('analytics', K.analyticsTitle, K.analyticsText)}
+      ${row('analytics', K.analyticsTitle, gaIdOf(x.S) && K.analyticsTextGa ? K.analyticsTextGa : K.analyticsText)}
       ${row('media', K.mediaTitle, K.mediaText)}
     </div>
     <div class="cookies__actions">

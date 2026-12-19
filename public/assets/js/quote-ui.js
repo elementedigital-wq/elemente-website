@@ -232,6 +232,7 @@ if (root) {
       const res = await fetch('/api/quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, answers }) });
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.ok) throw new Error(L(out.error || 'No se pudo enviar. Inténtalo de nuevo.'));
+      document.dispatchEvent(new CustomEvent('el:lead', { detail: { form: 'cotizador' } }));
       if (out.result) renderResult(out.result, data, out);
       else renderSummary(out.summary, data, out);
     } catch (ex) {
