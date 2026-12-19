@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 15
+  "rev": 16
  },
  "settings": {
   "siteName": "Elemente",
@@ -415,8 +415,8 @@
       "text": "Base técnica optimizada para Google y carga rápida."
      },
      {
-      "title": "Seguridad",
-      "text": "Certificado SSL, copias de seguridad y buenas prácticas."
+      "title": "Asesoría técnica",
+      "text": "Te recomendamos hosting, dominio y SSL confiables; tú los contratas a tu nombre."
      },
      {
       "title": "Analítica",
@@ -436,7 +436,7 @@
     "eyebrow": "Un solo equipo",
     "title": "Desarrollo web en Ecuador con un solo equipo",
     "paragraphs": [
-     "Hoy tu cliente te busca en Google antes de escribirte. Por eso, el desarrollo web en Ecuador ya no es un lujo: es la base para vender. Además, diseñamos y desarrollamos tu [sitio web](servicios/sitios-web.html), tu [tienda en línea](servicios/tiendas-en-linea.html) o tu sistema con un solo equipo en Ecuador. Así como cuidamos el diseño, también cuidamos la velocidad, la seguridad y el SEO.",
+     "Hoy tu cliente te busca en Google antes de escribirte. Por eso, el desarrollo web en Ecuador ya no es un lujo: es la base para vender. Además, diseñamos y desarrollamos tu [sitio web](servicios/sitios-web.html), tu [tienda en línea](servicios/tiendas-en-linea.html) o tu sistema con un solo equipo en Ecuador. Así como cuidamos el diseño, también cuidamos la velocidad y el SEO.",
      "Sobre todo, nuestro desarrollo web en Ecuador no parte de plantillas. Primero entendemos qué vendes, a quién y cómo te contactan tus clientes. Luego diseñamos cada página para que esa ruta sea corta y clara. Si tu equipo vive entre chats y hojas de Excel, también ordenamos tus ventas con un [CRM a medida](servicios/crm.html) o tu operación con un [ERP](servicios/erp.html).",
      "Gracias a nuestro administrador, tú cambias textos, fotos, productos y precios sin depender de nadie. Además, te capacitamos y te damos soporte después del lanzamiento. Mientras tanto, sigues nuestro [proceso de seis etapas](metodologia.html) con avances semanales y precio cerrado por etapa. De esta manera, sabes qué pagas y cuándo lo recibes.",
      "Para que tu sitio nazca listo para Google, seguimos la [guía de SEO de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). ¿Quieres saber cuánto cuesta tu proyecto de desarrollo web en Ecuador? Entonces [cotiza en 2 minutos](cotizador.html) o agenda un diagnóstico gratuito de 30 minutos."
@@ -465,7 +465,7 @@
      },
      {
       "q": "¿Incluye dominio, hosting y correo?",
-      "a": "Te ayudamos a contratarlos o usamos los que ya tienes. Además, nuestros planes de mantenimiento incluyen hosting, SSL, copias de seguridad y actualizaciones."
+      "a": "No. Elemente no vende dominio, hosting, correo ni certificados SSL. Te recomendamos proveedores confiables, tú los contratas a tu nombre y te acompañamos para publicar tu proyecto. Si ya los tienes, usamos los tuyos."
      },
      {
       "q": "¿Cuáles son las formas de pago?",
@@ -631,7 +631,7 @@
    "more": [
     {
      "title": "Un estudio de diseño web que piensa en tu negocio",
-     "text": "Un sitio bonito no basta si no trae clientes. Por eso, en nuestro estudio de diseño web empezamos por tus metas y no por una plantilla. Primero te escuchamos en un diagnóstico gratuito de 30 minutos. Luego te damos una propuesta clara, con precio cerrado por etapa.\n\nAdemás, trabajamos con un [proceso de seis etapas](metodologia.html) y avances semanales. Así ves cómo avanza tu web desde el inicio y opinas a tiempo. También cuidamos la velocidad, la seguridad y el SEO, porque Google premia las páginas rápidas y útiles. Su [guía de SEO para principiantes](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) lo explica muy bien."
+     "text": "Un sitio bonito no basta si no trae clientes. Por eso, en nuestro estudio de diseño web empezamos por tus metas y no por una plantilla. Primero te escuchamos en un diagnóstico gratuito de 30 minutos. Luego te damos una propuesta clara, con precio cerrado por etapa.\n\nAdemás, trabajamos con un [proceso de seis etapas](metodologia.html) y avances semanales. Así ves cómo avanza tu web desde el inicio y opinas a tiempo. También cuidamos la velocidad y el SEO, porque Google premia las páginas rápidas y útiles. Su [guía de SEO para principiantes](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) lo explica muy bien."
     },
     {
      "title": "Qué hacemos y cómo te acompañamos",
@@ -653,13 +653,13 @@
    "validateEyebrow": "Antes de publicar",
    "validateTitle": "Lo que revisamos *antes del lanzamiento.*",
    "validateParagraphs": [
-    "Probamos en celulares y computadoras, medimos la velocidad de carga, revisamos SEO técnico, formularios, pagos, correos automáticos y seguridad.",
-    "Configuramos dominio, correo, analítica y copias de seguridad, y te entregamos accesos y capacitación antes de salir en vivo."
+    "Probamos en celulares y computadoras, medimos la velocidad de carga y revisamos SEO técnico, formularios, pagos y correos automáticos.",
+    "Configuramos la analítica, te recomendamos dónde contratar dominio, hosting y correo, y te entregamos accesos y capacitación antes de salir en vivo."
    ],
    "more": [
     {
      "title": "¿Por qué un proceso de desarrollo web por etapas?",
-     "text": "Un proyecto web se complica cuando nadie sabe qué viene después. Por eso dividimos nuestro proceso de desarrollo web en seis etapas, cada una con entregables claros. Primero conversamos 30 minutos, sin costo, sobre tu negocio y tus metas. Luego te enviamos el alcance, los tiempos y un precio cerrado por etapa. Por lo tanto, desde el inicio sabes qué recibes y cuánto pagas.\n\nDespués diseñamos las pantallas clave y las validamos contigo antes de programar. De esta manera, evitas cambios caros a mitad de camino. Mientras programamos, ves avances cada semana y puedes opinar a tiempo. Además, el precio cerrado por etapa te ayuda a planificar tu inversión. Esta forma de trabajo sigue las ideas de la [Agile Alliance](https://www.agilealliance.org): ciclos cortos y entregas frecuentes.\n\nAntes de publicar, probamos todo en celulares y computadoras, medimos la velocidad y revisamos formularios, pagos y seguridad. También configuramos dominio, correo, analítica y copias de seguridad. Finalmente, te capacitamos para que administres tu sitio y seguimos contigo con soporte. Después del lanzamiento, ofrecemos además planes de mantenimiento mensuales. ¿Quieres empezar? Mira nuestras [soluciones](servicios.html), [cotiza tu proyecto](cotizador.html) en 2 minutos o [agenda tu diagnóstico](contacto.html)."
+     "text": "Un proyecto web se complica cuando nadie sabe qué viene después. Por eso dividimos nuestro proceso de desarrollo web en seis etapas, cada una con entregables claros. Primero conversamos 30 minutos, sin costo, sobre tu negocio y tus metas. Luego te enviamos el alcance, los tiempos y un precio cerrado por etapa. Por lo tanto, desde el inicio sabes qué recibes y cuánto pagas.\n\nDespués diseñamos las pantallas clave y las validamos contigo antes de programar. De esta manera, evitas cambios caros a mitad de camino. Mientras programamos, ves avances cada semana y puedes opinar a tiempo. Además, el precio cerrado por etapa te ayuda a planificar tu inversión. Esta forma de trabajo sigue las ideas de la [Agile Alliance](https://www.agilealliance.org): ciclos cortos y entregas frecuentes.\n\nAntes de publicar, probamos todo en celulares y computadoras, medimos la velocidad y revisamos formularios y pagos. También configuramos la analítica y te orientamos para contratar dominio, hosting y correo a tu nombre. Finalmente, te capacitamos para que administres tu sitio y seguimos contigo con soporte. Después del lanzamiento, ofrecemos además planes mensuales de soporte y mejoras. ¿Quieres empezar? Mira nuestras [soluciones](servicios.html), [cotiza tu proyecto](cotizador.html) en 2 minutos o [agenda tu diagnóstico](contacto.html)."
     }
    ]
   },
@@ -877,7 +877,7 @@
    "includes": [
     "Inversión por cada componente",
     "Tiempos estimados de entrega",
-    "Opciones de mantenimiento",
+    "Opciones de soporte después del lanzamiento",
     "Forma de pago por etapas"
    ],
    "talkTitle": "¿Prefieres conversarlo?",
@@ -909,7 +909,7 @@
     },
     {
      "title": "¿Qué cambia el precio de tu proyecto?",
-     "text": "Al cotizar tu página web, influyen sobre todo el número de páginas o productos, los medios de pago y las integraciones. Por ejemplo, un [sitio web corporativo](servicios/sitios-web.html) requiere menos trabajo que una [tienda en línea](servicios/tiendas-en-linea.html) con inventario y facturación. También suma si necesitas que escribamos los textos o preparemos las imágenes. Incluso puedes combinar varias soluciones, por ejemplo una tienda conectada a un CRM.\n\nEn cambio, la base técnica va incluida en todos los proyectos: diseño adaptable, administrador, SSL y SEO según la [guía de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). Además, la cotización incluye opciones de mantenimiento, así que sabes qué pasa después del lanzamiento. Al final, tú decides el alcance y te mostramos qué conviene hacer primero. Si prefieres conversarlo antes, entonces [escríbenos](contacto.html) y te respondemos en 24 horas."
+     "text": "Al cotizar tu página web, influyen sobre todo el número de páginas o productos, los medios de pago y las integraciones. Por ejemplo, un [sitio web corporativo](servicios/sitios-web.html) requiere menos trabajo que una [tienda en línea](servicios/tiendas-en-linea.html) con inventario y facturación. También suma si necesitas que escribamos los textos o preparemos las imágenes. Incluso puedes combinar varias soluciones, por ejemplo una tienda conectada a un CRM.\n\nEn cambio, la base técnica va incluida en todos los proyectos: diseño adaptable, administrador y SEO según la [guía de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). Además, la cotización incluye opciones de soporte, así que sabes qué pasa después del lanzamiento. El dominio, el hosting y el SSL los contratas tú; nosotros te recomendamos opciones. Al final, tú decides el alcance y te mostramos qué conviene hacer primero. Si prefieres conversarlo antes, entonces [escríbenos](contacto.html) y te respondemos en 24 horas."
     }
    ]
   }
@@ -1038,7 +1038,7 @@
    "desc": "Sitios web a medida, rápidos y administrables, pensados para generar contactos y ventas.",
    "intro": [
     "Tu sitio web es el primer lugar donde un cliente decide si confía en ti. Por eso lo diseñamos alrededor de tu propuesta de valor, tus servicios y una ruta clara hacia el contacto.",
-    "Incluye un administrador para que actualices textos, imágenes y servicios cuando quieras, y una base técnica sólida: velocidad, seguridad, SEO y analítica."
+    "Incluye un administrador para que actualices textos, imágenes y servicios cuando quieras, y una base técnica sólida: velocidad, SEO y analítica."
    ],
    "caps": [
     "Diseño UX/UI a medida",
@@ -1049,7 +1049,7 @@
     "Blog o noticias",
     "SEO técnico y on-page",
     "Google Analytics y Search Console",
-    "Certificado SSL y copias de seguridad",
+    "Recomendaciones de hosting, dominio y SSL",
     "Integración con redes sociales",
     "Varios idiomas (opcional)",
     "Rediseño y migración de tu sitio actual"
@@ -1080,7 +1080,7 @@
     },
     {
      "q": "¿Incluye dominio y hosting?",
-     "a": "Te ayudamos a contratarlos o usamos los que ya tienes. El plan de mantenimiento incluye hosting, SSL y actualizaciones."
+     "a": "No. Elemente no vende dominio ni hosting: te recomendamos proveedores confiables, los contratas a tu nombre y te acompañamos para publicar tu sitio. Si ya los tienes, usamos los tuyos."
     }
    ],
    "related": [
@@ -1090,7 +1090,7 @@
    "more": [
     {
      "title": "¿Qué incluye nuestro diseño de páginas web?",
-     "text": "Un buen diseño de páginas web no empieza por los colores. Primero definimos qué debe hacer tu visitante: llamarte, escribirte o pedir una cotización. Luego ordenamos tus servicios, tus casos y tus datos de contacto para que esa ruta sea corta. Por eso cada página tiene un objetivo claro y un botón visible. Por ejemplo, un sitio corporativo de 5 a 10 páginas suele estar listo en 3 a 5 semanas.\n\nAdemás, tu sitio web corporativo se adapta a celulares, tablets y computadoras. También incluye un administrador de contenidos para que cambies textos, fotos y servicios sin depender de nadie. Al mismo tiempo, cuidamos el SEO técnico, la seguridad y la velocidad según la [guía de SEO de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). Además, configuramos Google Analytics y Search Console para que midas visitas y contactos desde el primer día. Incluso puedes sumar un blog, varios idiomas o tus redes sociales.\n\nSi tu meta es una campaña puntual, quizá te convenga una [landing page](servicios/landing-pages.html). En cambio, si quieres vender en línea, mira nuestras [tiendas en línea](servicios/tiendas-en-linea.html). Y si ya tienes un sitio, también lo rediseñamos y migramos tu contenido. ¿Listo para empezar? Entonces [cotiza tu sitio](cotizador.html) en 2 minutos."
+     "text": "Un buen diseño de páginas web no empieza por los colores. Primero definimos qué debe hacer tu visitante: llamarte, escribirte o pedir una cotización. Luego ordenamos tus servicios, tus casos y tus datos de contacto para que esa ruta sea corta. Por eso cada página tiene un objetivo claro y un botón visible. Por ejemplo, un sitio corporativo de 5 a 10 páginas suele estar listo en 3 a 5 semanas.\n\nAdemás, tu sitio web corporativo se adapta a celulares, tablets y computadoras. También incluye un administrador de contenidos para que cambies textos, fotos y servicios sin depender de nadie. Al mismo tiempo, cuidamos el SEO técnico y la velocidad según la [guía de SEO de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). Además, configuramos Google Analytics y Search Console para que midas visitas y contactos desde el primer día. Incluso puedes sumar un blog, varios idiomas o tus redes sociales.\n\nSi tu meta es una campaña puntual, quizá te convenga una [landing page](servicios/landing-pages.html). En cambio, si quieres vender en línea, mira nuestras [tiendas en línea](servicios/tiendas-en-linea.html). Y si ya tienes un sitio, también lo rediseñamos y migramos tu contenido. ¿Listo para empezar? Entonces [cotiza tu sitio](cotizador.html) en 2 minutos."
     }
    ],
    "imageAlt": "Imagen conceptual del diseño de páginas web de Elemente"
@@ -1109,7 +1109,7 @@
     "Inventario, envíos y cupones",
     "Panel para ver pedidos y ventas"
    ],
-   "lead": "Creamos tiendas en línea seguras y fáciles de usar, con pagos integrados, control de inventario y todo lo necesario para vender desde el primer día.",
+   "lead": "Creamos tiendas en línea fáciles de usar, con pagos integrados, control de inventario y todo lo necesario para vender desde el primer día.",
    "desc": "E-commerce con pagos en línea, inventario y gestión de pedidos.",
    "intro": [
     "Diseñamos la experiencia de compra pensando en que el cliente encuentre rápido lo que busca y pague sin fricción, desde el celular o la computadora.",
@@ -1337,7 +1337,7 @@
     "Importación desde Excel"
    ],
    "deliverables": [
-    "Sistema en la nube con tu marca",
+    "Sistema web con tu marca",
     "Usuarios y permisos configurados",
     "Migración de tus datos",
     "Capacitación del equipo"
@@ -1412,7 +1412,7 @@
     "Integración con tienda en línea y CRM"
    ],
    "deliverables": [
-    "Sistema en la nube con tu marca",
+    "Sistema web con tu marca",
     "Módulos acordados funcionando",
     "Migración de datos",
     "Capacitación por área"
@@ -1437,7 +1437,7 @@
     },
     {
      "q": "¿Dónde se guarda la información?",
-     "a": "En la nube, con copias de seguridad automáticas y acceso por roles."
+     "a": "En el servidor o la nube que tú contrates, con acceso por roles. Te recomendamos proveedores con copias de seguridad automáticas."
     }
    ],
    "related": [
@@ -1447,7 +1447,7 @@
    "more": [
     {
      "title": "Un sistema ERP a medida que crece por módulos",
-     "text": "Muchas empresas usan un programa para facturar, otro para el inventario y varias hojas de Excel para todo lo demás. Por eso los datos no cuadran y tu equipo pierde horas digitando. En cambio, un sistema ERP a medida conecta ventas, compras, bodegas y finanzas en una sola plataforma. Así como ordena tus datos, también te da reportes y tableros para decidir con números reales.\n\nAdemás, no tienes que implementarlo todo de una vez. Primero desarrollamos el módulo que más te urge, por ejemplo inventario y kardex. Luego sumamos compras, cuentas por cobrar, punto de venta o nómina, a tu ritmo. De esta manera, cada etapa tiene precio cerrado y avances semanales. Por lo general, la primera etapa de un ERP está lista desde las 6 semanas.\n\nTambién integramos la facturación electrónica del [SRI](https://www.sri.gob.ec) con tu firma electrónica, o nos conectamos con tu proveedor actual. Incluso enlazamos tu ERP con tu [tienda en línea](servicios/tiendas-en-linea.html) y tu [CRM](servicios/crm.html), para que la información fluya sola entre varias sucursales. Además, la información vive en la nube, con copias de seguridad automáticas y acceso por roles. ¿No sabes por dónde empezar? [Cuéntanos tu operación](contacto.html) y te orientamos sin costo."
+     "text": "Muchas empresas usan un programa para facturar, otro para el inventario y varias hojas de Excel para todo lo demás. Por eso los datos no cuadran y tu equipo pierde horas digitando. En cambio, un sistema ERP a medida conecta ventas, compras, bodegas y finanzas en una sola plataforma. Así como ordena tus datos, también te da reportes y tableros para decidir con números reales.\n\nAdemás, no tienes que implementarlo todo de una vez. Primero desarrollamos el módulo que más te urge, por ejemplo inventario y kardex. Luego sumamos compras, cuentas por cobrar, punto de venta o nómina, a tu ritmo. De esta manera, cada etapa tiene precio cerrado y avances semanales. Por lo general, la primera etapa de un ERP está lista desde las 6 semanas.\n\nTambién integramos la facturación electrónica del [SRI](https://www.sri.gob.ec) con tu firma electrónica, o nos conectamos con tu proveedor actual. Incluso enlazamos tu ERP con tu [tienda en línea](servicios/tiendas-en-linea.html) y tu [CRM](servicios/crm.html), para que la información fluya sola entre varias sucursales. Además, el acceso es por roles y te recomendamos dónde alojar tus datos con copias de seguridad automáticas. ¿No sabes por dónde empezar? [Cuéntanos tu operación](contacto.html) y te orientamos sin costo."
     }
    ],
    "imageAlt": "Imagen conceptual de un sistema ERP a medida para empresas"
@@ -1484,7 +1484,7 @@
     "App instalable (PWA)",
     "Integración con APIs",
     "Analítica de uso",
-    "Escalabilidad en la nube"
+    "Arquitectura preparada para crecer"
    ],
    "deliverables": [
     "Aplicación en producción",
@@ -2036,7 +2036,7 @@
   },
   {
    "title": "Pruebas y lanzamiento",
-   "text": "Probamos en celulares y computadoras, configuramos dominio, correo y analítica, y publicamos."
+   "text": "Probamos en celulares y computadoras, configuramos la analítica y publicamos en el hosting que elijas."
   },
   {
    "title": "Capacitación y soporte",
@@ -2057,8 +2057,8 @@
    "text": "Web, tienda, CRM y ERP conectados y hechos por las mismas personas."
   },
   {
-   "title": "Rápido y seguro",
-   "text": "Sitios veloces, con SSL, copias de seguridad y buenas prácticas de SEO."
+   "title": "Rápido y bien hecho",
+   "text": "Sitios veloces y con buenas prácticas de SEO. Además, te recomendamos hosting y SSL confiables."
   },
   {
    "title": "Precio claro",
@@ -8253,7 +8253,7 @@
      },
      {
       "key": "mantenimiento",
-      "label": "Hosting y mantenimiento",
+      "label": "Soporte después del lanzamiento",
       "type": "single",
       "required": true,
       "options": [
@@ -8265,7 +8265,7 @@
        },
        {
         "key": "basico",
-        "label": "Básico: hosting, SSL y actualizaciones",
+        "label": "Básico: actualizaciones y correcciones",
         "price": 35,
         "mode": "monthly"
        },
@@ -8281,7 +8281,8 @@
         "price": 250,
         "mode": "monthly"
        }
-      ]
+      ],
+      "help": "El dominio, el hosting y el SSL los contratas tú con el proveedor que elijas; te recomendamos opciones."
      }
     ]
    },
@@ -10003,7 +10004,32 @@
    "Imagen conceptual de aplicaciones web a medida en varios dispositivos": "Concept image of custom web applications on several devices",
    "Interfaces digitales con luz turquesa: soluciones web a medida": "Digital interfaces in turquoise light: custom web solutions",
    "Universo Elemente: exploración visual de nuestro estudio de diseño web": "Elemente Universe: a visual exploration of our web design studio",
-   "Plano y volumen: exploración visual del proceso de desarrollo web": "Flat and volume: a visual exploration of the web development process"
+   "Plano y volumen: exploración visual del proceso de desarrollo web": "Flat and volume: a visual exploration of the web development process",
+   "Asesoría técnica": "Technical advice",
+   "Te recomendamos hosting, dominio y SSL confiables; tú los contratas a tu nombre.": "We recommend reliable hosting, domain and SSL providers; you sign up for them in your name.",
+   "Hoy tu cliente te busca en Google antes de escribirte. Por eso, el desarrollo web en Ecuador ya no es un lujo: es la base para vender. Además, diseñamos y desarrollamos tu [sitio web](servicios/sitios-web.html), tu [tienda en línea](servicios/tiendas-en-linea.html) o tu sistema con un solo equipo en Ecuador. Así como cuidamos el diseño, también cuidamos la velocidad y el SEO.": "Today your customers search for you on Google before they write to you. That's why web development in Ecuador is no longer a luxury: it's the foundation for selling. We design and develop your [website](servicios/sitios-web.html), your [online store](servicios/tiendas-en-linea.html) or your system with a single team in Ecuador. Just as we care about design, we also care about speed and SEO.",
+   "No. Elemente no vende dominio, hosting, correo ni certificados SSL. Te recomendamos proveedores confiables, tú los contratas a tu nombre y te acompañamos para publicar tu proyecto. Si ya los tienes, usamos los tuyos.": "No. Elemente doesn't sell domains, hosting, email or SSL certificates. We recommend reliable providers, you sign up for them in your name and we guide you to publish your project. If you already have them, we use yours.",
+   "Probamos en celulares y computadoras, medimos la velocidad de carga y revisamos SEO técnico, formularios, pagos y correos automáticos.": "We test on phones and computers, measure load speed, and review technical SEO, forms, payments and automated emails.",
+   "Configuramos la analítica, te recomendamos dónde contratar dominio, hosting y correo, y te entregamos accesos y capacitación antes de salir en vivo.": "We set up analytics, recommend where to get your domain, hosting and email, and hand over access and training before going live.",
+   "Un proyecto web se complica cuando nadie sabe qué viene después. Por eso dividimos nuestro proceso de desarrollo web en seis etapas, cada una con entregables claros. Primero conversamos 30 minutos, sin costo, sobre tu negocio y tus metas. Luego te enviamos el alcance, los tiempos y un precio cerrado por etapa. Por lo tanto, desde el inicio sabes qué recibes y cuánto pagas.\n\nDespués diseñamos las pantallas clave y las validamos contigo antes de programar. De esta manera, evitas cambios caros a mitad de camino. Mientras programamos, ves avances cada semana y puedes opinar a tiempo. Además, el precio cerrado por etapa te ayuda a planificar tu inversión. Esta forma de trabajo sigue las ideas de la [Agile Alliance](https://www.agilealliance.org): ciclos cortos y entregas frecuentes.\n\nAntes de publicar, probamos todo en celulares y computadoras, medimos la velocidad y revisamos formularios y pagos. También configuramos la analítica y te orientamos para contratar dominio, hosting y correo a tu nombre. Finalmente, te capacitamos para que administres tu sitio y seguimos contigo con soporte. Después del lanzamiento, ofrecemos además planes mensuales de soporte y mejoras. ¿Quieres empezar? Mira nuestras [soluciones](servicios.html), [cotiza tu proyecto](cotizador.html) en 2 minutos o [agenda tu diagnóstico](contacto.html).": "A web project gets messy when nobody knows what comes next. That's why we split our web development process into six stages, each with clear deliverables. First we talk for 30 minutes, free of charge, about your business and your goals. Then we send you the scope, the timeline and a fixed price per stage. So from the start, you know what you get and what you pay.\n\nNext we design the key screens and validate them with you before coding. That way, you avoid costly changes halfway through. While we build, you see progress every week and can give feedback in time. The fixed price per stage also helps you plan your investment. This way of working follows the ideas of the [Agile Alliance](https://www.agilealliance.org): short cycles and frequent releases.\n\nBefore launch, we test everything on phones and computers, measure speed and check forms and payments. We also set up analytics and guide you to get your domain, hosting and email in your name. Finally, we train you to manage your site and stay with you with ongoing support. After launch, we also offer monthly support and improvement plans. Want to get started? See our [solutions](servicios.html), [get a quote](cotizador.html) in 2 minutes or [book your assessment](contacto.html).",
+   "Probamos en celulares y computadoras, configuramos la analítica y publicamos en el hosting que elijas.": "We test on phones and computers, set up analytics and go live on the hosting you choose.",
+   "Un sitio bonito no basta si no trae clientes. Por eso, en nuestro estudio de diseño web empezamos por tus metas y no por una plantilla. Primero te escuchamos en un diagnóstico gratuito de 30 minutos. Luego te damos una propuesta clara, con precio cerrado por etapa.\n\nAdemás, trabajamos con un [proceso de seis etapas](metodologia.html) y avances semanales. Así ves cómo avanza tu web desde el inicio y opinas a tiempo. También cuidamos la velocidad y el SEO, porque Google premia las páginas rápidas y útiles. Su [guía de SEO para principiantes](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) lo explica muy bien.": "A pretty website is not enough if it brings no customers. That is why our web design studio starts with your goals, not with a template. First, we listen to you in a free 30-minute assessment. Then we give you a clear proposal, with a fixed price per stage.\n\nWe also work with a [six-stage process](metodologia.html) and weekly progress updates. That way you see your website grow from day one and give feedback in time. We also take care of speed and SEO, because Google rewards fast, helpful pages. Its [SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) explains it very well.",
+   "Opciones de soporte después del lanzamiento": "Post-launch support options",
+   "Al cotizar tu página web, influyen sobre todo el número de páginas o productos, los medios de pago y las integraciones. Por ejemplo, un [sitio web corporativo](servicios/sitios-web.html) requiere menos trabajo que una [tienda en línea](servicios/tiendas-en-linea.html) con inventario y facturación. También suma si necesitas que escribamos los textos o preparemos las imágenes. Incluso puedes combinar varias soluciones, por ejemplo una tienda conectada a un CRM.\n\nEn cambio, la base técnica va incluida en todos los proyectos: diseño adaptable, administrador y SEO según la [guía de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). Además, la cotización incluye opciones de soporte, así que sabes qué pasa después del lanzamiento. El dominio, el hosting y el SSL los contratas tú; nosotros te recomendamos opciones. Al final, tú decides el alcance y te mostramos qué conviene hacer primero. Si prefieres conversarlo antes, entonces [escríbenos](contacto.html) y te respondemos en 24 horas.": "When quoting your website, what matters most is the number of pages or products, the payment methods and the integrations. For example, a [corporate website](servicios/sitios-web.html) takes less work than an [online store](servicios/tiendas-en-linea.html) with inventory and invoicing. It also adds up if you need us to write the copy or prepare the images. You can even combine several solutions, for example a store connected to a CRM.\n\nThe technical foundation, however, comes with every project: responsive design, a content manager and SEO following [Google's guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). The quote also includes support options, so you know what happens after launch. You sign up for the domain, hosting and SSL yourself; we recommend options. In the end, you decide the scope and we show you what makes sense to do first. If you'd rather talk first, [write to us](contacto.html) and we'll reply within 24 hours.",
+   "Incluye un administrador para que actualices textos, imágenes y servicios cuando quieras, y una base técnica sólida: velocidad, SEO y analítica.": "It includes an admin panel so you can update text, images and services whenever you want, plus a solid technical foundation: speed, SEO and analytics.",
+   "Recomendaciones de hosting, dominio y SSL": "Hosting, domain and SSL recommendations",
+   "No. Elemente no vende dominio ni hosting: te recomendamos proveedores confiables, los contratas a tu nombre y te acompañamos para publicar tu sitio. Si ya los tienes, usamos los tuyos.": "No. Elemente doesn't sell domains or hosting: we recommend reliable providers, you sign up in your name and we guide you to publish your site. If you already have them, we use yours.",
+   "Un buen diseño de páginas web no empieza por los colores. Primero definimos qué debe hacer tu visitante: llamarte, escribirte o pedir una cotización. Luego ordenamos tus servicios, tus casos y tus datos de contacto para que esa ruta sea corta. Por eso cada página tiene un objetivo claro y un botón visible. Por ejemplo, un sitio corporativo de 5 a 10 páginas suele estar listo en 3 a 5 semanas.\n\nAdemás, tu sitio web corporativo se adapta a celulares, tablets y computadoras. También incluye un administrador de contenidos para que cambies textos, fotos y servicios sin depender de nadie. Al mismo tiempo, cuidamos el SEO técnico y la velocidad según la [guía de SEO de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). Además, configuramos Google Analytics y Search Console para que midas visitas y contactos desde el primer día. Incluso puedes sumar un blog, varios idiomas o tus redes sociales.\n\nSi tu meta es una campaña puntual, quizá te convenga una [landing page](servicios/landing-pages.html). En cambio, si quieres vender en línea, mira nuestras [tiendas en línea](servicios/tiendas-en-linea.html). Y si ya tienes un sitio, también lo rediseñamos y migramos tu contenido. ¿Listo para empezar? Entonces [cotiza tu sitio](cotizador.html) en 2 minutos.": "Good web page design doesn't start with colors. First we define what your visitor should do: call you, write to you or ask for a quote. Then we organize your services, case studies and contact details so that path is short. That's why every page has a clear goal and a visible button. For example, a corporate website of 5 to 10 pages is usually ready in 3 to 5 weeks.\n\nYour corporate website also adapts to phones, tablets and computers. It includes a content manager so you can change text, photos and services without depending on anyone. At the same time, we take care of technical SEO and speed following [Google's SEO guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). We also set up Google Analytics and Search Console so you can track visits and leads from day one. You can even add a blog, several languages or your social media.\n\nIf your goal is a one-off campaign, a [landing page](servicios/landing-pages.html) may suit you better. If you want to sell online, check out our [online stores](servicios/tiendas-en-linea.html). And if you already have a website, we can also redesign it and migrate your content. Ready to start? Then [get a quote for your site](cotizador.html) in 2 minutes.",
+   "Creamos tiendas en línea fáciles de usar, con pagos integrados, control de inventario y todo lo necesario para vender desde el primer día.": "We build easy-to-use online stores with built-in payments, inventory control and everything you need to sell from day one.",
+   "Sistema web con tu marca": "Web system with your branding",
+   "En el servidor o la nube que tú contrates, con acceso por roles. Te recomendamos proveedores con copias de seguridad automáticas.": "On the server or cloud you sign up for, with role-based access. We recommend providers with automatic backups.",
+   "Muchas empresas usan un programa para facturar, otro para el inventario y varias hojas de Excel para todo lo demás. Por eso los datos no cuadran y tu equipo pierde horas digitando. En cambio, un sistema ERP a medida conecta ventas, compras, bodegas y finanzas en una sola plataforma. Así como ordena tus datos, también te da reportes y tableros para decidir con números reales.\n\nAdemás, no tienes que implementarlo todo de una vez. Primero desarrollamos el módulo que más te urge, por ejemplo inventario y kardex. Luego sumamos compras, cuentas por cobrar, punto de venta o nómina, a tu ritmo. De esta manera, cada etapa tiene precio cerrado y avances semanales. Por lo general, la primera etapa de un ERP está lista desde las 6 semanas.\n\nTambién integramos la facturación electrónica del [SRI](https://www.sri.gob.ec) con tu firma electrónica, o nos conectamos con tu proveedor actual. Incluso enlazamos tu ERP con tu [tienda en línea](servicios/tiendas-en-linea.html) y tu [CRM](servicios/crm.html), para que la información fluya sola entre varias sucursales. Además, el acceso es por roles y te recomendamos dónde alojar tus datos con copias de seguridad automáticas. ¿No sabes por dónde empezar? [Cuéntanos tu operación](contacto.html) y te orientamos sin costo.": "Many companies use one program for invoicing, another for inventory and several Excel sheets for everything else. That's why the numbers don't match and your team loses hours typing. A custom ERP system, on the other hand, connects sales, purchasing, warehouses and finance in a single platform. As well as organizing your data, it gives you reports and dashboards to decide with real numbers.\n\nAlso, you don't have to implement everything at once. First we build the module you need most, for example inventory and stock records. Then we add purchasing, accounts receivable, point of sale or payroll, at your pace. That way, every stage has a fixed price and weekly progress. The first stage of an ERP is usually ready from 6 weeks.\n\nWe also integrate electronic invoicing with the [SRI](https://www.sri.gob.ec) using your digital signature, or connect to your current provider. We can even link your ERP to your [online store](servicios/tiendas-en-linea.html) and your [CRM](servicios/crm.html), so information flows on its own across several branches. Access is role-based, and we recommend where to host your data with automatic backups. Not sure where to start? [Tell us about your operation](contacto.html) and we'll guide you for free.",
+   "Arquitectura preparada para crecer": "Architecture ready to grow",
+   "Rápido y bien hecho": "Fast and well built",
+   "Sitios veloces y con buenas prácticas de SEO. Además, te recomendamos hosting y SSL confiables.": "Fast sites built with SEO best practices. We also recommend reliable hosting and SSL.",
+   "Soporte después del lanzamiento": "Post-launch support",
+   "El dominio, el hosting y el SSL los contratas tú con el proveedor que elijas; te recomendamos opciones.": "You sign up for the domain, hosting and SSL with the provider you choose; we recommend options.",
+   "Básico: actualizaciones y correcciones": "Basic: updates and fixes"
   },
   "manual": {}
  }

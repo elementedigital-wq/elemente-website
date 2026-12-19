@@ -92,7 +92,7 @@ function quote_mail($C, $q, $origin, $final = false): array {
     quote_js_truthy($rate) ? [quote_js_string($taxLabel) . ' ' . $rateStr . ' %' . ($incl ? ' (incluido)' : ''), quote_money($cfg, $tax)] : null,
     $hasFinal || $display === 'exact' ? ['Total', quote_money($cfg, $total)] : null,
     quote_js_truthy($depositPct) && ($hasFinal || $display === 'exact') ? ['Anticipo (' . quote_js_string($depositPct) . ' %)', quote_money($cfg, $deposit)] : null,
-    quote_js_truthy($monthly) ? ['Mensualidad (hosting y mantenimiento)', quote_money($cfg, quote_get($r, 'monthlyTotal')) . '/mes'] : null,
+    quote_js_truthy($monthly) ? ['Mensualidad (soporte y mejoras)', quote_money($cfg, quote_get($r, 'monthlyTotal')) . '/mes'] : null,
   ]));
   $cta = quote_mail_abs($origin, quote_get($E, 'ctaHref'));
   $wa = 'https://wa.me/' . preg_replace('/\D/', '', quote_js_truthy(quote_get($S, 'whatsapp')) ? quote_js_string($S['whatsapp']) : '')

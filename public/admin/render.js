@@ -14,7 +14,7 @@ let DICT = {};
 const t = (s) => (typeof DICT[s] === 'string' && DICT[s].trim() ? DICT[s] : s);
 const ar = (r) => (LANG === 'es' || r === '/' ? r : `../${r}`);
 
-export const VERSION = '4.3.0';
+export const VERSION = '4.3.1';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core'];

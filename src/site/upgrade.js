@@ -198,12 +198,7 @@ export function upgradeContent(content, defaults) {
     /* rev 15: SEO de todas las páginas (frase clave, títulos, descripciones), textos ampliados con enlaces
        y entradas optimizadas. Solo cambia lo que sigue igual al texto original: respeta lo editado a mano. */
     const D = defaults || {};
-    for (const [path, old] of SEO15_SET) {
-      const cur = getAt(c, path);
-      const next = getAt(D, path);
-      const same = old === null ? !cur.ok || cur.value === undefined || cur.value === '' : cur.ok && cur.value === old;
-      if (same && next.ok && typeof next.value === 'string' && walkPath(c, path)) setAt(c, path, next.value);
-    }
+    replaceUnedited(c, D, SEO15_SET);
     for (const path of SEO15_MORE) {
       const t = getAt(c, path);
       const d = getAt(D, path);
@@ -226,7 +221,28 @@ export function upgradeContent(content, defaults) {
     for (const [k, v] of Object.entries(((D.i18n || {}).en) || {})) if (!(k in I.en)) I.en[k] = v;
     c.meta.rev = 15;
   }
+  if (Number(c.meta.rev) < 16) {
+    /* rev 16: Elemente no vende hosting, dominio, SSL ni copias de seguridad: solo los recomienda.
+       Textos y cotizador ajustados (el plan mensual pasa a ser de soporte, sin hosting). */
+    const D = defaults || {};
+    replaceUnedited(c, D, REV16_SET);
+    const I = (c.i18n = c.i18n && typeof c.i18n === 'object' ? c.i18n : {});
+    I.en = I.en && typeof I.en === 'object' ? I.en : {};
+    for (const [k, v] of Object.entries(((D.i18n || {}).en) || {})) if (!(k in I.en)) I.en[k] = v;
+    c.meta.rev = 16;
+  }
   return c;
+}
+
+/* Reemplaza cada texto por el nuevo de los valores por defecto solo si sigue igual al original
+   (old === null: solo si el campo está vacío o no existe) */
+function replaceUnedited(c, D, list) {
+  for (const [path, old] of list) {
+    const cur = getAt(c, path);
+    const next = getAt(D, path);
+    const same = old === null ? !cur.ok || cur.value === undefined || cur.value === '' : cur.ok && cur.value === old;
+    if (same && next.ok && typeof next.value === 'string' && walkPath(c, path)) setAt(c, path, next.value);
+  }
 }
 
 /* Rutas tipo «services[slug=crm].lead», «home.sections[id=inicio].text» o «a.b[2]» */
@@ -318,3 +334,32 @@ const SEO15_SET = [
 ];
 /* rev 15: objetos que reciben el texto ampliado (more) si aún no tienen uno */
 const SEO15_MORE = ["pages.servicios", "services[slug=sitios-web]", "services[slug=tiendas-en-linea]", "services[slug=catalogos-digitales]", "services[slug=landing-pages]", "services[slug=crm]", "services[slug=erp]", "services[slug=web-apps]", "pages.cotizador", "pages.contacto", "pages.metodologia", "pages.nosotros", "pages.universo", "pages.portafolio", "explorations[slug=sistema-de-identidad]", "explorations[slug=packaging-en-contexto]", "explorations[slug=retail-que-conecta]", "explorations[slug=experiencia-digital]", "explorations[slug=espacios-de-marca]", "microsites[slug=packaging-studio]", "microsites[slug=retail-lab]", "microsites[slug=brand-spaces]", "pages.insights", "articles[slug=estrategia-antes-de-estetica]", "articles[slug=packaging-entre-diseno-y-produccion]", "articles[slug=shopper-marketing-visual]", "articles[slug=del-prototipo-al-mvp]", "articles[slug=ia-con-direccion-de-arte]", "articles[slug=visualizacion-3d-para-decidir]", "projects[slug=aurora-identidad]", "projects[slug=linea-botanica-packaging]", "projects[slug=portal-horizonte-digital]"];
+/* rev 16: textos que mencionaban hosting, dominio, SSL o seguridad como servicio propio */
+const REV16_SET = [
+  ["home.sections[id=incluye].items[3].title", "Seguridad"],
+  ["home.sections[id=incluye].items[3].text", "Certificado SSL, copias de seguridad y buenas prácticas."],
+  ["home.sections[id=desarrollo-web].paragraphs[0]", "Hoy tu cliente te busca en Google antes de escribirte. Por eso, el desarrollo web en Ecuador ya no es un lujo: es la base para vender. Además, diseñamos y desarrollamos tu [sitio web](servicios/sitios-web.html), tu [tienda en línea](servicios/tiendas-en-linea.html) o tu sistema con un solo equipo en Ecuador. Así como cuidamos el diseño, también cuidamos la velocidad, la seguridad y el SEO."],
+  ["home.sections[id=preguntas].items[3].a", "Te ayudamos a contratarlos o usamos los que ya tienes. Además, nuestros planes de mantenimiento incluyen hosting, SSL, copias de seguridad y actualizaciones."],
+  ["pages.metodologia.validateParagraphs[0]", "Probamos en celulares y computadoras, medimos la velocidad de carga, revisamos SEO técnico, formularios, pagos, correos automáticos y seguridad."],
+  ["pages.metodologia.validateParagraphs[1]", "Configuramos dominio, correo, analítica y copias de seguridad, y te entregamos accesos y capacitación antes de salir en vivo."],
+  ["pages.metodologia.more[0].text", "Un proyecto web se complica cuando nadie sabe qué viene después. Por eso dividimos nuestro proceso de desarrollo web en seis etapas, cada una con entregables claros. Primero conversamos 30 minutos, sin costo, sobre tu negocio y tus metas. Luego te enviamos el alcance, los tiempos y un precio cerrado por etapa. Por lo tanto, desde el inicio sabes qué recibes y cuánto pagas.\n\nDespués diseñamos las pantallas clave y las validamos contigo antes de programar. De esta manera, evitas cambios caros a mitad de camino. Mientras programamos, ves avances cada semana y puedes opinar a tiempo. Además, el precio cerrado por etapa te ayuda a planificar tu inversión. Esta forma de trabajo sigue las ideas de la [Agile Alliance](https://www.agilealliance.org): ciclos cortos y entregas frecuentes.\n\nAntes de publicar, probamos todo en celulares y computadoras, medimos la velocidad y revisamos formularios, pagos y seguridad. También configuramos dominio, correo, analítica y copias de seguridad. Finalmente, te capacitamos para que administres tu sitio y seguimos contigo con soporte. Después del lanzamiento, ofrecemos además planes de mantenimiento mensuales. ¿Quieres empezar? Mira nuestras [soluciones](servicios.html), [cotiza tu proyecto](cotizador.html) en 2 minutos o [agenda tu diagnóstico](contacto.html)."],
+  ["methodology[4].text", "Probamos en celulares y computadoras, configuramos dominio, correo y analítica, y publicamos."],
+  ["pages.nosotros.more[0].text", "Un sitio bonito no basta si no trae clientes. Por eso, en nuestro estudio de diseño web empezamos por tus metas y no por una plantilla. Primero te escuchamos en un diagnóstico gratuito de 30 minutos. Luego te damos una propuesta clara, con precio cerrado por etapa.\n\nAdemás, trabajamos con un [proceso de seis etapas](metodologia.html) y avances semanales. Así ves cómo avanza tu web desde el inicio y opinas a tiempo. También cuidamos la velocidad, la seguridad y el SEO, porque Google premia las páginas rápidas y útiles. Su [guía de SEO para principiantes](https://developers.google.com/search/docs/fundamentals/seo-starter-guide) lo explica muy bien."],
+  ["pages.cotizador.includes[2]", "Opciones de mantenimiento"],
+  ["pages.cotizador.more[1].text", "Al cotizar tu página web, influyen sobre todo el número de páginas o productos, los medios de pago y las integraciones. Por ejemplo, un [sitio web corporativo](servicios/sitios-web.html) requiere menos trabajo que una [tienda en línea](servicios/tiendas-en-linea.html) con inventario y facturación. También suma si necesitas que escribamos los textos o preparemos las imágenes. Incluso puedes combinar varias soluciones, por ejemplo una tienda conectada a un CRM.\n\nEn cambio, la base técnica va incluida en todos los proyectos: diseño adaptable, administrador, SSL y SEO según la [guía de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). Además, la cotización incluye opciones de mantenimiento, así que sabes qué pasa después del lanzamiento. Al final, tú decides el alcance y te mostramos qué conviene hacer primero. Si prefieres conversarlo antes, entonces [escríbenos](contacto.html) y te respondemos en 24 horas."],
+  ["services[slug=sitios-web].intro[1]", "Incluye un administrador para que actualices textos, imágenes y servicios cuando quieras, y una base técnica sólida: velocidad, seguridad, SEO y analítica."],
+  ["services[slug=sitios-web].caps[8]", "Certificado SSL y copias de seguridad"],
+  ["services[slug=sitios-web].faq[2].a", "Te ayudamos a contratarlos o usamos los que ya tienes. El plan de mantenimiento incluye hosting, SSL y actualizaciones."],
+  ["services[slug=sitios-web].more[0].text", "Un buen diseño de páginas web no empieza por los colores. Primero definimos qué debe hacer tu visitante: llamarte, escribirte o pedir una cotización. Luego ordenamos tus servicios, tus casos y tus datos de contacto para que esa ruta sea corta. Por eso cada página tiene un objetivo claro y un botón visible. Por ejemplo, un sitio corporativo de 5 a 10 páginas suele estar listo en 3 a 5 semanas.\n\nAdemás, tu sitio web corporativo se adapta a celulares, tablets y computadoras. También incluye un administrador de contenidos para que cambies textos, fotos y servicios sin depender de nadie. Al mismo tiempo, cuidamos el SEO técnico, la seguridad y la velocidad según la [guía de SEO de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). Además, configuramos Google Analytics y Search Console para que midas visitas y contactos desde el primer día. Incluso puedes sumar un blog, varios idiomas o tus redes sociales.\n\nSi tu meta es una campaña puntual, quizá te convenga una [landing page](servicios/landing-pages.html). En cambio, si quieres vender en línea, mira nuestras [tiendas en línea](servicios/tiendas-en-linea.html). Y si ya tienes un sitio, también lo rediseñamos y migramos tu contenido. ¿Listo para empezar? Entonces [cotiza tu sitio](cotizador.html) en 2 minutos."],
+  ["services[slug=tiendas-en-linea].lead", "Creamos tiendas en línea seguras y fáciles de usar, con pagos integrados, control de inventario y todo lo necesario para vender desde el primer día."],
+  ["services[slug=crm].deliverables[0]", "Sistema en la nube con tu marca"],
+  ["services[slug=erp].deliverables[0]", "Sistema en la nube con tu marca"],
+  ["services[slug=erp].faq[2].a", "En la nube, con copias de seguridad automáticas y acceso por roles."],
+  ["services[slug=erp].more[0].text", "Muchas empresas usan un programa para facturar, otro para el inventario y varias hojas de Excel para todo lo demás. Por eso los datos no cuadran y tu equipo pierde horas digitando. En cambio, un sistema ERP a medida conecta ventas, compras, bodegas y finanzas en una sola plataforma. Así como ordena tus datos, también te da reportes y tableros para decidir con números reales.\n\nAdemás, no tienes que implementarlo todo de una vez. Primero desarrollamos el módulo que más te urge, por ejemplo inventario y kardex. Luego sumamos compras, cuentas por cobrar, punto de venta o nómina, a tu ritmo. De esta manera, cada etapa tiene precio cerrado y avances semanales. Por lo general, la primera etapa de un ERP está lista desde las 6 semanas.\n\nTambién integramos la facturación electrónica del [SRI](https://www.sri.gob.ec) con tu firma electrónica, o nos conectamos con tu proveedor actual. Incluso enlazamos tu ERP con tu [tienda en línea](servicios/tiendas-en-linea.html) y tu [CRM](servicios/crm.html), para que la información fluya sola entre varias sucursales. Además, la información vive en la nube, con copias de seguridad automáticas y acceso por roles. ¿No sabes por dónde empezar? [Cuéntanos tu operación](contacto.html) y te orientamos sin costo."],
+  ["services[slug=web-apps].caps[11]", "Escalabilidad en la nube"],
+  ["differentiators[3].title", "Rápido y seguro"],
+  ["differentiators[3].text", "Sitios veloces, con SSL, copias de seguridad y buenas prácticas de SEO."],
+  ["quote.steps[key=crecimiento].questions[key=mantenimiento].label", "Hosting y mantenimiento"],
+  ["quote.steps[key=crecimiento].questions[key=mantenimiento].help", null],
+  ["quote.steps[key=crecimiento].questions[key=mantenimiento].options[key=basico].label", "Básico: hosting, SSL y actualizaciones"],
+];

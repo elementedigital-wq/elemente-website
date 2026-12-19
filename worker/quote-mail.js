@@ -35,7 +35,7 @@ export function quoteMail(C, q, origin, { final = false } = {}) {
     rate ? [`${cfg.taxLabel || 'IVA'} ${rate} %${incl ? ' (incluido)' : ''}`, money(cfg, tax)] : null,
     hasFinal || r.display === 'exact' ? ['Total', money(cfg, total)] : null,
     cfg.depositPct && (hasFinal || r.display === 'exact') ? [`Anticipo (${cfg.depositPct} %)`, money(cfg, deposit)] : null,
-    r.monthly ? ['Mensualidad (hosting y mantenimiento)', `${money(cfg, r.monthlyTotal)}/mes`] : null,
+    r.monthly ? ['Mensualidad (soporte y mejoras)', `${money(cfg, r.monthlyTotal)}/mes`] : null,
   ].filter(Boolean);
   const cta = abs(origin, E.ctaHref);
   const wa = `https://wa.me/${String(S.whatsapp || '').replace(/\D/g, '')}?text=${encodeURIComponent(`Hola, sobre la cotización ${q.number}.`)}`;
