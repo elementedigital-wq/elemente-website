@@ -365,6 +365,29 @@ function el_admin_api(Store $s, string $p, string $m, array $session): void {
     }
     el_fail('Ruta no encontrada.', 404);
   }
+  /* Analítica: conexión con Google (Analytics 4 y Search Console) mediante cuenta de servicio */
+  if (str_starts_with($p, '/google')) {
+    $need('settings');
+    if ($p === '/google' && $m === 'GET') el_send_json(['ok' => true, 'connection' => el_google_public($s->getKV(EL_GOOGLE_KEY)), 'siteUrl' => el_origin()]);
+    if ($p === '/google/connect' && $m === 'POST') {
+      $b = el_body();
+      $r = el_google_connect($s, $b, $who);
+      if (!empty($r['error'])) el_fail($r['error']);
+      $c = $r['connection'];
+      $s->log($who, !empty($b['key']) ? 'Google conectado' : 'Google: propiedad o sitio actualizados', $c['email'] . ' · GA ' . ($c['propertyId'] ?: '—') . ' · SC ' . ($c['scSite'] ?: '—'));
+      el_send_json($r);
+    }
+    if ($p === '/google/disconnect' && $m === 'POST') { $r = el_google_disconnect($s); $s->log($who, 'Google desconectado'); el_send_json($r); }
+    if ($p === '/google/query' && $m === 'POST') {
+      $b = el_body();
+      $api = (string) ($b['api'] ?? '');
+      $r = el_google_query($s, $api, $b['body'] ?? []);
+      if (!empty($r['error'])) el_send_json(['ok' => false, 'error' => $r['error'], 'reason' => $r['reason'] ?? '', 'detail' => $r['detail'] ?? ''], $r['status'] ?? 400);
+      if (preg_match('/\.(create|submit)$/', $api)) $s->log($who, "Google: $api", mb_substr(el_json($b['body'] ?? []), 0, 200));
+      el_send_json($r);
+    }
+    el_fail('Ruta no encontrada.', 404);
+  }
   if ($p === '/stats' && $m === 'GET') el_send_json(['ok' => true] + $s->stats(el_qs('days', '30')) + ['counts' => $s->counts()]);
   if ($p === '/audit' && $m === 'GET') { $need('users'); el_send_json(['ok' => true, 'items' => $s->listAudit()]); }
 

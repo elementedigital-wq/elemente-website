@@ -16,7 +16,7 @@ servidor (`index.php`, `.htaccess` y la carpeta `php/`): no necesita Node, Compo
 ## Requisitos
 
 - Plan **Premium, Business o Cloud** (PHP + Git + SSL + cron). Funciona con el plan *Single*.
-- **PHP 8.1 o superior** (recomendado 8.2/8.3) con `pdo_sqlite`, `curl`, `mbstring` (vienen activas en Hostinger).
+- **PHP 8.1 o superior** (recomendado 8.2/8.3) con `pdo_sqlite`, `curl`, `mbstring` y `openssl` (vienen activas en Hostinger; `openssl` firma la conexión con Google del panel Analítica).
 - Dominio conectado al hosting y **SSL activo** (el acceso al CMS usa cookies seguras).
 
 ## 1. Conectar GitHub

@@ -57,6 +57,7 @@ export class CmsStore extends DurableObject {
   q(query, ...b) { return this.sql.exec(query, ...b).toArray(); }
   one(query, ...b) { return this.sql.exec(query, ...b).toArray()[0] || null; }
   getKV(k) { const r = this.one('SELECT v FROM kv WHERE k=?', k); return r ? JSON.parse(r.v) : null; }
+  delKV(k) { this.sql.exec('DELETE FROM kv WHERE k=?', k); }
   setKV(k, v) { this.sql.exec('INSERT INTO kv (k,v,updated) VALUES (?,?,?) ON CONFLICT(k) DO UPDATE SET v=excluded.v, updated=excluded.updated', k, JSON.stringify(v), now()); }
 
   async migrate() {
@@ -135,7 +136,7 @@ export class CmsStore extends DurableObject {
     const all = (sql) => this.sql.exec(sql).toArray();
     return {
       format: 'elemente-migration', version: 1, exported: now(),
-      kv: all("SELECT * FROM kv WHERE k NOT LIKE 'rl:%'"),
+      kv: all("SELECT * FROM kv WHERE k NOT LIKE 'rl:%' AND k NOT LIKE 'google:%'"), /* la clave de Google no sale en la exportación */
       revisions: all('SELECT * FROM revisions ORDER BY id DESC LIMIT 15'),
       users: all('SELECT * FROM users'), media: all('SELECT * FROM media'), comments: all('SELECT * FROM comments'), messages: all('SELECT * FROM messages'),
       views: all('SELECT * FROM views'), audit: all('SELECT * FROM audit ORDER BY id DESC LIMIT 200'), news: all('SELECT * FROM news'), news_sources: all('SELECT * FROM news_sources'),
