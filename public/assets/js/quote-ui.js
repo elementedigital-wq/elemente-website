@@ -8,6 +8,8 @@ if (root) {
   const $$ = (s, el = root) => [...el.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const { cfg, texts: T } = JSON.parse($('[data-quote-config]').textContent);
+  /* En /en/ la página trae la traducción de estos textos fijos (CMS → Idiomas) */
+  const L = (s) => (((window.__EL || {}).i18n) || {})[s] || s;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const form = $('[data-quote-form]');
   const fieldsets = $$('.qz-step', form);
@@ -53,8 +55,8 @@ if (root) {
   const subEl = $('[data-quote-sub]');
   const linesEl = $('[data-quote-lines]');
   const barEl = $('[data-quote-bar-price]');
-  const lineAmount = (l) => (l.mode === 'percent' ? `${l.price > 0 ? '+' : '−'}${Math.abs(l.price)} %` : l.mode === 'monthly' ? `${money(cfg, l.price)}/mes` : money(cfg, l.price));
-  const subText = (r) => [r.taxRate && !r.pricesIncludeTax ? `+ ${cfg.taxLabel || 'IVA'} ${r.taxRate} %` : '', r.monthly ? `+ ${money(cfg, r.monthly)}/mes` : ''].filter(Boolean).join(' · ');
+  const lineAmount = (l) => (l.mode === 'percent' ? `${l.price > 0 ? '+' : '−'}${Math.abs(l.price)} %` : l.mode === 'monthly' ? `${money(cfg, l.price)}${L('/mes')}` : money(cfg, l.price));
+  const subText = (r) => [r.taxRate && !r.pricesIncludeTax ? `+ ${cfg.taxLabel || L('IVA')} ${r.taxRate} %` : '', r.monthly ? `+ ${money(cfg, r.monthly)}${L('/mes')}` : ''].filter(Boolean).join(' · ');
   const update = () => {
     applyVisibility();
     const a = readAnswers();
@@ -102,7 +104,7 @@ if (root) {
     const miss = missingRequired(cfg, readAnswers(), i);
     if (!miss.length) return true;
     miss.forEach((k) => { const q = $(`.qz-q[data-q="${CSS.escape(k)}"]`, form); if (q) q.classList.add('is-missing'); });
-    err.textContent = T.requiredText || 'Completa las preguntas marcadas.';
+    err.textContent = T.requiredText || L('Completa las preguntas marcadas.');
     const first = $('.qz-q.is-missing input', fieldsets[i]);
     if (first) first.focus();
     return false;
@@ -128,33 +130,33 @@ if (root) {
     r.lines.forEach((l) => { (groups[l.step] = groups[l.step] || []).push(l); });
     const rows = Object.entries(groups).map(([step, ls]) => `<tr class="qz-res__group"><th colspan="3">${esc(step)}</th></tr>${ls.map((l) => `<tr><td>${esc(l.question)}</td><td>${esc(l.option)}</td><td>${l.mode === 'none' || !l.price ? esc(cfg.includedLabel || 'Incluido') : esc(lineAmount(l))}</td></tr>`).join('')}`).join('');
     const sum = [
-      ['Subtotal de componentes', money(cfg, r.base)],
-      r.pct ? [`Ajustes por diseño, complejidad y plazo (${r.pct > 0 ? '+' : '−'}${Math.abs(r.pct)} %)`, money(cfg, r.pctAmount)] : null,
-      r.minApplied ? ['Se aplica la inversión mínima', money(cfg, cfg.minTotal)] : null,
-      [`Inversión${r.pricesIncludeTax ? '' : ' (sin impuestos)'}`, money(cfg, r.oneTime)],
-      r.taxRate ? [`${cfg.taxLabel || 'IVA'} ${r.taxRate} %${r.pricesIncludeTax ? ' (incluido)' : ''}`, money(cfg, r.tax)] : null,
-      ['Total', money(cfg, r.total)],
+      [L('Subtotal de componentes'), money(cfg, r.base)],
+      r.pct ? [`${L('Ajustes por diseño, complejidad y plazo')} (${r.pct > 0 ? '+' : '−'}${Math.abs(r.pct)} %)`, money(cfg, r.pctAmount)] : null,
+      r.minApplied ? [L('Se aplica la inversión mínima'), money(cfg, cfg.minTotal)] : null,
+      [`${L('Inversión')}${r.pricesIncludeTax ? '' : ` (${L('sin impuestos')})`}`, money(cfg, r.oneTime)],
+      r.taxRate ? [`${cfg.taxLabel || L('IVA')} ${r.taxRate} %${r.pricesIncludeTax ? ` (${L('incluido')})` : ''}`, money(cfg, r.tax)] : null,
+      [L('Total'), money(cfg, r.total)],
       cfg.depositPct ? [`Anticipo sugerido (${cfg.depositPct} %)`, money(cfg, r.deposit)] : null,
-      r.monthly ? ['Mensualidad', `${money(cfg, r.monthlyTotal)}/mes${r.monthlyTax ? ` (incluye ${cfg.taxLabel || 'IVA'})` : ''}`] : null,
+      r.monthly ? [L('Mensualidad'), `${money(cfg, r.monthlyTotal)}${L('/mes')}${r.monthlyTax ? ` (${L('incluye')} ${cfg.taxLabel || L('IVA')})` : ''}`] : null,
     ].filter(Boolean);
     const waNum = root.dataset.wa;
-    const waText = `Hola, hice la cotización ${info.number || ''} en su sitio (${priceText(cfg, r)}). Me gustaría conversar sobre mi proyecto.`;
+    const waText = `${L('Hola, hice la cotización')} ${info.number || ''} ${L('en su sitio')} (${priceText(cfg, r)}). ${L('Me gustaría conversar sobre mi proyecto.')}`;
     result.innerHTML = `<div class="qz-res">
       <div class="qz-res__brand">${root.dataset.logo ? `<img src="${esc(root.dataset.logo)}" alt="" height="40">` : ''}<strong>${esc(root.dataset.brand || '')}</strong><span>${esc(root.dataset.contact || '')}</span></div>
-      ${info.number ? `<p class="qz-res__num">Cotización ${esc(info.number)} · ${new Date().toLocaleDateString(cfg.locale || 'es-EC', { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}
-      <h2 class="qz-res__title">${esc(fill(T.successTitle || '¡Listo!', data))}</h2>
+      ${info.number ? `<p class="qz-res__num">${L('Cotización')} ${esc(info.number)} · ${new Date().toLocaleDateString(cfg.locale || 'es-EC', { day: 'numeric', month: 'long', year: 'numeric' })}</p>` : ''}
+      <h2 class="qz-res__title">${esc(fill(T.successTitle || L('¡Listo!'), data))}</h2>
       <p class="qz-res__lead">${esc(fill(info.emailed ? T.successSent : T.successNoMail, data))}</p>
       <div class="qz-res__total">
-        <span>${r.display === 'exact' ? 'Inversión estimada' : 'Rango de inversión estimado'}</span>
+        <span>${r.display === 'exact' ? L('Inversión estimada') : L('Rango de inversión estimado')}</span>
         <strong>${esc(priceText(cfg, r))}</strong>
-        <small>${esc(subText(r) || '')}${cfg.validityDays ? ` · válida ${esc(cfg.validityDays)} días` : ''}</small>
+        <small>${esc(subText(r) || '')}${cfg.validityDays ? ` · ${L('válida')} ${esc(cfg.validityDays)} ${L('días')}` : ''}</small>
       </div>
-      <table class="qz-res__table"><thead><tr><th>Concepto</th><th>Tu elección</th><th>Valor</th></tr></thead><tbody>${rows}</tbody></table>
+      <table class="qz-res__table"><thead><tr><th>${L('Concepto')}</th><th>${L('Tu elección')}</th><th>${L('Valor')}</th></tr></thead><tbody>${rows}</tbody></table>
       <dl class="qz-res__sum">${sum.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
       <div class="qz-res__actions">
-        <button type="button" class="btn btn--dark" data-quote-print><span class="btn__label"><span data-text="${esc(T.printLabel || 'Descargar PDF')}">${esc(T.printLabel || 'Descargar PDF')}</span></span></button>
+        <button type="button" class="btn btn--dark" data-quote-print><span class="btn__label"><span data-text="${esc(T.printLabel || L('Descargar PDF'))}">${esc(T.printLabel || L('Descargar PDF'))}</span></span></button>
         ${waNum ? `<a class="btn" href="https://wa.me/${esc(waNum)}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer"><span class="btn__label"><span data-text="${esc(T.talkLabel || 'WhatsApp')}">${esc(T.talkLabel || 'WhatsApp')}</span></span></a>` : ''}
-        <button type="button" class="btn btn--ghost" data-quote-restart><span class="btn__label"><span data-text="${esc(T.restartLabel || 'Nueva cotización')}">${esc(T.restartLabel || 'Nueva cotización')}</span></span></button>
+        <button type="button" class="btn btn--ghost" data-quote-restart><span class="btn__label"><span data-text="${esc(T.restartLabel || L('Nueva cotización'))}">${esc(T.restartLabel || L('Nueva cotización'))}</span></span></button>
       </div>
     </div>`;
     showResult();
@@ -178,19 +180,19 @@ if (root) {
     const groups = new Map();
     (summary || []).forEach((l) => { if (!groups.has(l.question)) groups.set(l.question, []); groups.get(l.question).push(l.option); });
     const waNum = root.dataset.wa;
-    const waText = `Hola, envié la solicitud de cotización ${info.number || ''} en su sitio. Me gustaría conversar sobre mi proyecto.`;
+    const waText = `${L('Hola, envié la solicitud de cotización')} ${info.number || ''} ${L('en su sitio')}. ${L('Me gustaría conversar sobre mi proyecto.')}`;
     result.innerHTML = `<div class="qz-res qz-res--sent">
       <span class="qz-res__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
       ${info.number ? `<p class="qz-res__num">Solicitud ${esc(info.number)}</p>` : ''}
-      <h2 class="qz-res__title">${esc(fill(T.successTitle || '¡Gracias!', data))}</h2>
+      <h2 class="qz-res__title">${esc(fill(T.successTitle || L('¡Gracias!'), data))}</h2>
       <p class="qz-res__lead">${esc(fill(info.emailed ? T.successSent : T.successNoMail, data))}</p>
       <div class="qz-res__cols">
-        <div><h3 class="qz-res__h">${esc(T.summaryTitle || 'Lo que nos pediste')}</h3><dl class="qz-res__picked">${[...groups].map(([q, ops]) => `<div><dt>${esc(q)}</dt><dd>${esc(ops.join(' · '))}</dd></div>`).join('')}</dl></div>
-        ${(T.nextSteps || []).length ? `<div><h3 class="qz-res__h">${esc(T.nextTitle || 'Próximos pasos')}</h3><ol class="qz-res__next">${T.nextSteps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
+        <div><h3 class="qz-res__h">${esc(T.summaryTitle || L('Lo que nos pediste'))}</h3><dl class="qz-res__picked">${[...groups].map(([q, ops]) => `<div><dt>${esc(q)}</dt><dd>${esc(ops.join(' · '))}</dd></div>`).join('')}</dl></div>
+        ${(T.nextSteps || []).length ? `<div><h3 class="qz-res__h">${esc(T.nextTitle || L('Próximos pasos'))}</h3><ol class="qz-res__next">${T.nextSteps.map((t) => `<li>${esc(t)}</li>`).join('')}</ol></div>` : ''}
       </div>
       <div class="qz-res__actions">
         ${waNum ? `<a class="btn" href="https://wa.me/${esc(waNum)}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer"><span class="btn__label"><span data-text="${esc(T.talkLabel || 'WhatsApp')}">${esc(T.talkLabel || 'WhatsApp')}</span></span></a>` : ''}
-        <button type="button" class="btn btn--ghost" data-quote-restart><span class="btn__label"><span data-text="${esc(T.restartLabel || 'Nueva cotización')}">${esc(T.restartLabel || 'Nueva cotización')}</span></span></button>
+        <button type="button" class="btn btn--ghost" data-quote-restart><span class="btn__label"><span data-text="${esc(T.restartLabel || L('Nueva cotización'))}">${esc(T.restartLabel || L('Nueva cotización'))}</span></span></button>
       </div>
     </div>`;
     showResult();
@@ -212,7 +214,7 @@ if (root) {
     const bad = !data.name ? 'qz-name' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(data.email) ? 'qz-email' : !data.consent ? null : '';
     $$('.field.is-invalid', form).forEach((f) => f.classList.remove('is-invalid'));
     if (bad !== '') {
-      err.textContent = bad === 'qz-name' ? 'Escribe tu nombre.' : bad === 'qz-email' ? 'Escribe un correo válido.' : 'Debes aceptar la política de privacidad.';
+      err.textContent = bad === 'qz-name' ? L('Escribe tu nombre.') : bad === 'qz-email' ? L('Escribe un correo válido.') : L('Debes aceptar la política de privacidad.');
       if (bad) { $(`#${bad}`).closest('.field').classList.add('is-invalid'); $(`#${bad}`).focus(); } else $('input[name=consent]', form).focus();
       return;
     }
@@ -229,7 +231,7 @@ if (root) {
     try {
       const res = await fetch('/api/quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, answers }) });
       const out = await res.json().catch(() => ({}));
-      if (!res.ok || !out.ok) throw new Error(out.error || 'No se pudo enviar. Inténtalo de nuevo.');
+      if (!res.ok || !out.ok) throw new Error(L(out.error || 'No se pudo enviar. Inténtalo de nuevo.'));
       if (out.result) renderResult(out.result, data, out);
       else renderSummary(out.summary, data, out);
     } catch (ex) {

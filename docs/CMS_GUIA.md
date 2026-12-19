@@ -272,6 +272,38 @@ Menú **SEO** del CMS:
 - El sitio genera solo `/sitemap.xml` y `/robots.txt`, y añade datos estructurados (Organization, WebSite, WebPage,
   BreadcrumbList; Service y FAQPage en soluciones; Article en artículos). Los cambios se aplican al **Publicar**.
 
+## 5l. Idiomas: sitio en español e inglés (menú «Idiomas»)
+
+El sitio se edita **en español** y se publica también **en inglés** en `/en/…` con las mismas direcciones. Por ejemplo, `/servicios/sitios-web.html` en inglés es `/en/servicios/sitios-web.html`.
+
+- **Selector de idioma.** En la cabecera aparece el botón **ES / EN** y también en el menú desplegable. Al pulsarlo se abre la misma página en el otro idioma.
+- **Activar o desactivar.** En **Idiomas** hay dos interruptores:
+  - **Publicar la versión en inglés:** si lo apagas, las páginas `/en/` dejan de existir y Google deja de verlas.
+  - **Mostrar el selector ES / EN:** oculta solo el botón; las páginas siguen existiendo.
+- **Reemplazar una traducción.**
+  1. Busca el texto en español o en inglés, o filtra por página.
+  2. Escribe tu versión en el campo **EN**. Queda marcada como «Corregida a mano».
+  3. Pulsa **Publicar**.
+- **Vista previa.** Los botones de lugar de cada texto (por ejemplo «Servicio · Sitios web») abren esa página en inglés con el borrador. «Ver el borrador en inglés» abre la portada.
+- **Textos nuevos o cambiados.** Si editas un texto en español, aparece como **«Sin traducir»**. Mientras tanto, la página en inglés lo muestra en español. Tienes dos opciones:
+  - pulsar **IA** en esa fila;
+  - pulsar **«Traducir con IA los N que faltan»**. Esta opción no toca lo corregido a mano.
+
+  La traducción con IA usa Workers AI de Cloudflare: no necesita claves y solo funciona en el sitio publicado.
+- **Textos de la interfaz.** Botones, avisos y formularios ya vienen traducidos («Predeterminada»). Si cambias uno, puedes volver al original con **Restablecer**.
+- **Reglas al traducir.** Respeta los `*asteriscos*` (palabra destacada) y el símbolo `|` (salto de línea en títulos).
+- **Limpiar traducciones sin uso.** Borra las traducciones de textos en español que ya no existen.
+- **SEO.** Cada página en inglés incluye:
+  - `lang="en"`;
+  - su propia URL canónica;
+  - las etiquetas `hreflang` hacia la versión en español;
+  - su entrada en `sitemap.xml`.
+
+  Los títulos y descripciones SEO también se traducen desde **Idiomas**.
+- **Qué queda en español:**
+  - los correos que recibe el equipo (cotizaciones, mensajes y comentarios);
+  - las publicaciones del radar de noticias, que llegan de fuentes externas.
+
 ## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
 Página `/cotizador.html` («Cotiza tu proyecto»). El primer paso muestra las 7 soluciones web (se pueden elegir varias) y
 las preguntas siguientes se adaptan a lo elegido. Con *Mostrar el precio al terminar* y *estimación en vivo* desactivados

@@ -1878,3 +1878,16 @@ body.menu-open .hud{opacity:0}
   .wh__bg-shade{background:linear-gradient(180deg,rgba(3,7,12,calc(var(--shade) + .1)),rgba(3,7,12,calc(var(--shade) + .2)) 60%,var(--bg))}
 }
 @media (prefers-reduced-motion:reduce){.wh__bg--video .wh__bg-poster{opacity:1!important}}
+
+/* ---------- Selector de idioma (ES / EN) ---------- */
+.lang-switch{display:inline-flex;align-items:center;gap:2px;height:46px;padding:0 6px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line);font-family:var(--f-mono,ui-monospace,monospace);font-size:.74rem;letter-spacing:.08em;color:var(--fg);flex:none}
+.lang-switch i{font-style:normal;opacity:.35}
+.lang-switch__opt{display:grid;place-items:center;min-width:34px;height:34px;padding:0 6px;border-radius:999px;color:var(--fg-2,var(--fg));transition:background .3s,color .3s}
+.lang-switch__opt:hover{color:var(--fg)}
+.lang-switch__opt[aria-current]{background:var(--fg);color:var(--bg)}
+.lang-switch__opt:focus-visible{outline:2px solid var(--accent,var(--mint));outline-offset:2px}
+.ui-lab .lang-switch,.ui-lab .lang-switch__opt{border-radius:0}
+.ui-lab .lang-switch{box-shadow:inset 0 0 0 1px var(--lab-line,var(--line))}
+.lang-switch--menu{height:auto;padding:4px;margin-top:20px;align-self:flex-start;font-size:.82rem}
+.lang-switch--menu .lang-switch__opt{min-width:44px;height:40px}
+@media (max-width:560px){.header__actions{gap:6px}.header__actions .lang-switch{height:40px;padding:0 3px}.header__actions .lang-switch__opt{min-width:28px;height:30px;padding:0 4px}}

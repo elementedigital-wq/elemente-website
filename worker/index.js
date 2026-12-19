@@ -6,6 +6,7 @@
    Si el almacenamiento falla, sirve las páginas estáticas de public/. */
 import { renderRoute, normalizePath, sanitizeSvg, newsCards, newsOn, quoteOn, listRoutes, seoMetaOf } from '../src/site/render.js';
 import { extractHtml, heuristicSuggest, phraseIn } from '../src/site/seo.js';
+import { i18nOn, splitLang, langPath } from '../src/site/i18n.js';
 import { computeQuote, missingRequired, priceText } from '../src/site/quote.js';
 import { quoteMail, quoteNotice } from './quote-mail.js';
 import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
@@ -249,6 +250,7 @@ async function adminApi(req, env, url, session) {
   if (p === '/reset-defaults' && m === 'POST') { if ((r = need('backups'))) return r; return json(await s.resetDraftToDefaults(who)); }
 
   /* SEO: autollenado con IA */
+  if (p === '/i18n/translate' && m === 'POST') { if ((r = need('content'))) return r; return json(await aiTranslate(env, await readBody(req))); }
   if (p === '/seo/suggest' && m === 'POST') { if ((r = need('content'))) return r; return json(await seoSuggest(env, url, await readBody(req))); }
 
   /* medios */
@@ -482,7 +484,10 @@ async function sitemap(env, url) {
   const urls = seo.indexing === false || seo.sitemap === false ? [] : listRoutes(C).filter((u) => u !== '404.html' && !seoMetaOf(C, u).noindex && !(seoMetaOf(C, u).canonical || '').startsWith('http'));
   const prio = (u) => (u === 'index.html' ? '1.0' : !u.includes('/') ? '0.8' : '0.6');
   const today = new Date((C.meta || {}).updated || Date.now()).toISOString().slice(0, 10);
-  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${origin}/${u === 'index.html' ? '' : u}</loc><lastmod>${today}</lastmod><priority>${prio(u)}</priority></url>`).join('\n')}\n</urlset>\n`;
+  const multi = i18nOn(C);
+  const alt = (u) => (multi ? ['es', 'en'].map((l) => `<xhtml:link rel="alternate" hreflang="${l === 'es' ? 'es-EC' : 'en'}" href="${origin}${langPath(l, u)}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${origin}${langPath('es', u)}"/>` : '');
+  const entries = urls.flatMap((u) => (multi ? ['es', 'en'] : ['es']).map((l) => `  <url><loc>${origin}${langPath(l, u)}</loc>${alt(u)}<lastmod>${today}</lastmod><priority>${prio(u)}</priority></url>`));
+  const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"${multi ? ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' : ''}>\n${entries.join('\n')}\n</urlset>\n`;
   return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600', ...SECURITY } });
 }
 async function robots(env, url) {
@@ -522,6 +527,34 @@ function parseAiJson(t) {
   if (!m) return null;
   try { return JSON.parse(m[0]); } catch (e) { return null; }
 }
+/* Traducción con IA (CMS → Idiomas): Workers AI, sin claves. Respeta *énfasis*, saltos de línea y {variables}. */
+async function aiTranslate(env, b) {
+  const texts = (Array.isArray(b.texts) ? b.texts : []).map((t) => String(t || '')).filter((t) => t.trim()).slice(0, 25);
+  const target = b.lang === 'en' ? 'en' : null;
+  if (!target) return { ok: false, error: 'Idioma no admitido.' };
+  if (!texts.length) return { ok: true, translations: {} };
+  if (texts.some((t) => t.length > 6000)) return { ok: false, error: 'Hay un texto demasiado largo para traducirlo de una vez.' };
+  if (!env.AI) return { ok: false, error: 'La IA de Cloudflare no está disponible en este entorno (en el sitio publicado sí funciona). Escribe la traducción a mano.' };
+  const system = 'You are a senior native English copywriter and translator for Elemente, a digital agency in Ecuador that builds websites, online stores, digital catalogs, landing pages, CRM, ERP and web apps. Translate Spanish website copy into natural, persuasive US English (not word-for-word). Keep a similar length. Preserve exactly: *asterisks* around emphasized words (move them to the matching English words), the | character, line breaks, {placeholders}, HTML tags, emails, URLs, numbers, brand names (Elemente, WhatsApp…) and acronyms (CRM, ERP, UX/UI, SEO). Keep ALL CAPS if the source is in caps. "IA" means AI. Answer ONLY with valid JSON, no markdown.';
+  const user = `Translate each string of this JSON array. Return {"t": [...]} with the translations in the same order and the same number of items (${texts.length}).\n${JSON.stringify(texts)}`;
+  const out = {};
+  for (const model of ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', '@cf/meta/llama-3.1-8b-instruct']) {
+    try {
+      const r = await env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 3800, temperature: 0.2 });
+      const j = parseAiJson(r && (r.response ?? r.result ?? r));
+      const list = j && Array.isArray(j.t) ? j.t : Array.isArray(j) ? j : null;
+      if (list && list.length === texts.length) { texts.forEach((t, i) => { const v = typeof list[i] === 'string' ? list[i].trim() : ''; if (v) out[t] = v; }); break; }
+    } catch (e) { /* se intenta con el siguiente modelo */ }
+  }
+  /* Respaldo: modelo de traducción directa, texto por texto */
+  for (const t of texts) {
+    if (out[t]) continue;
+    try { const r = await env.AI.run('@cf/meta/m2m100-1.2b', { text: t, source_lang: 'spanish', target_lang: 'english' }); if (r && r.translated_text) out[t] = String(r.translated_text).trim(); } catch (e) { /* sin traducción */ }
+  }
+  const missing = texts.filter((t) => !out[t]).length;
+  return { ok: true, source: 'ai', translations: out, missing };
+}
+
 /* Sugerencias SEO: Workers AI (sin claves) con respaldo heurístico si la IA no está disponible */
 async function seoSuggest(env, url, b) {
   const s = store(env);
@@ -575,10 +608,11 @@ async function servePage(req, env, ctx, url) {
   }
   if (!content) content = await publishedContent(env);
   const page = normalizePath(url.pathname);
+  const { lang, page: inner } = splitLang(page);
   const opts = { siteUrl: originOf(env, url), query: Object.fromEntries(url.searchParams) };
-  const art = page.match(/^insights\/([\w-]+)\.html$/);
+  const art = inner.match(/^insights\/([\w-]+)\.html$/);
   if (art) opts.comments = { [art[1]]: await s.approvedComments(art[1]) };
-  if (page === 'noticias.html' && newsOn(content)) {
+  if (inner === 'noticias.html' && newsOn(content)) {
     const f = newsFilters(url.searchParams);
     const filtered = !!(f.q || f.cat || f.lang || f.type || f.level || f.net || f.tag);
     const week = Date.now() - 7 * 86400000;
@@ -587,7 +621,7 @@ async function servePage(req, env, ctx, url) {
   }
   let body = renderRoute(page, content, opts);
   let status = 200;
-  if (!body) { body = renderRoute('404.html', content, opts); status = 404; }
+  if (!body) { body = renderRoute(lang === 'es' || !i18nOn(content) ? '404.html' : `${lang}/404.html`, content, opts); status = 404; }
   if (preview) body = body.replace('<body', '<body data-cms-draft').replace('</body>', '<div style="position:fixed;left:16px;bottom:16px;z-index:999;background:#00e5e3;color:#050d18;font:600 13px Inter,sans-serif;padding:10px 16px;border-radius:999px">Vista previa del borrador</div></body>');
   return html(body, status, preview ? { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } : {});
 }
