@@ -316,30 +316,42 @@
   track();
   consent.on((s) => { if (s.analytics && !track.done) { track.done = true; track(); } });
 
-  /* Google Analytics 4 (Ajustes → Google Analytics): se carga solo si el visitante acepta las estadísticas.
-     Modo de consentimiento de Google: todo denegado por defecto; nunca se activa publicidad. */
+  /* Etiquetas de Google (Ajustes → Google Analytics y Tag Manager): GA4, contenedor de Tag Manager y
+     etiquetas extra (AW-, GT-, DC-). Se cargan solo si el visitante acepta las estadísticas.
+     Modo de consentimiento de Google: todo denegado por defecto; la publicidad nunca se activa. */
   const ga = (() => {
-    const id = CFG.ga;
-    if (!id || CFG.preview) return { event() {} };
+    const ids = [CFG.ga, ...(CFG.gtags || [])].filter(Boolean);
+    const gtm = CFG.gtm;
+    if ((!ids.length && !gtm) || CFG.preview) return { event() {} };
     window.dataLayer = window.dataLayer || [];
     const gtag = window.gtag || function gtag() { window.dataLayer.push(arguments); };
     window.gtag = gtag;
     gtag('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' });
     let loaded = false;
+    const script = (src) => { const s = d.createElement('script'); s.async = true; s.src = src; d.head.append(s); };
     const load = () => {
       gtag('consent', 'update', { analytics_storage: 'granted' });
       if (loaded) return;
       loaded = true;
-      const s = d.createElement('script');
-      s.async = true;
-      s.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
-      d.head.append(s);
-      gtag('js', new Date());
-      gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false, language: CFG.lang || 'es' });
+      if (ids.length) {
+        script(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ids[0])}`);
+        gtag('js', new Date());
+        ids.forEach((id) => gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false, language: CFG.lang || 'es' }));
+      }
+      if (gtm) {
+        window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+        script(`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(gtm)}`);
+      }
     };
     if (consent.get('analytics')) load();
     consent.on((s) => (s.analytics ? load() : loaded && gtag('consent', 'update', { analytics_storage: 'denied' })));
-    return { event: (name, params) => { if (loaded && consent.get('analytics')) gtag('event', name, params || {}); } };
+    return {
+      event: (name, params) => {
+        if (!loaded || !consent.get('analytics')) return;
+        if (ids.length) gtag('event', name, params || {});
+        if (gtm) window.dataLayer.push({ event: name, ...(params || {}) });
+      },
+    };
   })();
   /* Conversiones: formularios enviados y clics en WhatsApp, correo o teléfono */
   if (CFG.gaEvents) {

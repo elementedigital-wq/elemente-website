@@ -305,11 +305,14 @@ El sitio se edita **en español** y se publica también **en inglés** en `/en/�
   - los correos que recibe el equipo (cotizaciones, mensajes y comentarios);
   - las publicaciones del radar de noticias, que llegan de fuentes externas.
 
-## 5m. Google Analytics y panel «Analítica» (estilo Site Kit)
-**Etiqueta del sitio** (*Ajustes → Google Analytics*): pega el ID de medición `G-…`, activa la conexión,
-guarda y publica. GA4 solo se carga si el visitante acepta «Estadísticas» en la barra de cookies (modo de
-consentimiento básico). Si dejas activados los eventos, el sitio envía `generate_lead` (cotizador, formulario
-de contacto y WhatsApp) y `contact` (clics en WhatsApp, correo o teléfono).
+## 5m. Google Analytics, Tag Manager y panel «Analítica» (estilo Site Kit)
+**Etiquetas del sitio** (*Ajustes → Google Analytics y Tag Manager*): ID de medición `G-…`, contenedor de
+Google Tag Manager `GTM-…` (opcional) y otras etiquetas de Google (`AW-` de Google Ads, `GT-`, `DC-`, separadas
+por comas). Activa las etiquetas, guarda y publica. Todas se cargan solo si el visitante acepta «Estadísticas»
+en la barra de cookies (modo de consentimiento); la publicidad personalizada queda siempre desactivada. Si
+dejas activados los eventos, el sitio envía `generate_lead` (cotizador, formulario de contacto y WhatsApp) y
+`contact` (clics en WhatsApp, correo o teléfono), también al `dataLayer` de Tag Manager. Si tu contenedor de
+Tag Manager ya incluye la etiqueta de Analytics, deja vacío el ID `G-` para no contar las visitas dos veces.
 
 **Panel Analítica** (menú **Analítica**, permiso «Ajustes del sitio»): un resumen como el de Site Kit para
 WordPress, sin salir del CMS.
@@ -325,18 +328,32 @@ WordPress, sin salir del CMS.
 - **Acciones**: atajos a Analytics, tiempo real, eventos, Search Console, Tag Assistant, resultados enriquecidos
   y PageSpeed. Además, la **medición propia del CMS** (contador anónimo sin cookies) sirve de referencia.
 
-**Conectar Google** (*Analítica → Conexión y ajustes*, asistente de 5 pasos):
-1. En Google Cloud crea un proyecto y activa *Google Analytics Data API*, *Google Analytics Admin API* y
-   *Google Search Console API*.
-2. Crea una **cuenta de servicio**, añade una clave **JSON** y súbela en el CMS. La clave se comprueba con Google
-   y se guarda solo en el servidor: nunca se muestra, no va en el repositorio ni en la exportación de migración.
-3. Agrega el correo de la cuenta de servicio en **Analytics** (Gestión de acceso a la propiedad → «Lector»;
-   «Editor» para marcar eventos clave) y en **Search Console** (Usuarios y permisos → «Completo»).
-4. Elige la propiedad GA4 y el sitio de Search Console.
-5. Comprueba que el ID `G-` del sitio es el de la propiedad (botón **Usar este ID**) y publica.
+**Conectar Google** (*Analítica → Conexión y ajustes*), igual que Site Kit: inicias sesión y eliges la propiedad.
+Google no entrega datos solo con el número de propiedad: siempre exige iniciar sesión. Site Kit usa una app que
+Google aprobó para WordPress; aquí usas una app propia que se crea **una sola vez**:
+1. **App de Google (una vez, ~5 minutos)**. En Google Cloud crea un proyecto y activa *Analytics Data*,
+   *Analytics Admin*, *Search Console* y *Tag Manager API*. En *Google Auth Platform* configura la pantalla de
+   consentimiento (tipo «Externo») y pulsa **Publicar app** (en producción; si queda «en prueba», la conexión
+   caduca a los 7 días). En *Clientes* crea un cliente de tipo «Aplicación web» y, en «URIs de redireccionamiento
+   autorizados», pega la dirección que muestra el CMS (`https://TU-DOMINIO/api/google/callback`; agrega una por
+   cada dominio desde el que abras el CMS). Pega en el CMS el ID de cliente y el secreto: el secreto se guarda
+   solo en el servidor y no vuelve al navegador.
+2. **Iniciar sesión con Google**: elige la cuenta que administra Analytics y marca todas las casillas. Si aparece
+   «Google no verificó esta app», es normal (la app es tuya): *Configuración avanzada → Ir a …*.
+3. **Elige la propiedad** (aparece con su número; también puedes escribirlo) y el sitio de Search Console. Si el
+   sitio aún no tiene ID `G-`, se completa solo con el flujo web de esa propiedad.
+4. **Etiquetas**: confirma el ID `G-` y, si usas Tag Manager, elige el contenedor (**Usar este contenedor**).
+   Guarda y publica.
+
+No hace falta agregar ningún correo en Analytics ni en Search Console. **Desconectar** revoca el acceso en tu
+cuenta de Google y conserva la app y las etiquetas. Como **método alternativo** (avanzado) sigue disponible la
+cuenta de servicio con clave JSON; si Analytics rechaza su correo («no coincide con ninguna cuenta de Google»),
+usa el inicio de sesión.
 
 Notas: GA solo cuenta a quien acepta cookies, por eso sus cifras suelen ser menores que la medición propia.
-Search Console muestra datos con 2–3 días de retraso. Si cambias de hosting, vuelve a subir la clave JSON.
+Search Console muestra datos con 2–3 días de retraso. Los accesos de Google no se incluyen en la exportación
+de migración: si cambias de hosting, agrega la nueva URI de redirección en tu cliente de Google, vuelve a pegar
+las credenciales y a iniciar sesión.
 
 ## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
 Página `/cotizador.html` («Cotiza tu proyecto»). El primer paso muestra las 7 soluciones web (se pueden elegir varias) y

@@ -53,6 +53,12 @@ function el_public_api(Store $s, string $p, string $m): void {
     if ($wantsJson) el_send_json(['ok' => true, 'pending' => !empty($r['pending'])]);
     el_redirect($back, 303);
   }
+  /* Vuelta de «Iniciar sesión con Google»: el estado de un solo uso identifica a quien empezó */
+  if ($p === EL_GOOGLE_CALLBACK && $m === 'GET') {
+    $r = el_google_oauth_callback($s, ['code' => el_qs('code'), 'state' => el_qs('state'), 'error' => el_qs('error')]);
+    if (!empty($r['ok'])) $s->log($r['who'] ?: 'google', 'Google conectado (inicio de sesión)', $r['email'] ?? '');
+    el_send_html(el_google_callback_page($r), 200, ['Cache-Control' => 'no-store', 'Referrer-Policy' => 'no-referrer']);
+  }
   if ($p === '/api/quote' && $m === 'POST') {
     $C = $s->publishedArray();
     if (!el_quote_on($C)) el_fail('El cotizador no está disponible en este momento.', 404);
@@ -365,16 +371,25 @@ function el_admin_api(Store $s, string $p, string $m, array $session): void {
     }
     el_fail('Ruta no encontrada.', 404);
   }
-  /* Analítica: conexión con Google (Analytics 4 y Search Console) mediante cuenta de servicio */
+  /* Analítica: conexión con Google (Analytics 4, Search Console y Tag Manager) */
   if (str_starts_with($p, '/google')) {
     $need('settings');
-    if ($p === '/google' && $m === 'GET') el_send_json(['ok' => true, 'connection' => el_google_public($s->getKV(EL_GOOGLE_KEY)), 'siteUrl' => el_origin()]);
+    $origin = el_request_origin();
+    if ($p === '/google' && $m === 'GET') el_send_json(['ok' => true, 'connection' => el_google_public($s->getKV(EL_GOOGLE_KEY)), 'app' => el_google_public_app($s->getKV(EL_GOOGLE_APP)), 'siteUrl' => el_origin(), 'redirectUri' => $origin . EL_GOOGLE_CALLBACK, 'origin' => $origin]);
+    if ($p === '/google/app' && $m === 'POST') {
+      $b = el_body();
+      $r = el_google_set_app($s, $b, $who);
+      if (!empty($r['error'])) el_fail($r['error']);
+      $s->log($who, !empty($b['clear']) ? 'Google: credenciales de la app borradas' : 'Google: credenciales de la app guardadas', $r['app']['clientId'] ?? '');
+      el_send_json($r);
+    }
+    if ($p === '/google/oauth/start' && $m === 'POST') { $r = el_google_oauth_start($s, $origin . EL_GOOGLE_CALLBACK, $who); if (!empty($r['error'])) el_fail($r['error']); el_send_json($r); }
     if ($p === '/google/connect' && $m === 'POST') {
       $b = el_body();
       $r = el_google_connect($s, $b, $who);
       if (!empty($r['error'])) el_fail($r['error']);
       $c = $r['connection'];
-      $s->log($who, !empty($b['key']) ? 'Google conectado' : 'Google: propiedad o sitio actualizados', $c['email'] . ' · GA ' . ($c['propertyId'] ?: '—') . ' · SC ' . ($c['scSite'] ?: '—'));
+      $s->log($who, !empty($b['key']) ? 'Google conectado (cuenta de servicio)' : 'Google: propiedad o sitio actualizados', $c['email'] . ' · GA ' . ($c['propertyId'] ?: '—') . ' · SC ' . ($c['scSite'] ?: '—'));
       el_send_json($r);
     }
     if ($p === '/google/disconnect' && $m === 'POST') { $r = el_google_disconnect($s); $s->log($who, 'Google desconectado'); el_send_json($r); }
