@@ -156,13 +156,13 @@ function bars(rows, { label, value, fmt = num, sub, href }) {
 function table(cols, rows) {
   return h('div.ga-tablewrap', h('table.ga-table', h('thead', h('tr', cols.map((c) => h(`th${c.num ? '.num' : ''}`, c.label)))), h('tbody', rows.map((r) => h('tr', cols.map((c) => h(`td${c.num ? '.num' : ''}`, c.render ? c.render(r) : c.get(r))))))));
 }
-function donut(rows, value, label) {
+function donut(rows, value, label, aria = 'Reparto por dispositivo') {
   const total = rows.reduce((a, r) => a + value(r), 0) || 1;
-  const colors = ['var(--navy)', 'var(--mint-d)', '#7f93a8', '#c7d2de', '#e3e8ef'];
+  const colors = ['var(--navy)', 'var(--mint-d)', '#4f7cff', '#f2a33a', '#7f93a8', '#b06ad9', '#c7d2de', '#e3e8ef'];
   let acc = 0;
   const R = 54, C = 2 * Math.PI * R;
   const segs = rows.map((r, i) => { const f = value(r) / total; const s = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${colors[i % colors.length]}" stroke-width="22" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-acc * C).toFixed(2)}" transform="rotate(-90 70 70)"><title>${label(r)}: ${(f * 100).toFixed(1)} %</title></circle>`; acc += f; return s; }).join('');
-  return h('div.ga-donut', h('div', { html: `<svg viewBox="0 0 140 140" role="img" aria-label="Reparto por dispositivo">${segs}</svg>` }), h('ul', rows.map((r, i) => h('li', h('span.ga-swatch', { style: { background: colors[i % colors.length] } }), h('span', label(r)), h('strong', `${((value(r) / total) * 100).toFixed(0)} %`)))));
+  return h('div.ga-donut', h('div', { html: `<svg viewBox="0 0 140 140" role="img" aria-label="${aria}">${segs}</svg>` }), h('ul', rows.map((r, i) => h('li', h('span.ga-swatch', { style: { background: colors[i % colors.length] } }), h('span', label(r)), h('strong', `${((value(r) / total) * 100).toFixed(0)} %`)))));
 }
 const DEVICE = { desktop: 'Ordenador', mobile: 'Móvil', tablet: 'Tablet', 'smart tv': 'Smart TV' };
 const CHANNEL = { 'Organic Search': 'Búsqueda orgánica', Direct: 'Directo', Referral: 'Referencias', 'Organic Social': 'Redes sociales', 'Paid Search': 'Búsqueda de pago', 'Paid Social': 'Redes de pago', Email: 'Correo', Display: 'Display', Unassigned: 'Sin asignar', 'Organic Video': 'Video orgánico', 'Organic Shopping': 'Shopping orgánico', 'Cross-network': 'Varias redes', Affiliates: 'Afiliados', SMS: 'SMS', 'Mobile Push Notifications': 'Notificaciones' };
@@ -202,16 +202,22 @@ function panelView(body, actions) {
   const ready = conn.connected && conn.propertyId;
   const sel = h('select.input.input--sm.ga-range', { 'aria-label': 'Periodo', onchange: (e) => { range = e.target.value; draw(); } }, RANGES.map(([v, l]) => h('option', { value: v, selected: v === range }, `Últimos ${l}`)));
   put(actions,
-    ready ? sel : null,
-    ready ? h('button.btn.btn--sm', { type: 'button', title: 'Volver a pedir los datos a Google', onclick: () => { cache.clear(); draw(); } }, icon('refresh'), 'Actualizar') : null,
-    ready ? h('a.btn.btn--sm', { href: gaLink('reports/intelligenthome'), target: '_blank', rel: 'noopener' }, icon('external'), 'Abrir Analytics') : null);
+    sel,
+    h('button.btn.btn--sm', { type: 'button', title: 'Volver a cargar los datos', onclick: () => { cache.clear(); draw(); } }, icon('refresh'), 'Actualizar'),
+    h('a.btn.btn--sm', { href: ready ? gaLink('reports/intelligenthome') : 'https://analytics.google.com/analytics/web/', target: '_blank', rel: 'noopener' }, icon('external'), 'Abrir Analytics'));
   const nav = h('nav.ga-nav', { 'aria-label': 'Secciones' }, [['ga-resumen', 'Resumen'], ['ga-trafico', 'Tráfico'], ['ga-contenido', 'Contenido'], ['ga-conversiones', 'Conversiones'], ['ga-busqueda', 'Búsqueda'], ['ga-velocidad', 'Velocidad'], ['ga-acciones', 'Acciones']].map(([id, l]) => h('a', { href: `#${id}`, onclick: (e) => { e.preventDefault(); const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, l)));
+  const navLite = h('nav.ga-nav', { 'aria-label': 'Secciones' }, [['ga-id', 'ID de medición'], ['ga-resumen', 'Resumen'], ['ga-trafico', 'Tráfico'], ['ga-contenido', 'Contenido'], ['ga-audiencia', 'Audiencia'], ['ga-looker', 'Informe de Google'], ['ga-velocidad', 'Velocidad']].map(([id, l]) => h('a', { href: `#${id}`, onclick: (e) => { e.preventDefault(); const t = document.getElementById(id); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }, l)));
   const zone = h('div.ga-zone');
-  put(body, ready ? nav : null, checklist(), zone);
+  put(body, ready ? nav : navLite, conn.connected ? checklist() : null, zone);
   function draw() {
     clear(zone);
     clearInterval(rtTimer);
-    if (!ready) { zone.append(setupHero(), ownStats(), speedCard()); return; }
+    if (!ready) {
+      zone.append(h('div#ga-id.ga-sec', idCard(() => draw())));
+      siteDash(zone, Number(range));
+      zone.append(h('div#ga-looker.ga-sec', lookerCard(() => draw())), h('div#ga-velocidad.ga-sec', speedCard()), setupHero());
+      return;
+    }
     const resumen = h('div#ga-resumen.ga-sec');
     const trafico = h('div#ga-trafico.ga-sec');
     const contenido = h('div#ga-contenido.ga-sec');
@@ -431,10 +437,127 @@ function ownStats() {
   return card('Medición propia del CMS', 'Contador anónimo del servidor, siempre activo.', box);
 }
 
+/* ============================================================
+   MODO RÁPIDO: solo con el ID de medición (sin Google Cloud)
+   ============================================================ */
+const GA_RE = /^G-[A-Z0-9]{4,15}$/i;
+const LOOKER_RE = /^https:\/\/(lookerstudio|datastudio)\.google\.com\/(?:u\/\d+\/)?(?:embed\/)?reporting\/([\w-]+)(?:\/page\/([\w-]+))?/i;
+export function lookerEmbed(u) {
+  const m = String(u || '').trim().match(LOOKER_RE);
+  return m ? `https://lookerstudio.google.com/embed/reporting/${m[2]}${m[3] ? `/page/${m[3]}` : ''}` : '';
+}
+const flag = (cc) => (/^[A-Z]{2}$/.test(cc) ? String.fromCodePoint(...[...cc].map((c) => 127397 + c.charCodeAt(0))) : '🌐');
+let regionNames = null;
+const countryName = (cc) => { try { regionNames = regionNames || new Intl.DisplayNames(['es'], { type: 'region' }); return regionNames.of(cc) || cc; } catch (e) { return cc; } };
+
+/* Tarjeta del ID: pegas G-XXXXXXX, se instala la etiqueta y listo */
+function idCard(redraw) {
+  const A = S().analytics || {};
+  const inp = h('input.input', { value: A.gaId || '', placeholder: 'G-XXXXXXXXXX', 'aria-label': 'ID de medición de Google Analytics', autocomplete: 'off', spellcheck: 'false' });
+  const save = () => {
+    const v = inp.value.trim().toUpperCase();
+    if (v && !GA_RE.test(v)) { toast('El ID debe tener el formato G-XXXXXXXXXX (lo ves en Google Analytics → Administrar → Flujos de datos).', 'error', 8000); return; }
+    setAnalytics({ gaId: v, enabled: !!v || !!A.gtmId });
+    toast(v ? 'ID guardado. Publica el sitio para instalar la etiqueta de Google.' : 'ID quitado. Publica para retirar la etiqueta.', 'ok', 7000);
+    redraw();
+  };
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); save(); } });
+  const tag = tagOk();
+  const cookies = (S().cookies || {}).enabled !== false;
+  const chip = (ok, t) => h(`span.ga-chip${ok ? '.is-ok' : ''}`, ok ? icon('check') : icon('dot'), t);
+  return h('section.card.ga-card.ga-idcard', h('div.ga-idcard__main',
+    h('span.ga-hero__badge', icon('activity'), 'Google Analytics · solo con el ID'),
+    h('h2', 'Pega tu ID de medición y listo'),
+    h('p.muted', 'Como Site Kit, pero sin pasos técnicos: con el ID se instala la etiqueta de Google en todas las páginas (solo para quien acepta «Estadísticas»). Debajo ves al instante los gráficos de tu sitio medidos por el CMS: visitas, canales, buscadores, páginas, dispositivos y países.'),
+    h('div.ga-idcard__row', inp, h('button.btn.btn--primary', { type: 'button', onclick: save }, icon('check'), 'Guardar ID')),
+    h('div.ga-idcard__chips', chip(!!A.gaId && GA_RE.test(String(A.gaId)), A.gaId ? `ID ${A.gaId}` : 'Sin ID'), chip(tag, tag ? 'Etiqueta activa (tras publicar)' : 'Etiqueta inactiva'), chip(cookies, cookies ? 'Barra de cookies activa' : 'Barra de cookies desactivada'), A.gtmId ? chip(true, `Tag Manager ${A.gtmId}`) : null),
+    h('p.muted.small', '¿Dónde está el ID? En Google Analytics → Administrar → Flujos de datos → tu web → «ID de medición». ', h('a', { href: '#/ajustes/analitica' }, 'Más etiquetas (Tag Manager, Google Ads)'))),
+  h('div.ga-hero__art', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 160 120"><rect x="10" y="70" width="22" height="40" rx="4"/><rect x="42" y="50" width="22" height="60" rx="4"/><rect x="74" y="30" width="22" height="80" rx="4"/><rect x="106" y="12" width="22" height="98" rx="4"/><path d="M8 60 L52 40 L86 22 L140 6" fill="none" stroke-width="4"/></svg>' }));
+}
+
+/* Rellena los días sin datos para que el gráfico sea continuo */
+function daySeries(rows, n, key, offset = 0) {
+  const map = new Map((rows || []).map((r) => [r.day, Number(r[key]) || 0]));
+  const out = [];
+  for (let i = n - 1; i >= 0; i--) { const d = iso(daysAgo(i + offset)); out.push({ label: shortDate(d), v: map.get(d) || 0 }); }
+  return out;
+}
+
+/* Panel tipo Site Kit con la medición propia del CMS */
+function siteDash(zone, n) {
+  const resumen = h('div#ga-resumen.ga-sec.ga-sec--full', loading('Cargando estadísticas…'));
+  const trafico = h('div#ga-trafico.ga-sec');
+  const contenido = h('div#ga-contenido.ga-sec');
+  const audiencia = h('div#ga-audiencia.ga-sec');
+  zone.append(resumen, trafico, contenido, audiencia);
+  cached(`own:${n}`, () => api(`/api/admin/stats?days=${n}`)).then((st) => {
+    const T = st.totals || { views: st.total || 0, sessions: 0, newUsers: 0 };
+    const P = st.prev || {};
+    const ppv = (o) => (o.sessions ? (o.views || 0) / o.sessions : 0);
+    const M = [['sessions', 'Visitas (sesiones)', num], ['newUsers', 'Visitantes nuevos', num], ['views', 'Vistas de página', num], ['ppv', 'Páginas por visita', (v) => dec(v, 2)]];
+    const val = (o, k) => (k === 'ppv' ? ppv(o) : o[k] || 0);
+    let metric = T.sessions ? 'sessions' : 'views';
+    const tiles = h('div.ga-kpis');
+    const chartBox = h('div');
+    const series = { sessions: [daySeries(st.sessionsByDay, n, 'n'), daySeries(st.prevSessionsByDay, n, 'n', n)], views: [daySeries(st.byDay, n, 'views'), daySeries(st.prevByDay, n, 'views', n)] };
+    const paint = () => {
+      put(clear(tiles), ...M.map(([k, l, f]) => h(`button.ga-kpi${k === metric ? '.is-active' : ''}`, { type: 'button', disabled: !series[k], onclick: () => { metric = k; paint(); } }, h('span.ga-kpi__label', l), h('strong.ga-kpi__value', f(val(T, k))), h('span.ga-kpi__sub', delta(val(T, k), val(P, k)), h('span.muted', ' vs. periodo anterior')))));
+      const label = (M.find((m) => m[0] === metric) || [])[1] || '';
+      const [cur, prev] = series[metric];
+      put(clear(chartBox), lineChart(cur, prev, label.toLowerCase()), h('div.ga-legend', h('span.ga-legend__cur', label), h('span.ga-legend__prev', 'Periodo anterior')));
+    };
+    paint();
+    const fresh = st.firstDay ? `Canales, buscadores, dispositivos y países se miden desde el ${st.firstDay.split('-').reverse().join('/')}.` : 'Canales, buscadores, dispositivos y países se empiezan a medir desde que publiques esta versión.';
+    put(clear(resumen), card('Resumen del sitio', `Últimos ${n} días comparados con los ${n} anteriores. ${fresh}`, h('div', tiles, chartBox)));
+    const none = (t) => empty(t || 'Aún no hay visitas registradas en este periodo.');
+    const ch = st.channels || [];
+    put(trafico, h('div.ga-grid2',
+      card('Todo el tráfico', 'Visitas por canal: cómo llegan las personas a tu sitio.', ch.length ? donut(ch, (r) => r.n, (r) => r.k, 'Visitas por canal') : none()),
+      card('Buscadores y asistentes de IA', 'Visitas que llegan desde Google, Bing, ChatGPT y otros.', (st.engines || []).length ? bars(st.engines, { label: (r) => r.k, value: (r) => r.n }) : none('Todavía no hay visitas desde buscadores en este periodo.'))),
+    h('div.ga-grid2',
+      card('Fuentes principales', 'Sitios, redes y campañas que envían visitas.', (st.sources || []).length ? table([{ label: 'Fuente', get: (r) => r.k }, { label: 'Visitas', num: true, get: (r) => num(r.n) }, { label: '% del total', num: true, get: (r) => pct(T.sessions ? r.n / T.sessions : 0, 0) }], st.sources) : none()),
+      card('Canales en detalle', 'Número de visitas por canal.', ch.length ? bars(ch, { label: (r) => r.k, value: (r) => r.n }) : none())));
+    const pageCols = [{ label: 'Página', render: (r) => h('a', { href: siteBase() + r.path, target: '_blank', rel: 'noopener', title: r.path }, r.path), get: (r) => r.path }, { label: 'Vistas', num: true, get: (r) => num(r.views) }, { label: '% de vistas', num: true, get: (r) => pct(T.views ? r.views / T.views : 0, 0) }];
+    put(contenido, h('div.ga-grid2',
+      card('Páginas más vistas', 'Las páginas que más visitas reciben en el periodo.', (st.topPages || []).length ? table(pageCols, st.topPages) : none(), [h('button.btn.btn--sm.btn--ghost', { type: 'button', onclick: () => csv(`paginas-${n}d.csv`, pageCols, st.topPages || []) }, icon('download'), 'CSV')]),
+      card('Páginas de entrada', 'Por dónde empiezan su visita.', (st.entries || []).length ? bars(st.entries, { label: (r) => r.k, value: (r) => r.n, href: (r) => siteBase() + r.k }) : none())));
+    put(audiencia, h('div.ga-grid2',
+      card('Dispositivos', 'Visitas por tipo de dispositivo.', (st.devices || []).length ? donut(st.devices, (r) => r.n, (r) => r.k) : none()),
+      card('Países', 'Desde dónde te visitan.', (st.countries || []).length ? bars(st.countries, { label: (r) => `${flag(r.k)} ${countryName(r.k)}`, value: (r) => r.n }) : none('Sin datos de país todavía (en Hostinger solo se conoce si el dominio pasa por Cloudflare).'))),
+    h('div.ga-grid2',
+      card('Navegadores', 'Visitas por navegador.', (st.browsers || []).length ? bars(st.browsers, { label: (r) => r.k, value: (r) => r.n }) : none()),
+      card('Sistemas operativos', 'Visitas por sistema.', (st.os || []).length ? bars(st.os, { label: (r) => r.k, value: (r) => r.n }) : none())),
+    h('p.muted.small.ga-note', 'Estas cifras las mide el propio CMS, sin cookies de terceros y solo con quien acepta «Estadísticas». Son muy parecidas a las de Google Analytics, pero no idénticas: Google filtra bots y une dispositivos de otra forma. Para ver las cifras exactas de Google, inserta tu informe de Looker Studio aquí abajo o conecta tu cuenta.'));
+  }).catch((e) => put(clear(resumen), errorBox(e, () => { cache.clear(); siteDash(clear(zone), n); })));
+}
+
+/* Informe de Google (Looker Studio) insertado: los gráficos reales de GA4 sin Google Cloud */
+function lookerCard(redraw) {
+  const A = S().analytics || {};
+  const url = lookerEmbed(A.lookerUrl);
+  const inp = h('input.input', { value: A.lookerUrl || '', placeholder: 'https://lookerstudio.google.com/reporting/…', 'aria-label': 'Enlace del informe de Looker Studio', autocomplete: 'off', spellcheck: 'false' });
+  const save = () => {
+    const v = inp.value.trim();
+    if (v && !lookerEmbed(v)) { toast('Pega el enlace de un informe de Looker Studio (lookerstudio.google.com/reporting/…).', 'error', 8000); return; }
+    setAnalytics({ lookerUrl: v });
+    toast(v ? 'Informe guardado.' : 'Informe quitado.', 'ok');
+    redraw();
+  };
+  const form = h('div.ga-idcard__row', inp, h('button.btn', { type: 'button', onclick: save }, url ? 'Cambiar' : 'Mostrar informe'));
+  const steps = h('ol.ga-lsteps',
+    h('li', 'Abre ', h('a', { href: 'https://lookerstudio.google.com/reporting/create', target: '_blank', rel: 'noopener' }, 'Looker Studio'), ' con tu cuenta de Google (es gratis) y elige «Google Analytics» → tu propiedad. También puedes usar una plantilla de la galería.'),
+    h('li', 'En el informe: Compartir → «Insertar informe» → activa «Habilitar inserción» y copia la URL.'),
+    h('li', 'Pégala aquí y pulsa «Mostrar informe». Lo verás con todos los gráficos de Google Analytics.'));
+  const body = url
+    ? h('div', h('div.ga-looker', h('iframe', { src: url, title: 'Informe de Google Analytics (Looker Studio)', loading: 'lazy', allowfullscreen: true, referrerpolicy: 'no-referrer-when-downgrade', sandbox: 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-storage-access-by-user-activation' })), h('p.muted.small', 'Si ves «Sin acceso», inicia sesión en Google en este navegador con una cuenta que pueda ver el informe, o compártelo como «Cualquier persona con el enlace».'), h('details.ga-more', h('summary', 'Cambiar el informe'), form))
+    : h('div', steps, form);
+  return card('Informe de Google Analytics', 'Las cifras exactas de Google dentro del CMS, sin Google Cloud ni claves.', body, url ? [h('a.btn.btn--sm.btn--ghost', { href: url.replace('/embed/', '/'), target: '_blank', rel: 'noopener' }, icon('external'), 'Abrir')] : null);
+}
+
 function setupHero() {
-  return h('section.card.ga-hero', h('div', h('span.ga-hero__badge', icon('activity'), 'Google Analytics · Search Console · Tag Manager · PageSpeed'), h('h2', 'Conecta Google para ver tus informes aquí'),
+  return h('section.card.ga-hero', h('div', h('span.ga-hero__badge', icon('activity'), 'Google Analytics · Search Console · Tag Manager · PageSpeed'), h('h2', conn && conn.connected ? 'Elige tu propiedad para ver los datos de Google aquí' : 'Opcional: ver las cifras exactas de Google Analytics aquí'),
     h('p', 'Igual que Site Kit: inicias sesión con tu cuenta de Google, eliges la propiedad de Analytics y listo. Verás visitantes, sesiones, páginas más vistas, canales, dispositivos, países, conversiones de formularios, búsquedas en Google y velocidad, sin salir del CMS. El acceso se guarda solo en el servidor y puedes revocarlo cuando quieras.'),
-    h('div.row', h('a.btn.btn--primary', { href: '#/analitica/conexion' }, 'Conectar con Google'), h('a.btn', { href: '#/ajustes/analitica' }, 'Ajustes de las etiquetas'))),
+    h('div.row', h('a.btn', { href: '#/analitica/conexion' }, 'Conectar con Google (opcional)'), h('a.btn', { href: '#/ajustes/analitica' }, 'Ajustes de las etiquetas'))),
   h('div.ga-hero__art', { 'aria-hidden': 'true', html: '<svg viewBox="0 0 160 120"><rect x="10" y="70" width="22" height="40" rx="4"/><rect x="42" y="50" width="22" height="60" rx="4"/><rect x="74" y="30" width="22" height="80" rx="4"/><rect x="106" y="12" width="22" height="98" rx="4"/><path d="M8 60 L52 40 L86 22 L140 6" fill="none" stroke-width="4"/></svg>' }));
 }
 

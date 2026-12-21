@@ -247,6 +247,28 @@ sitio, conservando sus nombres, por lo que **todo lo que ya las usaba se actuali
 *core* (núcleo cibernético). Para cambiar cualquiera: en el campo de imagen de la sección, proyecto o artículo pulsa
 **Elegir** y escoge otra de *Imágenes del sitio* o **sube una nueva** (JPG, PNG o WEBP, hasta 12 MB).
 
+**Tarjetas con foto (2026-12).** Se generaron 28 imágenes más con IA, todas reemplazables:
+- **Soluciones** (*Contenido → Servicios → Imágenes → Foto de la tarjeta*): foto de fondo, la interfaz flotante
+  del servicio encima y una etiqueta blanca con su primer beneficio. Se usa en la portada y en el encabezado de
+  cada página de servicio. Activa *Mostrar solo la foto* para quitar la interfaz; deja la foto vacía para volver
+  a la ilustración anterior.
+- **Proceso** (*Contenido → Metodología*, campo *Imagen*): cada paso muestra su imagen con número y título.
+  Aparece en la portada y en *Metodología*.
+- **Micrositios** (*Contenido → Micrositios → Pasos*, campo *Imagen*): una imagen por paso en Packaging, Retail
+  y Espacios de marca.
+
+## 5j-bis. Fuente y tamaño por sección y por página
+Además de la tipografía global (*Apariencia → Tipografía*), ahora puedes cambiar la fuente y el tamaño en una
+parte concreta del sitio:
+- **Una sección de la portada o de una página nueva**: abre la sección en el constructor → grupo *Tipografía*.
+- **Toda la portada**: *Constructor de inicio* → *Tipografía de toda la portada* (arriba de la lista).
+- **Una página interna** (Servicios, Metodología, Contacto, plantillas de servicio, micrositio, artículo…):
+  *Páginas → la página → Tipografía (fuente y tamaño)*. **Páginas nuevas**: grupo *Tipografía*.
+
+Campos: *Fuente de los títulos*, *Tamaño de los títulos* (50–200 %), *Fuente de los textos*, *Tamaño de los
+textos* (60–180 %; párrafos, botones, etiquetas y listas). «Igual que el tema» y 100 % (botón **Normal**) dejan
+la tipografía global. Lo de la sección manda sobre lo de la página. Las fuentes de Google se cargan solas.
+
 ## 5k. SEO (estilo Yoast) con autocompletado por IA
 Menú **SEO** del CMS:
 - **Páginas y análisis**: todas las páginas con su semáforo de **SEO** y **legibilidad**, si se indexan y su frase
@@ -314,7 +336,24 @@ dejas activados los eventos, el sitio envía `generate_lead` (cotizador, formula
 `contact` (clics en WhatsApp, correo o teléfono), también al `dataLayer` de Tag Manager. Si tu contenedor de
 Tag Manager ya incluye la etiqueta de Analytics, deja vacío el ID `G-` para no contar las visitas dos veces.
 
-**Panel Analítica** (menú **Analítica**, permiso «Ajustes del sitio»): un resumen como el de Site Kit para
+**Modo rápido: solo con el ID (sin Google Cloud).** En *Analítica → Panel* pega tu **ID de medición** `G-…`
+(Google Analytics → Administrar → Flujos de datos → tu web) y pulsa *Guardar ID*; luego **Publica**. Con eso:
+1. Se instala la etiqueta de Google en todas las páginas (Google Analytics empieza a recibir datos).
+2. Debajo ves al instante gráficos tipo Site Kit medidos por el propio CMS: visitas (sesiones), visitantes
+   nuevos, vistas de página, páginas por visita (con comparación y gráfico diario), *Todo el tráfico* por canal
+   (directo, búsqueda orgánica, redes sociales, referencias, correo, campañas, asistentes de IA), buscadores
+   (Google, Bing, ChatGPT…), fuentes, páginas más vistas y de entrada, dispositivos, países, navegadores y
+   sistemas. Sin cookies de terceros y solo para quien acepta «Estadísticas». Son cifras muy parecidas a las de
+   Google, pero no idénticas. El país solo se conoce en Cloudflare o si tu dominio en Hostinger pasa por Cloudflare.
+3. **Cifras exactas de Google sin Google Cloud** (opcional): crea un informe gratuito en
+   [Looker Studio](https://lookerstudio.google.com) con tu propiedad de GA4 → *Compartir → Insertar informe →
+   Habilitar inserción* → copia la URL y pégala en la tarjeta *Informe de Google Analytics*. Se muestra dentro
+   del CMS. Para verlo hay que tener sesión en Google con acceso al informe (o compartirlo por enlace).
+
+Google no entrega sus datos a otra web solo con el ID de propiedad: por eso existen estas dos vías sin pasos
+técnicos. La conexión completa (*Conexión y ajustes*) sigue disponible como opción avanzada.
+
+**Panel Analítica conectado** (menú **Analítica**, permiso «Ajustes del sitio»): un resumen como el de Site Kit para
 WordPress, sin salir del CMS.
 - **Resumen**: usuarios, usuarios nuevos, sesiones, vistas, tasa de interacción, duración media, eventos clave y
   rebote, comparados con el periodo anterior (7, 14, 28 o 90 días), gráfico diario (haz clic en una métrica

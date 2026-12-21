@@ -244,6 +244,32 @@ export function upgradeContent(content, defaults) {
     for (const [k, v] of Object.entries(((D.i18n || {}).en) || {})) if (!(k in I.en)) I.en[k] = v;
     c.meta.rev = 17;
   }
+  if (Number(c.meta.rev) < 18) {
+    /* rev 18: fotografías de las tarjetas de soluciones, de los pasos del proceso y de los pasos de
+       los micrositios. Solo se añaden donde no hay imagen (no pisa lo que ya se eligió en el CMS). */
+    const D = defaults || {};
+    const bySlug = (list) => new Map((list || []).filter((o) => o && o.slug).map((o) => [o.slug, o]));
+    const dSvc = bySlug(D.services);
+    for (const s of Array.isArray(c.services) ? c.services : []) {
+      const d = s && dSvc.get(s.slug);
+      if (d && d.photo && !s.photo) s.photo = d.photo;
+    }
+    const dMet = D.methodology || [];
+    (Array.isArray(c.methodology) ? c.methodology : []).forEach((m, k) => {
+      const d = dMet.find((x) => x.title === (m || {}).title) || dMet[k];
+      if (m && d && d.image && !m.image) m.image = d.image;
+    });
+    const dMic = bySlug(D.microsites);
+    for (const m of Array.isArray(c.microsites) ? c.microsites : []) {
+      const d = m && dMic.get(m.slug);
+      if (!d || !Array.isArray(m.steps)) continue;
+      m.steps.forEach((st, k) => {
+        const ds = (d.steps || []).find((x) => x.title === (st || {}).title) || (d.steps || [])[k];
+        if (st && ds && ds.image && !st.image) st.image = ds.image;
+      });
+    }
+    c.meta.rev = 18;
+  }
   return c;
 }
 

@@ -16,6 +16,16 @@ const NUMBER = T('num', 'Número', 'Numeración editorial (01, 02…). Opcional.
 const EYEBROW = T('eyebrow', 'Antetítulo', 'Texto pequeño en mayúsculas sobre el título.');
 const ANCHOR = T('id', 'Ancla (ID)', 'Permite enlazar a esta sección con #ancla. Solo letras, números y guiones.', { short: true, slug: true });
 
+/* Tipografía propia de una sección o página (vacío = la del tema, en Apariencia → Tipografía) */
+const TYPO_FIELDS = [
+  { key: 'headFont', label: 'Fuente de los títulos', type: 'font', allowEmpty: true, emptyLabel: 'Igual que el tema' },
+  NUM('headSize', 'Tamaño de los títulos', 50, 200, 5, '100 % = tamaño normal del tema.', ' %'),
+  { key: 'textFont', label: 'Fuente de los textos', type: 'font', allowEmpty: true, emptyLabel: 'Igual que el tema' },
+  NUM('textSize', 'Tamaño de los textos', 60, 180, 5, 'Párrafos, botones, etiquetas y listas.', ' %'),
+].map((f) => (f.type === 'range' ? { ...f, default: 100 } : f));
+export const TYPO = { key: 'typo', type: 'group', label: 'Tipografía', fields: TYPO_FIELDS };
+export const TYPO_GROUP = { title: 'Tipografía (fuente y tamaño)', fields: [{ type: 'html', html: 'Cambia la fuente y el tamaño solo aquí. Déjalo en «Igual que el tema» y 100 % para usar la tipografía global de Apariencia.' }, TYPO] };
+
 /* ---------- secciones del constructor ---------- */
 export const SECTION_DEFS = {
   skybox: {
@@ -227,7 +237,7 @@ export const COLLECTIONS = {
     groups: [
       { title: 'Identidad del servicio', fields: [T('title', 'Nombre completo'), T('short', 'Nombre corto', 'Se usa en menús y enlaces.'), { key: 'slug', label: 'URL', type: 'slug', prefix: 'servicios/' }, TA('desc', 'Resumen', 'Aparece en listados y tarjetas.'), TA('lead', 'Introducción del encabezado')] },
       { title: 'Venta y cotización', fields: [TA('outcome', 'Beneficio principal', 'Frase corta orientada al resultado (tarjetas de la portada).'), { key: 'points', label: 'Tres beneficios', type: 'strings', addLabel: 'Añadir beneficio' }, T('badge', 'Etiqueta (opcional)', 'Ej.: Más pedido'), T('quoteKey', 'Opción en el cotizador', 'Identificador de la opción del primer paso del cotizador (ej.: tienda). Con él, «Cotizar» abre el cotizador con este servicio marcado.', { short: true }), SEL('mock', 'Ilustración', [['', 'Automática'], ['web', 'Sitio web'], ['shop', 'Tienda en línea'], ['catalog', 'Catálogo en el celular'], ['landing', 'Landing page'], ['crm', 'CRM (embudo)'], ['erp', 'ERP (tablero)'], ['app', 'Web app']])] },
-      { title: 'Imágenes', fields: [IMG('visual', 'Imagen principal'), IMG('heroImage', 'Imagen del encabezado (opcional)'), T('imageAlt', 'Texto alternativo del encabezado', 'Describe la imagen e incluye, si encaja, la frase clave de la página.'), IMG('valueImage', 'Imagen de “Valor para tu marca” (opcional)')] },
+      { title: 'Imágenes', fields: [IMG('photo', 'Foto de la tarjeta', 'Fotografía de fondo de la tarjeta en la portada («¿Qué necesitas?») y del encabezado de la página del servicio. Encima flota la ilustración de la interfaz y un chip con el primer beneficio. Déjala vacía para mostrar solo la ilustración.'), T('photoAlt', 'Texto alternativo de la foto (opcional)'), TOG('photoPlain', 'Mostrar solo la foto (sin la interfaz encima)'), IMG('visual', 'Imagen principal'), IMG('heroImage', 'Imagen del encabezado (opcional)'), T('imageAlt', 'Texto alternativo del encabezado', 'Describe la imagen e incluye, si encaja, la frase clave de la página.'), IMG('valueImage', 'Imagen de “Valor para tu marca” (opcional)')] },
       { title: 'Contenido', fields: [TI('introTitle', 'Título del enfoque (opcional)'), { key: 'intro', label: 'Párrafos del enfoque', type: 'strings', multiline: true }, { key: 'caps', label: 'Capacidades', type: 'strings', addLabel: 'Añadir capacidad' }, { key: 'deliverables', label: 'Entregables', type: 'strings', addLabel: 'Añadir entregable' }, { key: 'steps', label: 'Pasos del proceso', type: 'strings', addLabel: 'Añadir paso' }, { key: 'value', label: 'Valor para tu marca', type: 'group', fields: [T('title', 'Título'), TA('text', 'Texto')] }, FAQ, { key: 'related', label: 'Servicios relacionados', type: 'services' }] },
       MORE_GROUP,
       { title: 'SEO', fields: SEO },
@@ -247,7 +257,7 @@ export const COLLECTIONS = {
     label: 'Micrositios', singular: 'micrositio', icon: 'pages', route: (it) => `micrositios/${it.slug}.html`, titleKey: 'title', thumbKey: 'visual', subKey: 'label',
     groups: [
       { title: 'Encabezado', fields: [T('label', 'Nombre corto', 'Se usa en menús y paneles.'), { key: 'slug', label: 'URL', type: 'slug', prefix: 'micrositios/' }, T('eyebrow', 'Antetítulo'), T('title', 'Titular'), TA('desc', 'Descripción'), IMG('visual', 'Imagen de portada')] },
-      { title: 'Contenido', fields: [TI('h2', 'Título de introducción'), { key: 'intro', label: 'Párrafos', type: 'strings', multiline: true }, { key: 'steps', label: 'Pasos', type: 'list', addLabel: 'Añadir paso', itemLabel: (s) => s.title || 'Paso', fields: [T('title', 'Título'), TA('text', 'Texto')], newItem: () => ({ title: '', text: '' }) }, IMG('space_visual', 'Imagen de aplicaciones'), T('apps_title', 'Título de aplicaciones'), { key: 'apps', label: 'Aplicaciones', type: 'strings' }, { key: 'service', label: 'Servicio relacionado', type: 'service' }] },
+      { title: 'Contenido', fields: [TI('h2', 'Título de introducción'), { key: 'intro', label: 'Párrafos', type: 'strings', multiline: true }, { key: 'steps', label: 'Pasos', type: 'list', addLabel: 'Añadir paso', itemLabel: (s) => s.title || 'Paso', itemThumb: 'image', fields: [T('title', 'Título'), TA('text', 'Texto'), IMG('image', 'Imagen (opcional)'), T('imageAlt', 'Texto alternativo (opcional)')], newItem: () => ({ title: '', text: '', image: '' }) }, IMG('space_visual', 'Imagen de aplicaciones'), T('apps_title', 'Título de aplicaciones'), { key: 'apps', label: 'Aplicaciones', type: 'strings' }, { key: 'service', label: 'Servicio relacionado', type: 'service' }] },
       MORE_GROUP,
     ],
     newItem: () => ({ slug: `universo-${Date.now().toString(36)}`, label: 'Nuevo', eyebrow: 'UNIVERSO ESPECIALIZADO', title: 'Nuevo universo', desc: '', visual: 'stage', h2: '', intro: [], steps: [], space_visual: 'events', apps_title: '', apps: [], service: '' }),
@@ -269,8 +279,9 @@ export const COLLECTIONS = {
   },
   methodology: {
     label: 'Metodología', singular: 'etapa', icon: 'activity', titleKey: 'title', subKey: 'text', route: () => 'metodologia.html',
-    groups: [{ title: 'Etapa', fields: [T('title', 'Título'), TA('text', 'Descripción')] }],
-    newItem: () => ({ title: 'Nueva etapa', text: '' }),
+    thumbKey: 'image',
+    groups: [{ title: 'Etapa', fields: [T('title', 'Título'), TA('text', 'Descripción'), IMG('image', 'Imagen (opcional)', 'Se muestra en el proceso de la portada y en la página de metodología, con un chip del número de paso.'), T('imageAlt', 'Texto alternativo (opcional)')] }],
+    newItem: () => ({ title: 'Nueva etapa', text: '', image: '' }),
   },
   differentiators: {
     label: 'Diferenciadores', singular: 'diferenciador', icon: 'star', titleKey: 'title', subKey: 'text', route: () => 'nosotros.html',
@@ -375,6 +386,10 @@ export const PAGES = {
   notFound: { label: 'Página 404', route: '404.html', groups: [{ title: 'Textos', fields: [T('code', 'Código'), TI('title', 'Titular'), TA('text', 'Texto'), T('primaryLabel', 'Botón principal'), T('secondaryLabel', 'Enlace secundario')] }] },
 };
 
+Object.values(PAGES).forEach((p) => { const i = p.groups.findIndex((g) => g.title === 'SEO'); p.groups.splice(i < 0 ? p.groups.length : i, 0, TYPO_GROUP); });
+Object.values(SECTION_DEFS).forEach((d) => { if (Array.isArray(d.fields)) d.fields.push(TYPO); });
+COLLECTIONS.customPages.groups.splice(2, 0, TYPO_GROUP);
+
 /* ---------- ajustes globales (content.settings) ---------- */
 export const SETTINGS = {
   sitio: { label: 'Identidad del sitio', icon: 'globe', route: 'index.html', groups: [{ title: 'Datos generales', fields: [T('siteName', 'Nombre del sitio'), T('slogan', 'Eslogan'), TA('description', 'Descripción de la empresa'), T('location', 'Ubicación'), SEL('timezone', 'Zona horaria del reloj', [['America/Guayaquil', 'Ecuador (Guayaquil)'], ['America/Bogota', 'Colombia'], ['America/Lima', 'Perú'], ['America/Mexico_City', 'México'], ['America/Santiago', 'Chile'], ['America/Argentina/Buenos_Aires', 'Argentina'], ['America/New_York', 'Nueva York'], ['Europe/Madrid', 'España']]), T('clockLabel', 'Etiqueta del reloj', 'Ej.: GYE')] }] },
@@ -401,6 +416,7 @@ export const SETTINGS = {
       T('gaId', 'ID de medición de Google Analytics', 'Formato G-XXXXXXXXXX. Si el formato no es válido, no se carga.'),
       T('gtmId', 'Contenedor de Google Tag Manager', 'Formato GTM-XXXXXXX (opcional). Si tu contenedor ya incluye la etiqueta de Google Analytics, deja vacío el ID G- de arriba para no contar las visitas dos veces.'),
       T('tagIds', 'Otras etiquetas de Google (opcional)', 'IDs separados por comas: AW- (Google Ads), GT- (etiqueta de Google), DC- (Floodlight) u otro G-. Se cargan con el mismo consentimiento; la publicidad personalizada siempre queda desactivada.'),
+      T('lookerUrl', 'Informe de Looker Studio (opcional)', 'Enlace de un informe de Looker Studio con tus datos de Google Analytics. Se muestra dentro de Analítica → Panel, sin Google Cloud.'),
       TOG('events', 'Medir contactos como conversiones', 'Envía «generate_lead» al enviar el formulario de contacto, el cotizador o WhatsApp, y «contact» al pulsar WhatsApp, correo o teléfono (también al dataLayer de Tag Manager). En Analytics márcalos como «eventos clave».'),
     ] }] },
     { title: 'Aviso en la barra de cookies', fields: [{ key: 'cookies', type: 'group', label: 'Texto de «Estadísticas» con Google Analytics', fields: [

@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 17
+  "rev": 18
  },
  "settings": {
   "siteName": "Elemente",
@@ -1101,7 +1101,8 @@
      "text": "Un buen diseño de páginas web no empieza por los colores. Primero definimos qué debe hacer tu visitante: llamarte, escribirte o pedir una cotización. Luego ordenamos tus servicios, tus casos y tus datos de contacto para que esa ruta sea corta. Por eso cada página tiene un objetivo claro y un botón visible. Por ejemplo, un sitio corporativo de 5 a 10 páginas suele estar listo en 3 a 5 semanas.\n\nAdemás, tu sitio web corporativo se adapta a celulares, tablets y computadoras. También incluye un administrador de contenidos para que cambies textos, fotos y servicios sin depender de nadie. Al mismo tiempo, cuidamos el SEO técnico y la velocidad según la [guía de SEO de Google](https://developers.google.com/search/docs/fundamentals/seo-starter-guide). Además, configuramos Google Analytics y Search Console para que midas visitas y contactos desde el primer día. Incluso puedes sumar un blog, varios idiomas o tus redes sociales.\n\nSi tu meta es una campaña puntual, quizá te convenga una [landing page](servicios/landing-pages.html). En cambio, si quieres vender en línea, mira nuestras [tiendas en línea](servicios/tiendas-en-linea.html). Y si ya tienes un sitio, también lo rediseñamos y migramos tu contenido. ¿Listo para empezar? Entonces [cotiza tu sitio](cotizador.html) en 2 minutos."
     }
    ],
-   "imageAlt": "Imagen conceptual del diseño de páginas web de Elemente"
+   "imageAlt": "Imagen conceptual del diseño de páginas web de Elemente",
+   "photo": "svc-sitios-web"
   },
   {
    "num": 2,
@@ -1175,7 +1176,8 @@
      "title": "Tu tienda en línea, lista para vender en Ecuador",
      "text": "Hoy, una tienda en línea es mucho más que subir productos. Sobre todo, tu cliente necesita encontrar rápido lo que busca y pagar sin dudar. Por eso diseñamos fichas claras, filtros útiles y un carrito de compras con pocos pasos. Además, cuidamos la velocidad según las métricas de [Core Web Vitals](https://web.dev/articles/vitals), porque una tienda lenta pierde ventas.\n\nPrimero integramos la pasarela de pago que prefieras: Payphone, Kushki, Datafast, PayPal o transferencia. También configuramos envíos, retiro en tienda, cupones y correos automáticos de pedido. Mientras vendes, el panel te muestra stock, pedidos y reportes de ventas. De esta manera, el control de inventario deja de vivir en hojas de Excel. Además, si lo necesitas, hacemos por ti la carga inicial de productos desde un Excel.\n\nPor ejemplo, si aún no necesitas cobrar en línea, un [catálogo digital](servicios/catalogos-digitales.html) con pedidos por WhatsApp puede ser el primer paso. Luego, cuando crezcas, conectamos tu tienda con tu [ERP](servicios/erp.html) y tu facturación. Por lo general, una tienda en línea toma de 4 a 8 semanas, según los productos y los medios de pago. ¿Quieres saber cuánto cuesta? Entonces [cotiza tu tienda](cotizador.html) en 2 minutos."
     }
-   ]
+   ],
+   "photo": "svc-tiendas"
   },
   {
    "num": 3,
@@ -1241,7 +1243,8 @@
      "title": "¿Por qué pasar del PDF a un catálogo digital?",
      "text": "Un PDF queda viejo apenas cambias un precio. En cambio, un catálogo digital se actualiza desde un panel y tus clientes ven siempre la versión correcta. Además, puedes subir cambios en bloque desde Excel. Por eso tu equipo deja de diseñar y reenviar archivos cada semana. Por ejemplo, funciona muy bien para distribuidores, mayoristas y marcas con vendedores en campo.\n\nTu cliente arma su pedido, elige cantidades y lo envía a tu [WhatsApp Business](https://business.whatsapp.com) en un clic. De esta manera, el pedido llega listo para despachar, sin mensajes sueltos. También puedes tener una lista de precios mayorista con acceso privado. Incluso cada pedido puede llegar al vendedor o a la sucursal que elijas.\n\nSobre todo, es fácil de compartir: en redes, por enlace o con un código QR en tus puntos de venta. También puedes descargarlo en PDF cuando un cliente lo pida. Además, ves estadísticas de los productos más vistos, así que sabes qué destacar. Si luego quieres cobrar en línea, tu catálogo puede crecer a una [tienda en línea](servicios/tiendas-en-linea.html). Mientras tanto, [cotiza tu catálogo](cotizador.html) en 2 minutos y recibe el detalle en tu correo."
     }
-   ]
+   ],
+   "photo": "svc-catalogos"
   },
   {
    "num": 4,
@@ -1307,7 +1310,8 @@
      "text": "Si envías tus anuncios a la portada de tu sitio, el visitante se distrae y se va. En cambio, una landing page tiene un solo objetivo: comprar, registrarse o pedir información. Por eso nuestro diseño de landing pages elimina menús, enlaces extra y textos de relleno. Gracias a eso, cada dólar en publicidad trabaja para una sola acción.\n\nPrimero definimos contigo el mensaje y la oferta. Luego escribimos un titular claro, los beneficios, las pruebas de confianza y un botón visible. Después conectamos el formulario a tu correo, tu WhatsApp o tu [CRM](servicios/crm.html), para que ningún prospecto se pierda. También instalamos el píxel de Meta y la medición de Google Ads. Por lo general, la landing queda lista entre 5 y 10 días hábiles desde que tenemos la información de la campaña.\n\nAdemás, hacemos pruebas A/B de títulos y botones para saber qué versión funciona mejor. Si quieres entender cómo decide hoy el usuario en línea, [Think with Google](https://www.thinkwithgoogle.com) publica estudios útiles. Si lo necesitas, incluso configuramos y optimizamos tus campañas en Google y Meta como servicio adicional. Y cuando tu campaña pida más páginas, la landing puede crecer a un [sitio web](servicios/sitios-web.html) completo. ¿Empezamos? Entonces [cotiza tu landing](cotizador.html) en 2 minutos."
     }
    ],
-   "imageAlt": "Imagen conceptual del diseño de landing pages para campañas"
+   "imageAlt": "Imagen conceptual del diseño de landing pages para campañas",
+   "photo": "svc-landing"
   },
   {
    "num": 5,
@@ -1383,7 +1387,8 @@
      "text": "Los CRM genéricos suelen cobrar por usuario y traen decenas de funciones que tu equipo no usa. En cambio, un CRM a medida sigue tu proceso real de venta: tus etapas, tus campos, tus cotizaciones y tus reportes. Por eso tu equipo lo adopta rápido y deja de volver a Excel. Además, el sistema es tuyo: no pagas por usuario cada mes.\n\nAdemás, lo conectamos con lo que ya usas. Los formularios de tu [sitio web](servicios/sitios-web.html) crean oportunidades solas y los chats de [WhatsApp Business](https://business.whatsapp.com) quedan registrados. Luego, las ventas cerradas pueden pasar a tu [ERP](servicios/erp.html) y a tu facturación, sin digitar dos veces. También funciona desde el celular, así que tus vendedores actualizan tareas y agenda desde la calle.\n\nPrimero mapeamos contigo tu proceso de ventas. Después desarrollamos por módulos, con avances semanales que puedes probar. Finalmente, migramos tus datos desde Excel, capacitamos a tu equipo y te damos soporte. De esta manera, el seguimiento de clientes deja de depender de la memoria de cada vendedor. Incluso puedes sumar un portal para que tus clientes vean sus cotizaciones. ¿Quieres una estimación? [Cotiza tu CRM](cotizador.html) en 2 minutos."
     }
    ],
-   "imageAlt": "Imagen conceptual de un CRM a medida para equipos de ventas"
+   "imageAlt": "Imagen conceptual de un CRM a medida para equipos de ventas",
+   "photo": "svc-crm"
   },
   {
    "num": 6,
@@ -1458,7 +1463,8 @@
      "text": "Muchas empresas usan un programa para facturar, otro para el inventario y varias hojas de Excel para todo lo demás. Por eso los datos no cuadran y tu equipo pierde horas digitando. En cambio, un sistema ERP a medida conecta ventas, compras, bodegas y finanzas en una sola plataforma. Así como ordena tus datos, también te da reportes y tableros para decidir con números reales.\n\nAdemás, no tienes que implementarlo todo de una vez. Primero desarrollamos el módulo que más te urge, por ejemplo inventario y kardex. Luego sumamos compras, cuentas por cobrar, punto de venta o nómina, a tu ritmo. De esta manera, cada etapa tiene precio cerrado y avances semanales. Por lo general, la primera etapa de un ERP está lista desde las 6 semanas.\n\nTambién integramos la facturación electrónica del [SRI](https://www.sri.gob.ec) con tu firma electrónica, o nos conectamos con tu proveedor actual. Incluso enlazamos tu ERP con tu [tienda en línea](servicios/tiendas-en-linea.html) y tu [CRM](servicios/crm.html), para que la información fluya sola entre varias sucursales. Además, el acceso es por roles y te recomendamos dónde alojar tus datos con copias de seguridad automáticas. ¿No sabes por dónde empezar? [Cuéntanos tu operación](contacto.html) y te orientamos sin costo."
     }
    ],
-   "imageAlt": "Imagen conceptual de un sistema ERP a medida para empresas"
+   "imageAlt": "Imagen conceptual de un sistema ERP a medida para empresas",
+   "photo": "svc-erp"
   },
   {
    "num": 7,
@@ -1529,7 +1535,8 @@
      "text": "Algunas ideas no caben en una plantilla: un portal de clientes, un sistema de reservas o una plataforma con suscripciones. Para esos casos creamos aplicaciones web a medida que funcionan en cualquier navegador. Además, pueden instalarse en el celular como una app instalable (PWA), sin pasar por las tiendas de apps. Por ejemplo, tus clientes pueden revisar pedidos, pagos o reservas desde el celular con un solo toque.\n\nPrimero hacemos un descubrimiento y un prototipo para validar la idea contigo. Luego desarrollamos un producto mínimo viable (MVP) con lo esencial. Gracias a eso, sales al mercado antes y mejoras con datos reales de uso. Por eso cada versión resuelve un problema real antes de sumar funciones. Mientras tanto, revisas avances cada semana, en ciclos cortos como los que propone la [Agile Alliance](https://www.agilealliance.org).\n\nTambién resolvemos lo que toda plataforma necesita: usuarios, roles, pagos, notificaciones y un panel de administración. Además, la conectamos con tus sistemas actuales mediante APIs, por ejemplo tu CRM o tu pasarela de pagos. Al final, la propiedad intelectual del desarrollo es tuya. Si quieres profundizar, lee [del prototipo al MVP](insights/del-prototipo-al-mvp.html) o [cotiza tu web app](cotizador.html) en 2 minutos."
     }
    ],
-   "imageAlt": "Imagen conceptual de aplicaciones web a medida en varios dispositivos"
+   "imageAlt": "Imagen conceptual de aplicaciones web a medida en varios dispositivos",
+   "photo": "svc-webapps"
   }
  ],
  "explorations": [
@@ -1681,23 +1688,28 @@
    "steps": [
     {
      "title": "Concepto",
-     "text": "Partimos del producto, su contexto comercial, categoría, diferenciación y jerarquía de comunicación."
+     "text": "Partimos del producto, su contexto comercial, categoría, diferenciación y jerarquía de comunicación.",
+     "image": "pack-concepto"
     },
     {
      "title": "Estructura",
-     "text": "Exploramos formatos, medidas, troqueles, materiales y requerimientos para presentar opciones viables."
+     "text": "Exploramos formatos, medidas, troqueles, materiales y requerimientos para presentar opciones viables.",
+     "image": "pack-estructura"
     },
     {
      "title": "Sistema gráfico",
-     "text": "Diseñamos la arquitectura visual del empaque y su consistencia en familias de productos."
+     "text": "Diseñamos la arquitectura visual del empaque y su consistencia en familias de productos.",
+     "image": "pack-grafico"
     },
     {
      "title": "Visualización",
-     "text": "Representamos el empaque mediante mockups y visualizaciones que facilitan evaluación y aprobación."
+     "text": "Representamos el empaque mediante mockups y visualizaciones que facilitan evaluación y aprobación.",
+     "image": "pack-visualizacion"
     },
     {
      "title": "Arte final",
-     "text": "Preparamos especificaciones y archivos para el proceso de producción acordado."
+     "text": "Preparamos especificaciones y archivos para el proceso de producción acordado.",
+     "image": "pack-arte-final"
     }
    ],
    "apps_title": "Packaging y empaques",
@@ -1738,23 +1750,28 @@
    "steps": [
     {
      "title": "Contexto",
-     "text": "Entendemos el espacio, la categoría, el comprador y las necesidades de exhibición."
+     "text": "Entendemos el espacio, la categoría, el comprador y las necesidades de exhibición.",
+     "image": "retail-contexto"
     },
     {
      "title": "Visibilidad",
-     "text": "Definimos jerarquías visuales, mensajes y recursos de identificación comercial."
+     "text": "Definimos jerarquías visuales, mensajes y recursos de identificación comercial.",
+     "image": "retail-visibilidad"
     },
     {
      "title": "Diseño",
-     "text": "Conceptualizamos exhibidores, cabeceras, displays, vitrinas y revestimientos."
+     "text": "Conceptualizamos exhibidores, cabeceras, displays, vitrinas y revestimientos.",
+     "image": "retail-diseno"
     },
     {
      "title": "Simulación",
-     "text": "Visualizamos aplicaciones y distribución mediante composiciones, planos y renders."
+     "text": "Visualizamos aplicaciones y distribución mediante composiciones, planos y renders.",
+     "image": "retail-simulacion"
     },
     {
      "title": "Producción",
-     "text": "Entregamos criterios visuales y especificaciones de diseño según el alcance del proyecto."
+     "text": "Entregamos criterios visuales y especificaciones de diseño según el alcance del proyecto.",
+     "image": "retail-produccion"
     }
    ],
    "apps_title": "Shopper marketing",
@@ -1795,23 +1812,28 @@
    "steps": [
     {
      "title": "Idea rectora",
-     "text": "Definimos el concepto creativo que conecta marca, mensaje y experiencia."
+     "text": "Definimos el concepto creativo que conecta marca, mensaje y experiencia.",
+     "image": "eventos-idea"
     },
     {
      "title": "Lenguaje gráfico",
-     "text": "Construimos el key visual y su adaptación a múltiples superficies."
+     "text": "Construimos el key visual y su adaptación a múltiples superficies.",
+     "image": "eventos-grafico"
     },
     {
      "title": "Espacio",
-     "text": "Desarrollamos distribución visual, stand, exhibición y señalización conceptual."
+     "text": "Desarrollamos distribución visual, stand, exhibición y señalización conceptual.",
+     "image": "eventos-espacio"
     },
     {
      "title": "Visualización",
-     "text": "Creamos vistas y renders para comunicar la propuesta de manera precisa."
+     "text": "Creamos vistas y renders para comunicar la propuesta de manera precisa.",
+     "image": "eventos-visualizacion"
     },
     {
      "title": "Especificaciones",
-     "text": "Entregamos los planos gráficos y artes acordados; sin operación ni montaje del evento."
+     "text": "Entregamos los planos gráficos y artes acordados; sin operación ni montaje del evento.",
+     "image": "eventos-especificaciones"
     }
    ],
    "apps_title": "Experiencias en eventos",
@@ -2028,27 +2050,33 @@
  "methodology": [
   {
    "title": "Diagnóstico gratuito",
-   "text": "Conversamos 30 minutos sobre tu negocio, tus clientes y tus objetivos."
+   "text": "Conversamos 30 minutos sobre tu negocio, tus clientes y tus objetivos.",
+   "image": "paso-diagnostico"
   },
   {
    "title": "Propuesta y cotización",
-   "text": "Te enviamos alcance, tiempos y precio cerrado por etapas."
+   "text": "Te enviamos alcance, tiempos y precio cerrado por etapas.",
+   "image": "paso-propuesta"
   },
   {
    "title": "Diseño UX/UI",
-   "text": "Diseñamos las pantallas clave y las validamos contigo antes de programar."
+   "text": "Diseñamos las pantallas clave y las validamos contigo antes de programar.",
+   "image": "paso-diseno"
   },
   {
    "title": "Desarrollo",
-   "text": "Programamos con avances que puedes revisar cada semana."
+   "text": "Programamos con avances que puedes revisar cada semana.",
+   "image": "paso-desarrollo"
   },
   {
    "title": "Pruebas y lanzamiento",
-   "text": "Probamos en celulares y computadoras, configuramos la analítica y publicamos en el hosting que elijas."
+   "text": "Probamos en celulares y computadoras, configuramos la analítica y publicamos en el hosting que elijas.",
+   "image": "paso-lanzamiento"
   },
   {
    "title": "Capacitación y soporte",
-   "text": "Te enseñamos a administrarlo y seguimos contigo para mejorar resultados."
+   "text": "Te enseñamos a administrarlo y seguimos contigo para mejorar resultados.",
+   "image": "paso-soporte"
   }
  ],
  "differentiators": [

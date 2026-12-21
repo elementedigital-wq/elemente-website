@@ -310,7 +310,24 @@
   /* Estadísticas anónimas solo con consentimiento */
   const track = () => {
     if (CFG.preview || CFG.api === false || !consent.get('analytics')) return;
-    const body = JSON.stringify({ p: location.pathname });
+    const d = { p: location.pathname };
+    try {
+      /* Inicio de sesión (como GA: de dónde llega, en qué entra) y visitante nuevo; nada personal */
+      if (!sessionStorage.getItem('el-s')) {
+        sessionStorage.setItem('el-s', '1');
+        d.s = 1;
+        let host = '';
+        try { host = document.referrer ? new URL(document.referrer).host : ''; } catch (e) { /* sin referencia */ }
+        if (host && host !== location.host) d.r = document.referrer.slice(0, 300);
+        const q = new URLSearchParams(location.search);
+        if (q.get('utm_source')) d.us = q.get('utm_source').slice(0, 60);
+        if (q.get('utm_medium')) d.um = q.get('utm_medium').slice(0, 60);
+        if (q.get('gclid') && !d.um) { d.us = d.us || 'google'; d.um = 'cpc'; }
+        if (q.get('fbclid') && !d.us) d.r = d.r || 'https://facebook.com/';
+        if (!localStorage.getItem('el-u')) { localStorage.setItem('el-u', '1'); d.u = 1; }
+      }
+    } catch (e) { /* almacenamiento bloqueado: solo se cuenta la vista */ }
+    const body = JSON.stringify(d);
     try { navigator.sendBeacon ? navigator.sendBeacon('/api/track', new Blob([body], { type: 'application/json' })) : fetch('/api/track', { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true }); } catch (e) { /* sin red */ }
   };
   track();

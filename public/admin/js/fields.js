@@ -194,9 +194,10 @@ function renderField(f, obj, opts) {
       return wrap(f, h('div.amount', f.prefix ? h('span.amount__fix', f.prefix) : null, inp, f.unit ? h('span.amount__fix', f.unit) : null));
     }
     case 'range': case 'number': {
-      const out = h('output.range__out', `${val ?? ''}${f.unit || ''}`);
-      const inp = h('input.range', { type: 'range', min: f.min, max: f.max, step: f.step || 1, value: val ?? f.min, oninput: () => { out.textContent = `${inp.value}${f.unit || ''}`; set(Number(inp.value)); } });
-      return wrap(f, h('div.range-wrap', inp, out));
+      const out = h('output.range__out', `${val ?? f.default ?? ''}${f.unit || ''}`);
+      const inp = h('input.range', { type: 'range', min: f.min, max: f.max, step: f.step || 1, value: val ?? f.default ?? f.min, oninput: () => { out.textContent = `${inp.value}${f.unit || ''}`; set(Number(inp.value)); } });
+      const reset = f.default != null ? h('button.btn.btn--sm.btn--ghost', { type: 'button', title: 'Volver al valor normal', onclick: () => { inp.value = f.default; out.textContent = `${f.default}${f.unit || ''}`; set(f.default); } }, 'Normal') : null;
+      return wrap(f, h('div.range-wrap', inp, out, reset));
     }
     case 'color': {
       const txt = h('input.input.input--hex', { value: val || '#000000', maxlength: 9, onchange: () => { if (/^#[0-9a-f]{3,8}$/i.test(txt.value)) { pick.value = txt.value.slice(0, 7); set(txt.value); } else txt.value = val; } });
@@ -216,7 +217,7 @@ function renderField(f, obj, opts) {
     case 'font': {
       const sample = h('div.font-sample', 'Aa — Estrategia visual inteligente');
       const apply = () => { const lib = FONT_LIBRARY[sel.value]; sample.style.fontFamily = lib ? lib.stack : ''; if (lib && lib.google && !document.querySelector(`link[data-font="${sel.value}"]`)) document.head.append(h('link', { rel: 'stylesheet', href: `https://fonts.googleapis.com/css2?family=${lib.google}&display=swap`, 'data-font': sel.value })); };
-      const sel = h('select.input', { onchange: () => { set(sel.value); apply(); } }, Object.entries(FONT_LIBRARY).map(([name, lib]) => h('option', { value: name, selected: name === val }, `${name}${lib.local ? ' · incluida' : ' · Google Fonts'}`)));
+      const sel = h('select.input', { onchange: () => { set(sel.value); apply(); } }, [...(f.allowEmpty ? [h('option', { value: '', selected: !val }, f.emptyLabel || 'Igual que el tema')] : []), ...Object.entries(FONT_LIBRARY).map(([name, lib]) => h('option', { value: name, selected: name === val }, `${name}${lib.local ? ' · incluida' : ' · Google Fonts'}`))]);
       requestAnimationFrame(apply);
       return wrap(f, h('div', sel, sample));
     }
