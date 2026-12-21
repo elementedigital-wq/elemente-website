@@ -97,6 +97,7 @@ class Store {
       CREATE INDEX IF NOT EXISTS comments_slug ON comments(slug, status);
       CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, created INTEGER, name TEXT, email TEXT, company TEXT, phone TEXT, service TEXT, body TEXT, status TEXT, ip TEXT);
       CREATE TABLE IF NOT EXISTS views (day TEXT, path TEXT, count INTEGER, PRIMARY KEY (day, path));
+      CREATE TABLE IF NOT EXISTS traffic (day TEXT, dim TEXT, k TEXT, count INTEGER, PRIMARY KEY (day, dim, k));
       CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, user TEXT, action TEXT, detail TEXT);
       CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, url TEXT, title TEXT, summary TEXT, image TEXT, published INTEGER, fetched INTEGER, source TEXT, source_name TEXT, network TEXT, lang TEXT, categories TEXT, type TEXT, level TEXT, free INTEGER DEFAULT 0, score INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, status TEXT DEFAULT 'visible', checked INTEGER DEFAULT 0, http INTEGER DEFAULT 0, manual INTEGER DEFAULT 0, tnorm TEXT, search TEXT, embed TEXT DEFAULT '', discuss TEXT DEFAULT '', comments INTEGER DEFAULT 0, tags TEXT DEFAULT '');
       CREATE INDEX IF NOT EXISTS news_pub ON news(status, published);
@@ -477,16 +478,41 @@ class Store {
   public function deleteMessage(string $id, string $user): array { $this->exec('DELETE FROM messages WHERE id=?', $id); $this->log($user, 'mensaje eliminado', $id); return ['ok' => true]; }
 
   /* ---------- estadísticas ---------- */
-  public function recordView(string $path): void {
-    $this->exec('INSERT INTO views (day,path,count) VALUES (?,?,1) ON CONFLICT(day,path) DO UPDATE SET count=count+1', gmdate('Y-m-d'), el_clean($path, 200));
+  /* $hit: solo al iniciar una sesión (canal, fuente, dispositivo… como en Google Analytics) */
+  public function recordView(string $path, ?array $hit = null): void {
+    $day = gmdate('Y-m-d');
+    $this->exec('INSERT INTO views (day,path,count) VALUES (?,?,1) ON CONFLICT(day,path) DO UPDATE SET count=count+1', $day, el_clean($path, 200));
+    if (!$hit) return;
+    $add = function (string $dim, $k) use ($day) { if ($k) $this->exec('INSERT INTO traffic (day,dim,k,count) VALUES (?,?,?,1) ON CONFLICT(day,dim,k) DO UPDATE SET count=count+1', $day, $dim, el_clean((string) $k, 120)); };
+    $add('sessions', 'all');
+    if (!empty($hit['newUser'])) $add('users', 'new');
+    foreach (['channel', 'source', 'device', 'browser', 'os', 'country', 'entry'] as $d) $add($d, $hit[$d] ?? '');
+    $add('chsrc', in_array($hit['channel'] ?? '', ['Búsqueda orgánica', 'Asistentes de IA'], true) ? ($hit['source'] ?? '') : '');
   }
   public function stats($days = 30): array {
     $days = min(365, max(1, (int) $days ?: 30));
-    $since = gmdate('Y-m-d', intdiv(el_now() - ($days - 1) * DAY_MS, 1000));
+    $d = fn(int $n) => gmdate('Y-m-d', intdiv(el_now() - $n * DAY_MS, 1000));
+    $since = $d($days - 1);
+    $prevFrom = $d($days * 2 - 1);
+    $sum = fn(string $sql, ...$b) => (int) (($this->one($sql, ...$b) ?? [])['n'] ?? 0);
+    $tot = fn(string $from, string $to) => [
+      'views' => $sum('SELECT sum(count) AS n FROM views WHERE day>=? AND day<?', $from, $to),
+      'sessions' => $sum("SELECT sum(count) AS n FROM traffic WHERE dim='sessions' AND day>=? AND day<?", $from, $to),
+      'newUsers' => $sum("SELECT sum(count) AS n FROM traffic WHERE dim='users' AND day>=? AND day<?", $from, $to),
+    ];
+    $dim = fn(string $name, int $limit = 10) => $this->q('SELECT k, sum(count) AS n FROM traffic WHERE dim=? AND day>=? GROUP BY k ORDER BY n DESC LIMIT ?', $name, $since, $limit);
     return [
+      'days' => $days, 'since' => $since,
       'byDay' => $this->q('SELECT day, sum(count) AS views FROM views WHERE day>=? GROUP BY day ORDER BY day', $since),
+      'prevByDay' => $this->q('SELECT day, sum(count) AS views FROM views WHERE day>=? AND day<? GROUP BY day ORDER BY day', $prevFrom, $since),
+      'sessionsByDay' => $this->q("SELECT day, sum(count) AS n FROM traffic WHERE dim='sessions' AND day>=? GROUP BY day ORDER BY day", $since),
+      'prevSessionsByDay' => $this->q("SELECT day, sum(count) AS n FROM traffic WHERE dim='sessions' AND day>=? AND day<? GROUP BY day ORDER BY day", $prevFrom, $since),
       'topPages' => $this->q('SELECT path, sum(count) AS views FROM views WHERE day>=? GROUP BY path ORDER BY views DESC LIMIT 10', $since),
-      'total' => (int) (($this->one('SELECT sum(count) AS n FROM views WHERE day>=?', $since) ?? [])['n'] ?? 0),
+      'total' => $sum('SELECT sum(count) AS n FROM views WHERE day>=?', $since),
+      'totals' => $tot($since, '9999'),
+      'prev' => $tot($prevFrom, $since),
+      'channels' => $dim('channel'), 'sources' => $dim('source'), 'engines' => $dim('chsrc'), 'devices' => $dim('device', 5), 'browsers' => $dim('browser', 6), 'os' => $dim('os', 6), 'countries' => $dim('country'), 'entries' => $dim('entry'),
+      'firstDay' => (string) (($this->one("SELECT min(day) AS d FROM traffic WHERE dim='sessions'") ?? [])['d'] ?? ''),
     ];
   }
   public function counts(): array {

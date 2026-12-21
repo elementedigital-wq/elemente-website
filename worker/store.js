@@ -74,6 +74,7 @@ export class CmsStore extends DurableObject {
       CREATE INDEX IF NOT EXISTS comments_slug ON comments(slug, status);
       CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, created INTEGER, name TEXT, email TEXT, company TEXT, phone TEXT, service TEXT, body TEXT, status TEXT, ip TEXT);
       CREATE TABLE IF NOT EXISTS views (day TEXT, path TEXT, count INTEGER, PRIMARY KEY (day, path));
+      CREATE TABLE IF NOT EXISTS traffic (day TEXT, dim TEXT, k TEXT, count INTEGER, PRIMARY KEY (day, dim, k));
       CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, user TEXT, action TEXT, detail TEXT);
       CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, url TEXT, title TEXT, summary TEXT, image TEXT, published INTEGER, fetched INTEGER, source TEXT, source_name TEXT, network TEXT, lang TEXT, categories TEXT, type TEXT, level TEXT, free INTEGER DEFAULT 0, score INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, status TEXT DEFAULT 'visible', checked INTEGER DEFAULT 0, http INTEGER DEFAULT 0, manual INTEGER DEFAULT 0, tnorm TEXT, search TEXT);
       CREATE INDEX IF NOT EXISTS news_pub ON news(status, published);
@@ -139,7 +140,7 @@ export class CmsStore extends DurableObject {
       kv: all("SELECT * FROM kv WHERE k NOT LIKE 'rl:%' AND k NOT LIKE 'google:%'"), /* la clave de Google no sale en la exportación */
       revisions: all('SELECT * FROM revisions ORDER BY id DESC LIMIT 15'),
       users: all('SELECT * FROM users'), media: all('SELECT * FROM media'), comments: all('SELECT * FROM comments'), messages: all('SELECT * FROM messages'),
-      views: all('SELECT * FROM views'), audit: all('SELECT * FROM audit ORDER BY id DESC LIMIT 200'), news: all('SELECT * FROM news'), news_sources: all('SELECT * FROM news_sources'),
+      views: all('SELECT * FROM views'), traffic: all('SELECT * FROM traffic'), audit: all('SELECT * FROM audit ORDER BY id DESC LIMIT 200'), news: all('SELECT * FROM news'), news_sources: all('SELECT * FROM news_sources'),
       quotes: all('SELECT * FROM quotes'), digests: all('SELECT * FROM digests ORDER BY id DESC LIMIT 30'),
     };
   }
@@ -465,17 +466,41 @@ export class CmsStore extends DurableObject {
   deleteMessage(id, user) { this.sql.exec('DELETE FROM messages WHERE id=?', id); this.log(user, 'mensaje eliminado', id); return { ok: true }; }
 
   /* ---------- estadísticas y panel ---------- */
-  recordView(path) {
+  /* hit: solo al iniciar una sesión (canal, fuente, dispositivo… como en Google Analytics) */
+  recordView(path, hit = null) {
     const day = new Date().toISOString().slice(0, 10);
     this.sql.exec('INSERT INTO views (day,path,count) VALUES (?,?,1) ON CONFLICT(day,path) DO UPDATE SET count=count+1', day, clean(path, 200));
+    if (!hit) return;
+    const add = (dim, k) => { if (k) this.sql.exec('INSERT INTO traffic (day,dim,k,count) VALUES (?,?,?,1) ON CONFLICT(day,dim,k) DO UPDATE SET count=count+1', day, dim, clean(k, 120)); };
+    add('sessions', 'all');
+    if (hit.newUser) add('users', 'new');
+    for (const d of ['channel', 'source', 'device', 'browser', 'os', 'country', 'entry']) add(d, hit[d]);
+    add('chsrc', hit.channel === 'Búsqueda orgánica' || hit.channel === 'Asistentes de IA' ? hit.source : '');
   }
   stats(days = 30) {
     days = Math.min(365, Math.max(1, Number(days) || 30));
-    const since = new Date(now() - (days - 1) * DAY).toISOString().slice(0, 10);
+    const d = (n) => new Date(now() - n * DAY).toISOString().slice(0, 10);
+    const since = d(days - 1);
+    const prevFrom = d(days * 2 - 1);
+    const sum = (sql, ...b) => (this.one(sql, ...b) || {}).n || 0;
+    const tot = (from, to) => ({
+      views: sum('SELECT sum(count) AS n FROM views WHERE day>=? AND day<?', from, to),
+      sessions: sum("SELECT sum(count) AS n FROM traffic WHERE dim='sessions' AND day>=? AND day<?", from, to),
+      newUsers: sum("SELECT sum(count) AS n FROM traffic WHERE dim='users' AND day>=? AND day<?", from, to),
+    });
+    const dim = (name, limit = 10) => this.q('SELECT k, sum(count) AS n FROM traffic WHERE dim=? AND day>=? GROUP BY k ORDER BY n DESC LIMIT ?', name, since, limit);
     return {
+      days, since,
       byDay: this.q('SELECT day, sum(count) AS views FROM views WHERE day>=? GROUP BY day ORDER BY day', since),
+      prevByDay: this.q('SELECT day, sum(count) AS views FROM views WHERE day>=? AND day<? GROUP BY day ORDER BY day', prevFrom, since),
+      sessionsByDay: this.q("SELECT day, sum(count) AS n FROM traffic WHERE dim='sessions' AND day>=? GROUP BY day ORDER BY day", since),
+      prevSessionsByDay: this.q("SELECT day, sum(count) AS n FROM traffic WHERE dim='sessions' AND day>=? AND day<? GROUP BY day ORDER BY day", prevFrom, since),
       topPages: this.q('SELECT path, sum(count) AS views FROM views WHERE day>=? GROUP BY path ORDER BY views DESC LIMIT 10', since),
-      total: (this.one('SELECT sum(count) AS n FROM views WHERE day>=?', since) || {}).n || 0,
+      total: sum('SELECT sum(count) AS n FROM views WHERE day>=?', since),
+      totals: tot(since, '9999'),
+      prev: tot(prevFrom, since),
+      channels: dim('channel'), sources: dim('source'), engines: dim('chsrc'), devices: dim('device', 5), browsers: dim('browser', 6), os: dim('os', 6), countries: dim('country'), entries: dim('entry'),
+      firstDay: (this.one("SELECT min(day) AS d FROM traffic WHERE dim='sessions'") || {}).d || '',
     };
   }
   counts() {

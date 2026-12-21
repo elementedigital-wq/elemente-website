@@ -2,7 +2,7 @@
 import { h, put, icon, clear, state, can, changed, api, toast, modal, confirmDialog, promptDialog, go, fmtDate, timeAgo, fmtSize, pad, plain, clone, download, replaceDraft, emit, saveNow, slugify } from './core.js';
 import { renderFields, renderGroups, mediaPicker, uploadFiles, dropzone, thumbUrl } from './fields.js';
 import { createPreview } from './preview.js';
-import { SECTION_DEFS, COLLECTIONS, PAGES, SETTINGS, COLOR_FIELDS, PALETTES, EFFECTS } from './schema.js';
+import { SECTION_DEFS, COLLECTIONS, PAGES, SETTINGS, COLOR_FIELDS, PALETTES, EFFECTS, TYPO_GROUP } from './schema.js';
 import { ICONS as SITE_ICONS, sanitizeSvg, rich, RESERVED } from '../render.js';
 import { dashCard } from './views-analytics.js';
 
@@ -143,7 +143,7 @@ function sectionBuilder({ sections, route, title, back, sub, header }) {
 }
 export function viewBuilder(main) {
   if (!can('content')) return noAccess(main, 'content');
-  return sectionBuilder({ sections: () => C().home.sections, route: 'index.html', title: 'Constructor de inicio', sub: 'Diseña la portada sección por sección.' })(main);
+  return sectionBuilder({ sections: () => C().home.sections, route: 'index.html', title: 'Constructor de inicio', sub: 'Diseña la portada sección por sección.', header: () => h('div.page-settings', renderGroups([{ ...TYPO_GROUP, title: 'Tipografía de toda la portada' }], C().home)) })(main);
 }
 
 /* ============================================================

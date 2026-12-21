@@ -14,10 +14,16 @@ let DICT = {};
 const t = (s) => (typeof DICT[s] === 'string' && DICT[s].trim() ? DICT[s] : s);
 const ar = (r) => (LANG === 'es' || r === '/' ? r : `../${r}`);
 
-export const VERSION = '4.4.0';
+export const VERSION = '4.5.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
-export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core'];
+export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core',
+  /* Tarjetas de soluciones, pasos del proceso y pasos de los micrositios (fotografía editorial) */
+  'svc-sitios-web', 'svc-tiendas', 'svc-catalogos', 'svc-landing', 'svc-crm', 'svc-erp', 'svc-webapps',
+  'paso-diagnostico', 'paso-propuesta', 'paso-diseno', 'paso-desarrollo', 'paso-lanzamiento', 'paso-soporte',
+  'pack-concepto', 'pack-estructura', 'pack-grafico', 'pack-visualizacion', 'pack-arte-final',
+  'retail-contexto', 'retail-visibilidad', 'retail-diseno', 'retail-simulacion', 'retail-produccion',
+  'eventos-idea', 'eventos-grafico', 'eventos-espacio', 'eventos-visualizacion', 'eventos-especificaciones'];
 
 export const FONT_LIBRARY = {
   'Inter': { local: true, stack: 'Inter,system-ui,sans-serif' },
@@ -218,9 +224,41 @@ function themeStyle(C) {
   const custom = String(T.customCss || '').replace(/<\/?style/gi, '');
   return `<style id="theme">${css}${custom ? `\n/* CSS personalizado */\n${custom}` : ''}</style>`;
 }
-function fontLinks(C) {
+/* Tipografía por sección o por página: { headFont, headSize (%), textFont, textSize (%) }.
+   Devuelve las variables CSS que sobrescriben el tema solo dentro de ese bloque. */
+function typoCss(x, t) {
+  if (!t || typeof t !== 'object') return '';
+  const out = [];
+  const add = (name, v) => { const lib = FONT_LIBRARY[v]; if (lib) { out.push(`${name}:${lib.stack}`); if (x) (x.fonts = x.fonts || new Set()).add(v); } };
+  add('--f-display', t.headFont);
+  add('--f-body', t.textFont);
+  const hs = num(t.headSize, 100, 50, 200);
+  const ts = num(t.textSize, 100, 60, 180);
+  if (hs !== 100) out.push(`--hx:${+(hs / 100).toFixed(3)}`);
+  if (ts !== 100) out.push(`--tx:${+(ts / 100).toFixed(3)}`);
+  if (t.textFont || ts !== 100) out.push('font-family:var(--f-body)', 'font-size:calc(1rem*var(--tx,1))');
+  return out.join(';');
+}
+/* Inserta el estilo en la primera etiqueta del bloque (respeta un style existente) */
+function withTypo(html, css) {
+  if (!css || !html) return html;
+  const end = html.indexOf('>');
+  if (end < 0) return html;
+  const tag = html.slice(0, end);
+  if (/\sstyle="/.test(tag)) return html.replace(/\sstyle="/, (m) => `${m}${css};`);
+  return `${tag} style="${css}"${html.slice(end)}`;
+}
+const PAGE_TYPO = { 'index.html': 'home', 'servicios.html': 'servicios', 'cotizador.html': 'cotizador', 'noticias.html': 'noticias', 'portafolio.html': 'portafolio', 'universo-creativo.html': 'universo', 'nosotros.html': 'nosotros', 'metodologia.html': 'metodologia', 'insights.html': 'insights', 'contacto.html': 'contacto', 'privacidad.html': 'privacidad', '404.html': 'notFound' };
+const PAGE_TYPO_DIR = { servicios: 'service', exploraciones: 'exploration', micrositios: 'microsite', insights: 'article', portafolio: 'project' };
+function pageTypo(x) {
+  const page = String(x.page || '');
+  const key = PAGE_TYPO[page] || PAGE_TYPO_DIR[page.split('/')[0]] || '';
+  if (key === 'home') return (x.C.home || {}).typo;
+  return key ? ((x.C.pages || {})[key] || {}).typo : null;
+}
+function fontLinks(C, extra = []) {
   const f = (C.theme || {}).fonts || {};
-  const fams = [...new Set([f.display, f.body, f.accent, f.mono])].map((n) => FONT_LIBRARY[n]).filter((x) => x && x.google).map((x) => `family=${x.google}`);
+  const fams = [...new Set([f.display, f.body, f.accent, f.mono, ...extra])].map((n) => FONT_LIBRARY[n]).filter((x) => x && x.google).map((x) => `family=${x.google}`);
   return fams.length ? `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${fams.join('&')}&display=swap">\n` : '';
 }
 
@@ -403,7 +441,8 @@ function jsonLd(x, { M, fullTitle, metaDesc, canonical, ogUrl, siteUrl, extra = 
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 }
 
-function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex, accent, modules = [], jsonld = [], ogType = 'website' }) {
+function layout(x, { title, desc, body, cls = '', heroPreload, ogImage, noindex, accent, modules = [], jsonld = [], ogType = 'website', typo }) {
+  const mainTypo = typoCss(x, typo || pageTypo(x));
   const { C, S, r, page, opts } = x;
   const E = (C.theme || {}).effects || {};
   const seo = S.seo || {};
@@ -456,7 +495,7 @@ ${alternates}<link rel="icon" href="${esc(imgSrc(r, (S.logo || {}).favicon || '/
 <link rel="apple-touch-icon" href="${esc(imgSrc(r, (S.logo || {}).isotipo || '/assets/branding/isotipo-192.png'))}">
 <link rel="preload" href="${ar(r)}assets/fonts/InterTight-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${ar(r)}assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
-${[((C.theme || {}).fonts || {}).display, ((C.theme || {}).fonts || {}).accent].includes('Monument Extended') ? `<link rel="preload" href="${ar(r)}assets/fonts/MonumentExtended-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>\n` : ''}${fontLinks(C)}${heroPreload && BUILTIN_IMAGES.includes(heroPreload) ? `<link rel="preload" as="image" href="${ar(r)}assets/images/${heroPreload}-1920.webp" imagesrcset="${ar(r)}assets/images/${heroPreload}-640.webp 640w, ${ar(r)}assets/images/${heroPreload}-1280.webp 1280w, ${ar(r)}assets/images/${heroPreload}-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">\n` : ''}<link rel="stylesheet" href="${ar(r)}assets/css/site.css?v=${VERSION}">
+${[((C.theme || {}).fonts || {}).display, ((C.theme || {}).fonts || {}).accent].includes('Monument Extended') ? `<link rel="preload" href="${ar(r)}assets/fonts/MonumentExtended-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>\n` : ''}${fontLinks(C, [...(x.fonts || [])])}${heroPreload && BUILTIN_IMAGES.includes(heroPreload) ? `<link rel="preload" as="image" href="${ar(r)}assets/images/${heroPreload}-1920.webp" imagesrcset="${ar(r)}assets/images/${heroPreload}-640.webp 640w, ${ar(r)}assets/images/${heroPreload}-1280.webp 1280w, ${ar(r)}assets/images/${heroPreload}-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">\n` : ''}<link rel="stylesheet" href="${ar(r)}assets/css/site.css?v=${VERSION}">
 ${themeStyle(C)}
 ${accent && cssColor(accent, '') ? `<style>:root{--mint:${cssColor(accent, '')}}</style>\n` : ''}<script>window.__EL=${JSON.stringify(cfg).replace(/</g, '\\u003c')};(function(d,w){var h=d.documentElement,s,e=w.__EL.effects||{};h.className=h.className.replace('no-js','js');try{s=w.sessionStorage}catch(x){}if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches&&e.textReveal!==false){h.classList.add('js-anim');try{if(e.pageTransitions!==false&&s&&s.getItem('el-nav')==='1'){h.classList.add('is-entering');s.removeItem('el-nav')}if(${preloaderOn}&&s&&!s.getItem('el-seen'))h.classList.add('show-preloader')}catch(x){}w.setTimeout(function(){if(!h.classList.contains('is-ready'))h.classList.remove('js-anim','is-entering','show-preloader')},3500)}})(document,window)</script>
 <script type="application/ld+json">${jsonLd(x, { M, fullTitle, metaDesc, canonical, ogUrl, siteUrl, extra: jsonld, title })}</script>
@@ -466,7 +505,7 @@ ${accent && cssColor(accent, '') ? `<style>:root{--mint:${cssColor(accent, '')}}
 ${preloaderOn ? PRELOADER(S, lab) : ''}${lab ? labHud(x, E) : ''}<div class="curtain" aria-hidden="true"><div class="curtain__panel"></div><div class="curtain__logo"><img src="${esc(imgSrc(r, (S.logo || {}).isotipo))}" alt="" width="96" height="96"></div></div>
 ${header(x)}
 ${menu(x)}
-<main id="contenido">
+<main id="contenido"${mainTypo ? ` style="${mainTypo}"` : ''}>
 ${body}
 </main>
 ${footer(x)}
@@ -492,10 +531,10 @@ const PREVIEW_SCRIPT = `<style>[data-cms-section]{position:relative}[data-cms-se
 `;
 
 /* ---------- bloques reutilizables ---------- */
-function pageHero(x, { kicker, crumbs = [], title, lead, image, alt = '', actions = '', visual = '' }) {
+function pageHero(x, { kicker, crumbs = [], title, lead, image, alt = '', actions = '', visual = '', photo = '' }) {
   const { r } = x;
   const bc = crumbs.length ? `<nav class="crumbs" aria-label="Ruta de navegación"><a href="${r}index.html">Inicio</a>${crumbs.map(([h, l]) => (h ? `<span>/</span><a href="${h}">${esc(l)}</a>` : `<span>/</span><span aria-current="page">${esc(l)}</span>`)).join('')}</nav>` : '';
-  return `<section class="phero${image || visual ? ' phero--media' : ''}${visual ? ' phero--mock' : ''}" data-theme="dark">
+  return `<section class="phero${image || visual || photo ? ' phero--media' : ''}${visual || photo ? ' phero--mock' : ''}${photo ? ' phero--photo' : ''}" data-theme="dark">
   <div class="wrap phero__inner">
     <div class="phero__copy">
       ${bc}
@@ -509,7 +548,7 @@ function pageHero(x, { kicker, crumbs = [], title, lead, image, alt = '', action
       <span class="hero__badge-arrow">${ARROW_D}</span>
     </button>
   </div>
-  ${visual ? `<figure class="phero__media phero__media--mock" data-reveal>${visual}</figure>` : ''}${!visual && image ? `<figure class="phero__media" data-reveal="clip"><div class="phero__img" data-parallax="12">${img(r, image, { alt, eager: true, sizes: '(max-width:900px) 100vw, 60vw' })}</div></figure>` : ''}
+  ${photo ? `<figure class="phero__media phero__media--photo pcard" data-reveal="clip">${photo}</figure>` : visual ? `<figure class="phero__media phero__media--mock" data-reveal>${visual}</figure>` : ''}${!visual && image ? `<figure class="phero__media" data-reveal="clip"><div class="phero__img" data-parallax="12">${img(r, image, { alt, eager: true, sizes: '(max-width:900px) 100vw, 60vw' })}</div></figure>` : ''}
 </section>`;
 }
 
@@ -566,7 +605,7 @@ function stepsBlock(x, { theme = 'light', eyebrowTxt, n, title, items, button, c
       <div class="steps__counter" aria-hidden="true"><span class="steps__counter-num" data-steps-num>01</span><span class="steps__counter-total">/ ${pad(items.length)}</span></div>
       ${button || ''}
     </div>
-    <ol class="steps__list">${items.map((s, k) => `<li class="step"><span class="step__num">${pad(k + 1)}</span><div>${kicker ? `<p class="step__kicker">${esc(kicker)} ${pad(k + 1)}</p>` : ''}<h3 class="step__title">${esc(s.title)}</h3><p>${esc(s.text)}</p></div></li>`).join('')}</ol>
+    <ol class="steps__list">${items.map((s, k) => `<li class="step${s.image ? ' step--media' : ''}"><span class="step__num">${pad(k + 1)}</span><div>${kicker ? `<p class="step__kicker">${esc(kicker)} ${pad(k + 1)}</p>` : ''}<h3 class="step__title">${esc(s.title)}</h3><p>${esc(s.text)}</p>${s.image ? `<figure class="step__media" data-reveal="clip"><div class="step__img" data-parallax="6">${img(x.r, s.image, { alt: plain(s.imageAlt || s.title), sizes: '(max-width:900px) 92vw, 44vw' })}</div><figcaption class="step__chip"><span>${pad(k + 1)}</span>${esc(s.title)}</figcaption></figure>` : ''}</div></li>`).join('')}</ol>
   </div>
 </section>`;
 }
@@ -590,6 +629,12 @@ export function mock(kind, { label = '', parallax = 0 } = {}) {
   return `<div class="mk mk--${k}" aria-hidden="true"${label ? ` data-label="${esc(label)}"` : ''}${parallax ? ` data-parallax="${parallax}"` : ''}>${inner}</div>`;
 }
 const svcMock = (s) => s.mock || ({ 'tiendas-en-linea': 'shop', 'catalogos-digitales': 'catalog', 'landing-pages': 'landing', crm: 'crm', erp: 'erp', 'web-apps': 'app' })[s.slug] || 'web';
+/* Tarjeta fotográfica: imagen editorial de fondo + interfaz animada flotando encima + chip, al estilo de las tarjetas de producto */
+const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+function photoCard(x, s, { sizes = '(max-width:900px) 92vw, 30vw', eager = false } = {}) {
+  const chip = (s.points || []).filter(Boolean)[0] || s.badge || '';
+  return `<span class="pcard__img">${img(x.r, s.photo, { alt: plain(s.photoAlt || ''), sizes, eager })}</span>${s.photoPlain ? '' : `<span class="pcard__ui">${mock(svcMock(s))}</span>`}${chip ? `<span class="pcard__chip">${CHECK}${esc(chip)}</span>` : ''}`;
+}
 const quoteHref = (x, s) => `${x.r}cotizador.html${s && s.quoteKey ? `?servicio=${encodeURIComponent(s.quoteKey)}` : ''}`;
 
 /* Formulario de proyecto (contacto y bloque «¿Lo conversamos?») */
@@ -757,7 +802,7 @@ const WEB_SECTIONS = {
     </div>
     <div class="sol__grid">
       ${svcs.map((v, k) => `<article class="sol__card" data-reveal data-spotlight>
-        <a class="sol__media" href="${x.r}servicios/${esc(v.slug)}.html" tabindex="-1" aria-hidden="true">${mock(svcMock(v), { parallax: 8 })}</a>
+        ${v.photo ? `<a class="sol__media sol__media--photo pcard" href="${x.r}servicios/${esc(v.slug)}.html" tabindex="-1" aria-hidden="true">${photoCard(x, v)}</a>` : `<a class="sol__media" href="${x.r}servicios/${esc(v.slug)}.html" tabindex="-1" aria-hidden="true">${mock(svcMock(v), { parallax: 8 })}</a>`}
         <div class="sol__body">
           <p class="sol__num">${pad(k + 1)}${v.badge ? ` · <span>${esc(v.badge)}</span>` : ''}</p>
           <h3 class="sol__title"><a href="${x.r}servicios/${esc(v.slug)}.html">${esc(v.short || v.title)}</a></h3>
@@ -1009,7 +1054,7 @@ function renderSections(x, sections) {
   let n = 0;
   return (sections || []).map((s, i) => {
     if (!s || s.enabled === false || !SECTIONS[s.type]) return '';
-    const out = SECTIONS[s.type](x, s, i);
+    const out = withTypo(SECTIONS[s.type](x, s, i), typoCss(x, s.typo));
     return lab && out ? labify(out, s, ++n) : out;
   }).join('\n');
 }
@@ -1072,6 +1117,7 @@ function pageService(x, s, i) {
     crumbs: [[`${r}servicios.html`, plain(x.C.pages.servicios.seoTitle)], [null, s.short]],
     title: s.title, lead: s.lead, image: s.heroImage || s.visual, alt: s.imageAlt || `${t('Exploración visual de')} ${s.short}`,
     visual: s.heroImage ? '' : s.mock || s.quoteKey ? mock(svcMock(s)) : '',
+    photo: !s.heroImage && s.photo ? photoCard(x, s, { sizes: '(max-width:900px) 100vw, 92vw', eager: true }) : '',
     actions: `${s.quoteKey ? btn(x, `cotizador.html?servicio=${encodeURIComponent(s.quoteKey)}`, P.requestLabel) : btn(x, `contacto.html?servicio=${s.slug}`, P.requestLabel)}${tlink(x, s.quoteKey ? `contacto.html?servicio=${s.slug}` : '#capacidades', s.quoteKey ? P.askLabel || 'Prefiero conversarlo' : P.capsLink)}`,
   })}
 ${(s.intro || []).length ? `<section class="section" data-theme="light">
@@ -1432,7 +1478,7 @@ function pageNotFound(x) {
 function pageCustom(x, p) {
   const body = `${p.hideHero ? '' : pageHero(x, { kicker: p.kicker, crumbs: [[null, p.title]], title: p.heroTitle || p.title, lead: p.lead, image: p.image, alt: p.imageAlt || '' })}
 ${renderSections(x, p.sections)}`;
-  return layout(x, { title: p.seoTitle || p.title, desc: p.seoDescription || p.lead || '', body, noindex: p.noindex });
+  return layout(x, { title: p.seoTitle || p.title, desc: p.seoDescription || p.lead || '', body, noindex: p.noindex, typo: p.typo });
 }
 
 /* RADAR DE NOTICIAS */

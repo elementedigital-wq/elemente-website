@@ -102,7 +102,8 @@ function el_public_api(Store $s, string $p, string $m): void {
     $path = mb_substr((string) ($b['p'] ?? '/'), 0, 200);
     if (!preg_match('/bot|crawl|spider|slurp|preview|lighthouse/i', $ua) && preg_match('#^/[\w\-./]*$#', $path) && !str_starts_with($path, '/admin') && !str_starts_with($path, '/api')) {
       $clean = preg_replace('#/index\.html$#', '/', $path);
-      el_after_response(fn() => $s->recordView($clean));
+      $hit = !empty($b['s']) ? el_classify_hit((string) ($b['r'] ?? ''), (string) ($b['us'] ?? ''), (string) ($b['um'] ?? ''), $ua, (string) ($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')) + ['entry' => $clean, 'newUser' => !empty($b['u'])] : null;
+      el_after_response(fn() => $s->recordView($clean, $hit));
     }
     el_no_content();
   }

@@ -22,6 +22,7 @@ require __DIR__ . '/lib/quote_mail.php';
 require __DIR__ . '/lib/news.php';
 require __DIR__ . '/lib/news_view.php';
 require __DIR__ . '/lib/ai.php';
+require __DIR__ . '/lib/traffic.php';
 require __DIR__ . '/lib/google.php';
 require __DIR__ . '/lib/store.php';
 require __DIR__ . '/api.php';

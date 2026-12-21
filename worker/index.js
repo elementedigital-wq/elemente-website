@@ -11,6 +11,7 @@ import { computeQuote, missingRequired, priceText } from '../src/site/quote.js';
 import { quoteMail, quoteNotice } from './quote-mail.js';
 import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
+import { classifyHit } from './traffic.js';
 import { GOOGLE_KEY, CALLBACK_PATH, publicConn, googleConnect, googleDisconnect, googleQuery, googleSetApp, googleAppInfo, googleOauthStart, googleOauthCallback, callbackPage } from './google.js';
 
 export { CmsStore };
@@ -146,7 +147,9 @@ async function publicApi(req, env, ctx, url) {
     const ua = req.headers.get('User-Agent') || '';
     const path = String(b.p || '/').slice(0, 200);
     if (!/bot|crawl|spider|slurp|preview|lighthouse/i.test(ua) && /^\/[\w\-./]*$/.test(path) && !path.startsWith('/admin') && !path.startsWith('/api')) {
-      ctx.waitUntil(s.recordView(path.replace(/\/index\.html$/, '/')));
+      const clean = path.replace(/\/index\.html$/, '/');
+      const hit = b.s ? { ...classifyHit({ ref: b.r, utmSource: b.us, utmMedium: b.um, ua, country: (req.cf || {}).country || req.headers.get('CF-IPCountry') || '' }), entry: clean, newUser: !!b.u } : null;
+      ctx.waitUntil(s.recordView(clean, hit));
     }
     return new Response(null, { status: 204 });
   }
