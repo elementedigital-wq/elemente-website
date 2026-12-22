@@ -16,7 +16,7 @@
 <link rel="preload" href="../assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/MonumentExtended-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300..700;1,400&display=swap">
-<link rel="stylesheet" href="../assets/css/site.css?v=4.5.0">
+<link rel="stylesheet" href="../assets/css/site.css?v=4.6.0">
 <style id="theme">:root{--navy-950:#03070c;--navy-900:#0a1622;--paper:#eef2f6;--white:#ffffff;--mint:#00e5e3;--blue-brand:#004e8c;--c-on-dark:#eaf3f8;--c-muted-dark:#94abbd;--c-on-light:#071c30;--c-muted-light:#4b6377;--c-btn-text:#050d18;--f-display:'Monument Extended','Space Grotesk',system-ui,sans-serif;--f-body:Inter,system-ui,sans-serif;--f-serif:'Monument Extended','Space Grotesk',system-ui,sans-serif;--f-mono:'JetBrains Mono',ui-monospace,monospace;--em-style:normal;--type-scale:1;--h-weight:800;--h-track:-0.01em;--r-md:14px;--r-lg:28px;--btn-r:0px;--btn-h:58px;--btn-case:uppercase}</style>
 <script>window.__EL={"effects":{"preloader":true,"cursor":true,"grain":true,"smoothScroll":true,"pageTransitions":true,"webgl":true,"magnetic":true,"themeSwitch":true,"parallax":true,"textReveal":true,"whatsappFloat":true,"lens":true,"marquees":true,"eyeCursor":true,"particles":true,"glitch":true,"hud":true,"crt":true},"page":"insights/packaging-entre-diseno-y-produccion.html","preview":false,"api":false,"comments":true,"lang":"es"};(function(d,w){var h=d.documentElement,s,e=w.__EL.effects||{};h.className=h.className.replace('no-js','js');try{s=w.sessionStorage}catch(x){}if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches&&e.textReveal!==false){h.classList.add('js-anim');try{if(e.pageTransitions!==false&&s&&s.getItem('el-nav')==='1'){h.classList.add('is-entering');s.removeItem('el-nav')}if(false&&s&&!s.getItem('el-seen'))h.classList.add('show-preloader')}catch(x){}w.setTimeout(function(){if(!h.classList.contains('is-ready'))h.classList.remove('js-anim','is-entering','show-preloader')},3500)}})(document,window)</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfessionalService","@id":"/#organizacion","name":"Elemente","url":"/","slogan":"Marketing Visual Inteligente","description":"Estudio web en Ecuador: diseñamos y desarrollamos sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps que venden.","email":"elemente.digital@gmail.com","sameAs":["https://www.facebook.com/share/1ELhCWuN2U/","https://www.tiktok.com/@elemente.mk"],"contactPoint":{"@type":"ContactPoint","contactType":"sales","telephone":"+593984301392","availableLanguage":["es","en"]},"logo":"/assets/branding/isotipo-192.webp","address":{"@type":"PostalAddress","addressLocality":"Ecuador","addressCountry":"EC"},"image":"/assets/branding/isotipo-192.webp","areaServed":{"@type":"Country","name":"Ecuador"}},{"@type":"WebSite","@id":"/#sitio","url":"/","name":"Elemente","inLanguage":["es-EC","en"],"publisher":{"@id":"/#organizacion"}}]}</script>
@@ -87,14 +87,15 @@
     <h2 class="comments__title">Conversación <span class="comments__count">0</span></h2>
     <p class="comments__intro">Comparte tu punto de vista. Los comentarios se publican después de una revisión.</p>
     <ol class="comments__list"><li class="comments__empty">Aún no hay comentarios. Sé el primero en comentar.</li></ol>
-    <form class="form comments__form" method="post" action="/api/comments" data-comment-form>
+    <form class="form comments__form" method="post" action="/api/comments" data-comment-form data-guard="comments">
       <input type="hidden" name="slug" value="packaging-entre-diseno-y-produccion">
-      <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div><input type="hidden" name="_g" value="">
       <div class="comments__row">
         <div class="field"><input id="c-name" name="name" required maxlength="80" placeholder=" " autocomplete="name"><label for="c-name">Nombre *</label></div>
         <div class="field"><input id="c-email" name="email" type="email" maxlength="160" placeholder=" " autocomplete="email"><label for="c-email">Correo (no se publica)</label></div>
       </div>
       <div class="field"><textarea id="c-body" name="body" required maxlength="2000" rows="4" placeholder=" "></textarea><label for="c-body">Comentario *</label></div>
+
       <div class="form__actions"><button class="btn btn--dark" type="submit" data-magnetic><span class="btn__label"><span data-text="Publicar comentario">Publicar comentario</span></span><span class="btn__icon"><svg class="i-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span></button></div>
       <p class="form__feedback" role="status" aria-live="polite"></p>
     </form>
@@ -163,6 +164,6 @@
 <script src="../assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="../assets/vendor/SplitText.min.js" defer></script>
 <script src="../assets/vendor/lenis.min.js" defer></script>
-<script src="../assets/js/app.js?v=4.5.0" defer></script>
+<script src="../assets/js/app.js?v=4.6.0" defer></script>
 </body>
 </html>

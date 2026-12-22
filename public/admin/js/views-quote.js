@@ -6,7 +6,7 @@ import { QUOTE_GROUPS, PAGES } from './schema.js';
 import { money, priceText } from '../quote.js';
 
 const cfg = () => state.draft.quote || {};
-const STATUS = { nueva: ['Nueva', 'pending'], contactado: ['Contactado', 'read'], enviada: ['Propuesta enviada', 'read'], aceptada: ['Aceptada', 'approved'], rechazada: ['Rechazada', 'spam'] };
+const STATUS = { nueva: ['Nueva', 'pending'], contactado: ['Contactado', 'read'], enviada: ['Propuesta enviada', 'read'], aceptada: ['Aceptada', 'approved'], rechazada: ['Rechazada', 'spam'], spam: ['Spam (cuarentena)', 'archived'] };
 const MAIL = { enviado: ['Correo enviado', 'approved'], error: ['Error al enviar', 'spam'], 'sin-clave': ['Correo sin configurar', 'pending'] };
 const tabs = (cur) => h('div.tabs', [['cotizaciones', 'Cotizaciones recibidas'], ['configurar', 'Precios, pasos y textos']].map(([k, l]) => h(`a.tab${k === cur ? '.is-active' : ''}`, { href: `#/cotizador/${k}` }, l)));
 const lineAmount = (c, l) => (l.mode === 'none' || !l.price ? (c.includedLabel || 'Incluido') : l.mode === 'percent' ? `${l.price > 0 ? '+' : '−'}${Math.abs(l.price)} %` : l.mode === 'monthly' ? `${money(c, l.price)}/mes` : money(c, l.price));

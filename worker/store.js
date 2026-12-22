@@ -7,6 +7,7 @@ import DEFAULT_CONTENT from '../src/content.json';
 import { upgradeContent } from '../src/site/upgrade.js';
 import { ingest, checkLinks, sendDigest, tagsFor, trendsSig, DEFAULT_ORIGIN } from './news.js';
 import { hashPassword, newSalt, randomId, randomToken, sha256, safeEqual, recoveryCode, PBKDF2_ITER } from './crypto.js';
+import { issueGuard, verifyGuard, GUARD_TTL } from './guard.js';
 
 /* Super usuario inicial. La contraseña solo existe como hash PBKDF2. */
 const SEED_ADMIN = {
@@ -75,6 +76,8 @@ export class CmsStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, created INTEGER, name TEXT, email TEXT, company TEXT, phone TEXT, service TEXT, body TEXT, status TEXT, ip TEXT);
       CREATE TABLE IF NOT EXISTS views (day TEXT, path TEXT, count INTEGER, PRIMARY KEY (day, path));
       CREATE TABLE IF NOT EXISTS traffic (day TEXT, dim TEXT, k TEXT, count INTEGER, PRIMARY KEY (day, dim, k));
+      CREATE TABLE IF NOT EXISTS spamlog (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, form TEXT, action TEXT, reasons TEXT, ip TEXT, email TEXT, sample TEXT);
+      CREATE TABLE IF NOT EXISTS spamstats (day TEXT, form TEXT, action TEXT, reason TEXT, count INTEGER, PRIMARY KEY (day, form, action, reason));
       CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, user TEXT, action TEXT, detail TEXT);
       CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, url TEXT, title TEXT, summary TEXT, image TEXT, published INTEGER, fetched INTEGER, source TEXT, source_name TEXT, network TEXT, lang TEXT, categories TEXT, type TEXT, level TEXT, free INTEGER DEFAULT 0, score INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, status TEXT DEFAULT 'visible', checked INTEGER DEFAULT 0, http INTEGER DEFAULT 0, manual INTEGER DEFAULT 0, tnorm TEXT, search TEXT);
       CREATE INDEX IF NOT EXISTS news_pub ON news(status, published);
@@ -137,10 +140,10 @@ export class CmsStore extends DurableObject {
     const all = (sql) => this.sql.exec(sql).toArray();
     return {
       format: 'elemente-migration', version: 1, exported: now(),
-      kv: all("SELECT * FROM kv WHERE k NOT LIKE 'rl:%' AND k NOT LIKE 'google:%'"), /* la clave de Google no sale en la exportación */
+      kv: all("SELECT * FROM kv WHERE k NOT LIKE 'rl:%' AND k NOT LIKE 'google:%' AND k NOT LIKE 'antispam:%' AND k NOT LIKE 'guard:%'"), /* las claves de Google y Turnstile no salen en la exportación */
       revisions: all('SELECT * FROM revisions ORDER BY id DESC LIMIT 15'),
       users: all('SELECT * FROM users'), media: all('SELECT * FROM media'), comments: all('SELECT * FROM comments'), messages: all('SELECT * FROM messages'),
-      views: all('SELECT * FROM views'), traffic: all('SELECT * FROM traffic'), audit: all('SELECT * FROM audit ORDER BY id DESC LIMIT 200'), news: all('SELECT * FROM news'), news_sources: all('SELECT * FROM news_sources'),
+      views: all('SELECT * FROM views'), traffic: all('SELECT * FROM traffic'), spamstats: all('SELECT * FROM spamstats'), audit: all('SELECT * FROM audit ORDER BY id DESC LIMIT 200'), news: all('SELECT * FROM news'), news_sources: all('SELECT * FROM news_sources'),
       quotes: all('SELECT * FROM quotes'), digests: all('SELECT * FROM digests ORDER BY id DESC LIMIT 30'),
     };
   }
@@ -423,13 +426,13 @@ export class CmsStore extends DurableObject {
   deleteMedia(id, user) { this.sql.exec('DELETE FROM media WHERE id=?', id); this.sql.exec('DELETE FROM media_chunks WHERE id=?', id); this.log(user, 'medio eliminado', id); return { ok: true }; }
 
   /* ---------- comentarios ---------- */
-  addComment({ slug, name, email, body }, ip, moderation) {
+  addComment({ slug, name, email, body }, ip, moderation, forced = '') {
     if (!this.hit(`comment:${ip}`, 5, 10 * 60000)) return { error: 'Has enviado varios comentarios seguidos. Espera unos minutos.' };
     slug = clean(slug, 120); name = clean(name, 80); body = clean(body, 2000); email = clean(email, 160);
     if (!slug || !name || body.length < 2) return { error: 'Escribe tu nombre y un comentario.' };
     if (email && !isEmail(email)) return { error: 'El correo no es válido.' };
     const links = (body.match(/https?:\/\//g) || []).length;
-    const status = links > 2 ? 'spam' : moderation ? 'pending' : 'approved';
+    const status = forced === 'spam' || links > 2 ? 'spam' : moderation ? 'pending' : 'approved';
     this.sql.exec('INSERT INTO comments (id,slug,name,email,body,status,created,ip,admin) VALUES (?,?,?,?,?,?,?,?,0)', randomId(), slug, name, email, body, status, now(), clean(ip, 64));
     return { ok: true, pending: status !== 'approved' };
   }
@@ -453,21 +456,22 @@ export class CmsStore extends DurableObject {
   }
 
   /* ---------- mensajes del formulario ---------- */
-  addMessage(m, ip) {
+  addMessage(m, ip, status = 'new') {
     if (!this.hit(`contact:${ip}`, 5, 10 * 60000)) return { error: 'Has enviado varios mensajes seguidos. Espera unos minutos o escríbenos por WhatsApp.' };
     const name = clean(m.name, 120), email = clean(m.email, 160), body = clean(m.message, 3000);
     if (!name || !isEmail(email) || body.length < 3) return { error: 'Completa nombre, correo válido y mensaje.' };
     const id = randomId();
-    this.sql.exec("INSERT INTO messages (id,created,name,email,company,phone,service,body,status,ip) VALUES (?,?,?,?,?,?,?,?,'new',?)", id, now(), name, email, clean(m.company, 120), clean(m.phone, 40), clean(m.service, 120), body, clean(ip, 64));
+    this.sql.exec('INSERT INTO messages (id,created,name,email,company,phone,service,body,status,ip) VALUES (?,?,?,?,?,?,?,?,?,?)', id, now(), name, email, clean(m.company, 120), clean(m.phone, 40), clean(m.service, 120), body, status === 'spam' ? 'spam' : 'new', clean(ip, 64));
     return { ok: true, id };
   }
   listMessages() { return this.q('SELECT * FROM messages ORDER BY created DESC LIMIT 1000'); }
-  setMessageStatus(id, status) { if (!['new', 'read', 'replied', 'archived'].includes(status)) return { error: 'Estado no válido.' }; this.sql.exec('UPDATE messages SET status=? WHERE id=?', status, id); return { ok: true }; }
+  setMessageStatus(id, status) { if (!['new', 'read', 'replied', 'archived', 'spam'].includes(status)) return { error: 'Estado no válido.' }; this.sql.exec('UPDATE messages SET status=? WHERE id=?', status, id); return { ok: true }; }
   deleteMessage(id, user) { this.sql.exec('DELETE FROM messages WHERE id=?', id); this.log(user, 'mensaje eliminado', id); return { ok: true }; }
 
   /* ---------- estadísticas y panel ---------- */
   /* hit: solo al iniciar una sesión (canal, fuente, dispositivo… como en Google Analytics) */
-  recordView(path, hit = null) {
+  recordView(path, hit = null, ip = '') {
+    if (ip && !this.hit(`t:${ip}`, 300, 3600000)) return; /* evita inflar las visitas desde una sola IP */
     const day = new Date().toISOString().slice(0, 10);
     this.sql.exec('INSERT INTO views (day,path,count) VALUES (?,?,1) ON CONFLICT(day,path) DO UPDATE SET count=count+1', day, clean(path, 200));
     if (!hit) return;
@@ -725,7 +729,7 @@ export class CmsStore extends DurableObject {
   quoteRow(r) { if (!r) return null; return { ...r, answers: JSON.parse(r.answers || '{}'), result: JSON.parse(r.result || '{}') }; }
   addQuote(q) {
     const t = now();
-    this.sql.exec('INSERT INTO quotes (created,name,email,phone,company,message,answers,result,status,ip) VALUES (?,?,?,?,?,?,?,?,?,?)', t, clean(q.name, 120), clean(q.email, 160).toLowerCase(), clean(q.phone, 40), clean(q.company, 120), clean(q.message, 2000), JSON.stringify(q.answers || {}), JSON.stringify(q.result || {}), 'nueva', clean(q.ip, 64));
+    this.sql.exec('INSERT INTO quotes (created,name,email,phone,company,message,answers,result,status,ip) VALUES (?,?,?,?,?,?,?,?,?,?)', t, clean(q.name, 120), clean(q.email, 160).toLowerCase(), clean(q.phone, 40), clean(q.company, 120), clean(q.message, 2000), JSON.stringify(q.answers || {}), JSON.stringify(q.result || {}), q.status === 'spam' ? 'spam' : 'nueva', clean(q.ip, 64));
     const id = this.one('SELECT last_insert_rowid() AS id').id;
     const number = `COT-${new Date(t).getUTCFullYear()}-${String(id).padStart(4, '0')}`;
     this.sql.exec('UPDATE quotes SET number=? WHERE id=?', number, id);
@@ -736,7 +740,7 @@ export class CmsStore extends DurableObject {
   listQuotes({ status, q, page = 1, size = 30 } = {}) {
     const w = [];
     const b = [];
-    if (status && status !== 'all') { w.push('status=?'); b.push(status); }
+    if (status && status !== 'all') { w.push('status=?'); b.push(status); } else w.push("status<>'spam'"); /* el spam solo se ve en su carpeta */
     const term = clean(q, 80).toLowerCase();
     if (term) { w.push('(lower(name) LIKE ? OR lower(email) LIKE ? OR lower(company) LIKE ? OR number LIKE ?)'); b.push(`%${term}%`, `%${term}%`, `%${term}%`, `%${term.toUpperCase()}%`); }
     const sql = w.length ? `WHERE ${w.join(' AND ')}` : '';
@@ -751,7 +755,7 @@ export class CmsStore extends DurableObject {
     const it = this.one('SELECT * FROM quotes WHERE id=?', Number(id));
     if (!it) return { error: 'Cotización no encontrada.' };
     const status = patch.status !== undefined ? String(patch.status) : it.status;
-    if (!['nueva', 'contactado', 'enviada', 'aceptada', 'rechazada'].includes(status)) return { error: 'Estado no válido.' };
+    if (!['nueva', 'contactado', 'enviada', 'aceptada', 'rechazada', 'spam'].includes(status)) return { error: 'Estado no válido.' };
     let fin = it.final_total;
     if (patch.finalTotal !== undefined) {
       fin = patch.finalTotal === '' || patch.finalTotal === null ? null : Number(patch.finalTotal);
@@ -770,9 +774,55 @@ export class CmsStore extends DurableObject {
   deleteQuote(id, user) { const it = this.one('SELECT number FROM quotes WHERE id=?', Number(id)); this.sql.exec('DELETE FROM quotes WHERE id=?', Number(id)); this.log(user, 'cotización eliminada', it ? it.number : id); return { ok: true }; }
   quoteStats() {
     const t = now();
-    const row = (since) => this.one("SELECT count(*) AS n, sum(CASE WHEN status='aceptada' THEN 1 ELSE 0 END) AS won FROM quotes WHERE created>?", since) || {};
-    return { last30: row(t - 30 * DAY), total: (this.one('SELECT count(*) AS n FROM quotes') || {}).n || 0, pending: (this.one("SELECT count(*) AS n FROM quotes WHERE status='nueva'") || {}).n || 0 };
+    const row = (since) => this.one("SELECT count(*) AS n, sum(CASE WHEN status='aceptada' THEN 1 ELSE 0 END) AS won FROM quotes WHERE created>? AND status<>'spam'", since) || {};
+    return { last30: row(t - 30 * DAY), total: (this.one("SELECT count(*) AS n FROM quotes WHERE status<>'spam'") || {}).n || 0, pending: (this.one("SELECT count(*) AS n FROM quotes WHERE status='nueva'") || {}).n || 0 };
   }
+
+  /* ---------- escudo anti-spam ---------- */
+  guardKey() {
+    let k = this.getKV('guard:secret');
+    if (!k) { k = randomToken(32); this.setKV('guard:secret', k); }
+    return k;
+  }
+  async guardIssue(form, difficulty, ip) {
+    if (ip && !this.hit(`gi:${ip}`, 120, 3600000)) return { error: 'Demasiadas solicitudes. Espera unos minutos.' };
+    if (Math.random() < 0.03) this.sql.exec("DELETE FROM attempts WHERE (key LIKE 'g:%' OR key LIKE 'gi:%' OR key LIKE 'dup:%' OR key LIKE 't:%') AND first<?", now() - DAY);
+    return issueGuard(this.guardKey(), form, difficulty);
+  }
+  async guardVerify(form, token) {
+    const r = await verifyGuard(this.guardKey(), form, token);
+    if ((r.status === 'ok' || r.status === 'expired') && !this.hit(`g:${r.salt}`, 1, GUARD_TTL + DAY)) return { status: 'reused' };
+    return { status: r.status, ageMs: r.ageMs || 0 };
+  }
+  isSeen(key) { return !!this.one('SELECT key FROM attempts WHERE key=? AND first>?', `dup:${key}`, now() - DAY); }
+  markSeen(key) { this.sql.exec('INSERT OR REPLACE INTO attempts (key,count,first,locked_until) VALUES (?,?,?,0)', `dup:${key}`, 1, now()); }
+  turnstileSecret() { return this.getKV('antispam:turnstile') || ''; }
+  setTurnstileSecret(secret, user) {
+    const v = clean(secret, 200);
+    if (v && !/^[\w.-]{20,200}$/.test(v)) return { error: 'La clave secreta de Turnstile no tiene un formato válido.' };
+    if (v) this.setKV('antispam:turnstile', v); else this.delKV('antispam:turnstile');
+    this.log(user, v ? 'clave de Turnstile guardada' : 'clave de Turnstile eliminada');
+    return { ok: true, turnstile: !!v };
+  }
+  recordSpam({ form, action, reasons = [], ip, email, sample }) {
+    const day = new Date().toISOString().slice(0, 10);
+    this.sql.exec('INSERT INTO spamstats (day,form,action,reason,count) VALUES (?,?,?,?,1) ON CONFLICT(day,form,action,reason) DO UPDATE SET count=count+1', day, clean(form, 20), clean(action, 10), clean(reasons[0] || '', 40));
+    this.sql.exec('INSERT INTO spamlog (ts,form,action,reasons,ip,email,sample) VALUES (?,?,?,?,?,?,?)', now(), clean(form, 20), clean(action, 10), clean(reasons.join(','), 200), clean(ip, 64), clean(email, 160), clean(sample, 300));
+    this.sql.exec('DELETE FROM spamlog WHERE id NOT IN (SELECT id FROM spamlog ORDER BY id DESC LIMIT 500)');
+  }
+  spamStats(days = 30) {
+    days = Math.min(365, Math.max(1, Number(days) || 30));
+    const since = new Date(now() - (days - 1) * DAY).toISOString().slice(0, 10);
+    return {
+      days,
+      byDay: this.q('SELECT day, action, sum(count) AS n FROM spamstats WHERE day>=? GROUP BY day, action ORDER BY day', since),
+      byForm: this.q('SELECT form, action, sum(count) AS n FROM spamstats WHERE day>=? GROUP BY form, action', since),
+      byReason: this.q('SELECT reason, sum(count) AS n FROM spamstats WHERE day>=? GROUP BY reason ORDER BY n DESC', since),
+      log: this.q('SELECT * FROM spamlog ORDER BY id DESC LIMIT 150'),
+      turnstile: !!this.turnstileSecret(),
+    };
+  }
+  clearSpamLog(user) { this.sql.exec('DELETE FROM spamlog'); this.log(user, 'registro anti-spam vaciado'); return { ok: true }; }
 
   listAudit() { return this.q('SELECT * FROM audit ORDER BY id DESC LIMIT 100'); }
 }

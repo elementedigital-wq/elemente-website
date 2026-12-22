@@ -394,6 +394,37 @@ Search Console muestra datos con 2–3 días de retraso. Los accesos de Google n
 de migración: si cambias de hosting, agrega la nueva URI de redirección en tu cliente de Google, vuelve a pegar
 las credenciales y a iniciar sesión.
 
+## 5n. Protección anti-spam (menú «Protección anti-spam»)
+
+Los comentarios, el formulario de contacto y el cotizador pasan por un **escudo de varias capas**. Funciona solo, sin casillas molestas para tus clientes:
+
+1. **Trampa oculta**: un campo invisible para las personas que los robots suelen rellenar.
+2. **Verificación invisible**: cuando alguien empieza a escribir, el navegador resuelve un pequeño cálculo en segundo plano. El envío lleva un código firmado por el servidor que **solo sirve una vez** y caduca. No usa cookies ni datos personales.
+3. **Tiempo mínimo**: si el formulario se envía en menos de 3 segundos (ajustable), es un robot.
+4. **Límites por IP**: 5 comentarios y 5 mensajes cada 10 minutos, 8 cotizaciones por hora. Además, las visitas de las estadísticas se cuentan como máximo 300 por hora por IP.
+5. **Mensajes repetidos**: el mismo texto del mismo correo en 24 horas va a cuarentena.
+6. **Reglas de contenido**: demasiados enlaces, enlaces en el nombre, código HTML, vocabulario típico de spam (casino, fármacos, adultos, «SEO services»…), textos en otros alfabetos y correos desechables (yopmail, mailinator…).
+7. **Tus listas de bloqueo**: palabras, correos o dominios (`@dominio.com`) e IP (`203.0.113.*`), una por línea.
+8. **Cloudflare Turnstile (opcional)**: una capa extra gratuita de Cloudflare.
+
+**Qué pasa con cada envío detenido**
+
+- **Bloqueado**: la persona ve «enviado», pero no se guarda nada ni te llega correo. Esto pasa con la trampa, un código falso o reutilizado, tus listas de bloqueo o Turnstile fallido.
+- **En cuarentena**: se guarda en la carpeta **Spam** de Mensajes, Comentarios o Cotizador, **sin enviar ningún correo**. Así nadie puede usar tu cotizador para mandar correos a terceros. Si algo legítimo cae ahí, pulsa **«No es spam»** o cambia su estado.
+
+**El panel** muestra los intentos detenidos por día, por formulario y por motivo, junto con el registro de los últimos intentos. Desde el registro puedes **«Bloquear IP»** o **«Bloquear correo»** con un clic: se añade a la lista y se aplica al **publicar**. En los correos de Gmail, Outlook y similares se bloquea la dirección exacta, nunca el dominio completo.
+
+**Turnstile paso a paso** (opcional):
+
+1. Entra en dash.cloudflare.com → **Turnstile** → **Add widget**.
+2. Escribe el dominio de tu sitio y elige el modo **Managed**.
+3. Copia la **Site Key** en el panel y publica.
+4. Pega la **Secret Key** y pulsa **Guardar clave**. La clave secreta se guarda solo en el servidor, nunca se muestra de nuevo y no sale en las exportaciones.
+
+Si Cloudflare no responde, el envío no se castiga y las demás capas siguen protegiendo.
+
+**Ajustes recomendados**: deja todo activado. Si recibes clientes que escriben en otro alfabeto, desactiva «Marcar textos escritos en otros alfabetos». Si un robot insiste, sube la dificultad a 16 o activa Turnstile.
+
 ## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
 Página `/cotizador.html` («Cotiza tu proyecto»). El primer paso muestra las 7 soluciones web (se pueden elegir varias) y
 las preguntas siguientes se adaptan a lo elegido. Con *Mostrar el precio al terminar* y *estimación en vivo* desactivados

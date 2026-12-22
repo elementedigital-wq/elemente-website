@@ -14,7 +14,7 @@ let DICT = {};
 const t = (s) => (typeof DICT[s] === 'string' && DICT[s].trim() ? DICT[s] : s);
 const ar = (r) => (LANG === 'es' || r === '/' ? r : `../${r}`);
 
-export const VERSION = '4.5.0';
+export const VERSION = '4.6.0';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core',
@@ -517,7 +517,7 @@ ${E.grain === false ? '' : '<div class="grain" aria-hidden="true"></div>'}
 <script src="${ar(r)}assets/vendor/SplitText.min.js" defer></script>
 <script src="${ar(r)}assets/vendor/lenis.min.js" defer></script>
 ${isHome && E.webgl !== false ? `<script src="${ar(r)}assets/js/hero-gl.js?v=${VERSION}" defer></script>\n` : ''}<script src="${ar(r)}assets/js/app.js?v=${VERSION}" defer></script>
-${modules.map((m) => `<script type="module" src="${ar(r)}assets/js/${m}?v=${VERSION}"></script>
+${body.includes('class="cf-turnstile"') ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>\n' : ''}${modules.map((m) => `<script type="module" src="${ar(r)}assets/js/${m}?v=${VERSION}"></script>
 `).join('')}${opts.preview ? PREVIEW_SCRIPT : ''}</body>
 </html>
 `;
@@ -637,15 +637,22 @@ function photoCard(x, s, { sizes = '(max-width:900px) 92vw, 30vw', eager = false
 }
 const quoteHref = (x, s) => `${x.r}cotizador.html${s && s.quoteKey ? `?servicio=${encodeURIComponent(s.quoteKey)}` : ''}`;
 
+/* Cloudflare Turnstile (opcional, CMS → Protección anti-spam): casilla de verificación de Cloudflare */
+function turnstileBox(x) {
+  const A = (x.S || {}).antispam || {};
+  if (A.enabled === false || !/^[\w-]{10,100}$/.test(String(A.turnstileSiteKey || ''))) return '';
+  return `<div class="cf-turnstile" data-sitekey="${esc(A.turnstileSiteKey)}" data-theme="auto" data-size="flexible" data-language="${x.lang === 'en' ? 'en' : 'es'}" data-appearance="interaction-only"></div>`;
+}
+
 /* Formulario de proyecto (contacto y bloque «¿Lo conversamos?») */
 function projectForm(x, { sent = false, title, hint } = {}) {
   const F = x.S.contactForm || {};
   const S = x.S;
   const options = (x.C.services || []).map((s) => `<option value="${esc(s.slug)}">${esc(s.short || s.title)}</option>`).join('');
-  return `<form class="form" id="project-form" method="post" action="/api/contact" novalidate data-reveal data-email="${esc(S.email)}" data-wa="${esc(String(S.whatsapp || '').replace(/\D/g, ''))}" data-success="${esc(F.success)}">
+  return `<form class="form" id="project-form" method="post" action="/api/contact" novalidate data-reveal data-guard="contact" data-email="${esc(S.email)}" data-wa="${esc(String(S.whatsapp || '').replace(/\D/g, ''))}" data-success="${esc(F.success)}">
       <h3 class="form__title">${esc(title || F.title)}</h3>
       <p class="form__hint">${esc(hint || F.hint)}</p>
-      <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div><input type="hidden" name="_g" value="">
       <div class="field"><input id="f-name" name="name" type="text" autocomplete="name" required placeholder=" " maxlength="120"><label for="f-name">Nombre completo *</label></div>
       <div class="field"><input id="f-company" name="company" type="text" autocomplete="organization" placeholder=" " maxlength="120"><label for="f-company">Empresa</label></div>
       <div class="field"><input id="f-email" name="email" type="email" autocomplete="email" required placeholder=" " maxlength="160"><label for="f-email">Correo electrónico *</label></div>
@@ -653,6 +660,7 @@ function projectForm(x, { sent = false, title, hint } = {}) {
       <div class="field field--select"><select id="service" name="service"><option value="">¿Qué necesitas?</option>${options}<option value="orientacion">${esc(F.orientationLabel || 'Necesito orientación')}</option></select><label for="service">Solución de interés</label></div>
       <div class="field"><textarea id="f-msg" name="message" rows="4" required placeholder=" " maxlength="3000"></textarea><label for="f-msg">Cuéntanos tu proyecto: objetivo, plazos, presupuesto *</label></div>
       <label class="check"><input type="checkbox" name="privacy" required><span>He leído la <a href="${x.r}privacidad.html">política de privacidad</a> y acepto que mis datos sean tratados para atender esta solicitud. *</span></label>
+      ${turnstileBox(x)}
       <div class="form__actions">
         <button class="btn btn--primary" type="submit" data-send="api" data-magnetic><span class="btn__label"><span data-text="${esc(F.sendLabel)}">${esc(F.sendLabel)}</span></span><span class="btn__icon">${ARROW}</span></button>
         <button class="btn btn--ghost" type="submit" data-send="whatsapp" data-magnetic><span class="btn__label"><span data-text="${esc(F.waLabel)}">${esc(F.waLabel)}</span></span><span class="btn__icon">${ARROW}</span></button>
@@ -1371,14 +1379,15 @@ function commentsBlock(x, a) {
     <h2 class="comments__title">${esc(CS.title)} <span class="comments__count">${list.length}</span></h2>
     ${CS.intro ? `<p class="comments__intro">${esc(CS.intro)}</p>` : ''}
     <ol class="comments__list">${list.length ? list.map((c) => `<li class="comment${c.admin ? ' comment--admin' : ''}${c.parent ? ' comment--reply' : ''}"><div class="comment__head"><span class="comment__avatar" aria-hidden="true">${esc(String(c.name || '?').trim().charAt(0).toUpperCase())}</span><strong>${esc(c.name)}</strong>${c.admin ? `<span class="comment__badge">${esc(x.S.siteName)}</span>` : ''}<time datetime="${new Date(c.created).toISOString()}">${fmt(c.created)}</time></div><p>${esc(c.body).replace(/\n/g, '<br>')}</p></li>`).join('') : `<li class="comments__empty">${esc(CS.emptyText)}</li>`}</ol>
-    <form class="form comments__form" method="post" action="/api/comments" data-comment-form>
+    <form class="form comments__form" method="post" action="/api/comments" data-comment-form data-guard="comments">
       <input type="hidden" name="slug" value="${esc(a.slug)}">
-      <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div><input type="hidden" name="_g" value="">
       <div class="comments__row">
         <div class="field"><input id="c-name" name="name" required maxlength="80" placeholder=" " autocomplete="name"><label for="c-name">Nombre *</label></div>
         <div class="field"><input id="c-email" name="email" type="email" maxlength="160" placeholder=" " autocomplete="email"><label for="c-email">Correo (no se publica)</label></div>
       </div>
       <div class="field"><textarea id="c-body" name="body" required maxlength="2000" rows="4" placeholder=" "></textarea><label for="c-body">Comentario *</label></div>
+${turnstileBox(x)}
       <div class="form__actions"><button class="btn btn--dark" type="submit" data-magnetic><span class="btn__label"><span data-text="${esc(CS.buttonLabel)}">${esc(CS.buttonLabel)}</span></span><span class="btn__icon">${ARROW}</span></button></div>
       <p class="form__feedback${sent ? ' is-success' : ''}" role="status" aria-live="polite">${sent ? 'Gracias. Tu comentario se publicará después de la revisión.' : ''}</p>
     </form>
@@ -1646,8 +1655,8 @@ function pageCotizador(x) {
       <ol class="qz-steps" data-quote-steps>
         ${[...steps.map((s) => s.title), P.contactTitle || 'Recibe tu cotización'].map((t, i) => `<li${i === 0 ? ' class="is-current" aria-current="step"' : ''}><button type="button" data-goto="${i}"${i ? ' disabled' : ''}><span class="qz-steps__n">${i + 1}</span><span class="qz-steps__t">${esc(t)}</span></button></li>`).join('')}
       </ol>
-      <form class="qz-form" data-quote-form novalidate>
-        <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <form class="qz-form" data-quote-form data-guard="quote" novalidate>
+        <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div><input type="hidden" name="_g" value="">
         ${steps.map((st, si) => `<fieldset class="qz-step" data-step="${si}"${si ? ' hidden' : ''}>
           <legend class="qz-step__title">${esc(st.title)}</legend>
           <p class="qz-step__meta">${stepTxt(si + 1)}${st.subtitle ? ` · ${esc(st.subtitle)}` : ''}</p>
@@ -1666,6 +1675,7 @@ function pageCotizador(x) {
           </div>
           <label class="check"><input type="checkbox" name="consent" required><span>${esc(P.consentText || 'Acepto la política de privacidad.')} <a href="${x.r}privacidad.html">Ver política</a> *</span></label>
         </fieldset>
+        ${turnstileBox(x)}
         <div class="qz-nav">
           <button type="button" class="btn btn--ghost qz-nav__prev" data-quote-prev hidden aria-label="${esc(P.prevLabel || 'Paso anterior')}"><span class="qz-nav__back" aria-hidden="true">${ARROW_L}</span><span class="btn__label"><span data-text="${esc(P.prevLabel || 'Paso anterior')}">${esc(P.prevLabel || 'Paso anterior')}</span></span></button>
           <p class="qz-nav__error" role="alert" data-quote-error></p>

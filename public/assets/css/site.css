@@ -1924,3 +1924,6 @@ body.menu-open .hud{opacity:0}
 .ui-lab .step__chip{border-radius:2px}
 .ui-lab .step__chip span{border-radius:1px}
 @media (prefers-reduced-motion:reduce){.pcard__img img,.pcard__ui,.pcard__chip{transition:none}}
+/* Cloudflare Turnstile (opcional, anti-spam) */
+.cf-turnstile{margin:6px 0 14px;min-height:0}
+.cf-turnstile:empty{margin:0}

@@ -37,14 +37,18 @@ function el_public_api(Store $s, string $p, string $m): void {
   if ($p === '/api/comments' && $m === 'POST') {
     $b = el_body();
     $back = '/insights/' . rawurlencode((string) ($b['slug'] ?? '')) . '.html?comentario=enviado#comentarios';
-    if (!empty($b['website'])) { if ($wantsJson) el_send_json(['ok' => true, 'pending' => true]); el_redirect($back, 303); }
+    if (!empty($b['website'])) { $s->recordSpam(['form' => 'comments', 'action' => 'block', 'reasons' => ['trampa'], 'ip' => el_ip(), 'email' => (string) ($b['email'] ?? ''), 'sample' => mb_substr(($b['name'] ?? '') . ': ' . ($b['body'] ?? ''), 0, 300)]); if ($wantsJson) el_send_json(['ok' => true, 'pending' => true]); el_redirect($back, 303); }
     $C = $s->publishedArray();
     $CS = $C['settings']['comments'] ?? [];
     $article = null;
     foreach ($C['articles'] ?? [] as $a) if (($a['slug'] ?? null) === ($b['slug'] ?? '')) { $article = $a; break; }
     if (empty($CS['enabled']) || !$article || ($article['comments'] ?? true) === false) el_fail('Los comentarios no están disponibles en este artículo.', 403);
-    $r = $s->addComment($b, el_ip(), ($CS['moderation'] ?? true) !== false);
+    $sh = el_shield($s, $C, 'comments', $b, ['name' => (string) ($b['name'] ?? ''), 'email' => (string) ($b['email'] ?? ''), 'text' => (string) ($b['body'] ?? '')]);
+    if ($sh['action'] === 'block') { if ($wantsJson) el_send_json(['ok' => true, 'pending' => true]); el_redirect($back, 303); }
+    $r = $s->addComment($b, el_ip(), ($CS['moderation'] ?? true) !== false, $sh['action']);
     if (!empty($r['error'])) { if ($wantsJson) el_fail($r['error'], 429); el_send_html('<p>' . el_esc($r['error']) . '</p>', 429); }
+    $s->markSeen($sh['key']);
+    if ($sh['action'] === 'spam') { if ($wantsJson) el_send_json(['ok' => true, 'pending' => true]); el_redirect($back, 303); }
     if (!empty($r['pending'])) {
       $to = (string) ($C['settings']['email'] ?? ''); $origin = el_origin();
       $title = $article['title'] ?? ''; $name = $b['name'] ?? ''; $body = $b['body'] ?? '';
@@ -64,7 +68,7 @@ function el_public_api(Store $s, string $p, string $m): void {
     if (!el_quote_on($C)) el_fail('El cotizador no está disponible en este momento.', 404);
     $b = el_body();
     $answers = is_array($b['answers'] ?? null) ? $b['answers'] : [];
-    if (!empty($b['website'])) el_send_json(['ok' => true, 'number' => '', 'emailed' => false, 'summary' => []]);
+    if (!empty($b['website'])) { $s->recordSpam(['form' => 'quote', 'action' => 'block', 'reasons' => ['trampa'], 'ip' => el_ip(), 'email' => (string) ($b['email'] ?? ''), 'sample' => mb_substr(($b['name'] ?? '') . ': ' . ($b['message'] ?? ''), 0, 300)]); el_send_json(['ok' => true, 'number' => '', 'emailed' => false, 'summary' => []]); }
     $name = mb_substr(trim((string) ($b['name'] ?? '')), 0, 120);
     $email = mb_substr(trim((string) ($b['email'] ?? '')), 0, 160);
     if ($name === '') el_fail('Escribe tu nombre.');
@@ -72,8 +76,13 @@ function el_public_api(Store $s, string $p, string $m): void {
     if (empty($b['consent'])) el_fail('Debes aceptar la política de privacidad.');
     if (count(quote_missing_required($C['quote'], $answers))) el_fail('Faltan respuestas en el cotizador. Revisa los pasos marcados.');
     if (!$s->hit('quote:' . el_ip(), 8, 3600000)) el_fail('Has enviado varias cotizaciones seguidas. Espera un momento o escríbenos por WhatsApp.', 429);
+    $sh = el_shield($s, $C, 'quote', $b, ['name' => $name, 'email' => $email, 'text' => trim(($b['company'] ?? '') . "\n" . ($b['message'] ?? ''))]);
+    if ($sh['action'] === 'block') el_send_json(['ok' => true, 'number' => '', 'emailed' => false, 'summary' => []]);
     $result = quote_compute($C['quote'], $answers);
-    $q = $s->addQuote(['name' => $name, 'email' => $email, 'phone' => $b['phone'] ?? '', 'company' => $b['company'] ?? '', 'message' => $b['message'] ?? '', 'answers' => $result['answers'] ?? [], 'result' => $result, 'ip' => el_ip()]);
+    $q = $s->addQuote(['name' => $name, 'email' => $email, 'phone' => $b['phone'] ?? '', 'company' => $b['company'] ?? '', 'message' => $b['message'] ?? '', 'answers' => $result['answers'] ?? [], 'result' => $result, 'ip' => el_ip(), 'status' => $sh['action'] === 'spam' ? 'spam' : '']);
+    $s->markSeen($sh['key']);
+    /* En cuarentena: no se envía ningún correo (evita usar el cotizador para enviar correos a terceros) */
+    if ($sh['action'] === 'spam') el_send_json(['ok' => true, 'number' => $q['number'], 'emailed' => false, 'summary' => array_map(fn($l) => ['step' => $l['step'] ?? null, 'question' => $l['question'] ?? null, 'option' => $l['option'] ?? null], $result['lines'] ?? [])]);
     $origin = el_origin();
     $emailed = false;
     if (($C['quote']['autoEmail'] ?? true) !== false) {
@@ -96,6 +105,14 @@ function el_public_api(Store $s, string $p, string $m): void {
     $res = $s->listNews(el_news_filters($_GET));
     el_send_json(['ok' => true, 'total' => $res['total'], 'page' => $res['page'], 'pages' => $res['pages'], 'html' => news_cards($C, $res['items'])], 200, ['Cache-Control' => 'public, max-age=60']);
   }
+  /* Reto de la verificación invisible (un solo uso, firmado) */
+  if ($p === '/api/guard' && $m === 'GET') {
+    $f = el_qs('f');
+    if (!in_array($f, EL_SPAM_FORMS, true)) el_fail('Formulario no válido.', 400);
+    $r = $s->guardIssue($f, el_spam_config($s->publishedArray())['difficulty'] ?? 14, el_ip());
+    if (!empty($r['error'])) el_fail($r['error'], 429);
+    el_send_json(['ok' => true] + $r, 200, ['Cache-Control' => 'no-store']);
+  }
   if ($p === '/api/track' && $m === 'POST') {
     $b = el_body();
     $ua = $_SERVER['HTTP_USER_AGENT'] ?? '';
@@ -103,16 +120,21 @@ function el_public_api(Store $s, string $p, string $m): void {
     if (!preg_match('/bot|crawl|spider|slurp|preview|lighthouse/i', $ua) && preg_match('#^/[\w\-./]*$#', $path) && !str_starts_with($path, '/admin') && !str_starts_with($path, '/api')) {
       $clean = preg_replace('#/index\.html$#', '/', $path);
       $hit = !empty($b['s']) ? el_classify_hit((string) ($b['r'] ?? ''), (string) ($b['us'] ?? ''), (string) ($b['um'] ?? ''), $ua, (string) ($_SERVER['HTTP_CF_IPCOUNTRY'] ?? '')) + ['entry' => $clean, 'newUser' => !empty($b['u'])] : null;
-      el_after_response(fn() => $s->recordView($clean, $hit));
+      $ipv = el_ip();
+      el_after_response(fn() => $s->recordView($clean, $hit, $ipv));
     }
     el_no_content();
   }
   if ($p === '/api/contact' && $m === 'POST') {
     $b = el_body();
-    if (!empty($b['website'])) { if ($wantsJson) el_send_json(['ok' => true]); el_redirect('/contacto.html?enviado=1', 303); }
-    $r = $s->addMessage($b, el_ip());
-    if (!empty($r['error'])) { if ($wantsJson) el_fail($r['error'], 429); el_send_html('<p>' . el_esc($r['error']) . '</p>', 429); }
+    if (!empty($b['website'])) { $s->recordSpam(['form' => 'contact', 'action' => 'block', 'reasons' => ['trampa'], 'ip' => el_ip(), 'email' => (string) ($b['email'] ?? ''), 'sample' => mb_substr(($b['name'] ?? '') . ': ' . ($b['message'] ?? ''), 0, 300)]); if ($wantsJson) el_send_json(['ok' => true]); el_redirect('/contacto.html?enviado=1', 303); }
     $C = $s->publishedArray();
+    $sh = el_shield($s, $C, 'contact', $b, ['name' => (string) ($b['name'] ?? ''), 'email' => (string) ($b['email'] ?? ''), 'text' => trim(($b['company'] ?? '') . "\n" . ($b['message'] ?? ''))]);
+    if ($sh['action'] === 'block') { if ($wantsJson) el_send_json(['ok' => true]); el_redirect('/contacto.html?enviado=1', 303); }
+    $r = $s->addMessage($b, el_ip(), $sh['action'] === 'spam' ? 'spam' : 'new');
+    if (!empty($r['error'])) { if ($wantsJson) el_fail($r['error'], 429); el_send_html('<p>' . el_esc($r['error']) . '</p>', 429); }
+    $s->markSeen($sh['key']);
+    if ($sh['action'] === 'spam') { if ($wantsJson) el_send_json(['ok' => true]); el_redirect('/contacto.html?enviado=1', 303); }
     $to = (string) ($C['settings']['email'] ?? ''); $origin = el_origin();
     $text = 'Nombre: ' . ($b['name'] ?? '') . "\nEmpresa: " . (($b['company'] ?? '') ?: '-') . "\nCorreo: " . ($b['email'] ?? '') . "\nTeléfono: " . (($b['phone'] ?? '') ?: '-') . "\nServicio: " . (($b['service'] ?? '') ?: '-') . "\n\n" . ($b['message'] ?? '') . "\n\nVer en $origin/admin/#/mensajes";
     $subject = 'Nuevo mensaje de ' . ($b['name'] ?? '');
@@ -373,6 +395,13 @@ function el_admin_api(Store $s, string $p, string $m, array $session): void {
     el_fail('Ruta no encontrada.', 404);
   }
   /* Analítica: conexión con Google (Analytics 4, Search Console y Tag Manager) */
+  if (str_starts_with($p, '/antispam')) {
+    $need('settings');
+    if ($p === '/antispam/stats' && $m === 'GET') el_send_json(['ok' => true] + $s->spamStats(el_qs('days', '30')));
+    if ($p === '/antispam/turnstile' && $m === 'POST') { $r = $s->setTurnstileSecret((string) (el_body()['secret'] ?? ''), $who); if (!empty($r['error'])) el_fail($r['error']); el_send_json($r); }
+    if ($p === '/antispam/log' && $m === 'DELETE') el_send_json($s->clearSpamLog($who));
+    el_fail('No encontrado.', 404);
+  }
   if (str_starts_with($p, '/google')) {
     $need('settings');
     $origin = el_request_origin();

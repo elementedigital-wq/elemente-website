@@ -817,3 +817,9 @@ textarea.i18n-en{resize:vertical;min-height:72px}
 .ga-note{margin-top:12px}
 @media (max-width:900px){.ga-idcard{grid-template-columns:1fr}.ga-idcard .ga-hero__art{display:none}.ga-idcard__row{flex-direction:column}}
 #ga-resumen.ga-sec--full{grid-template-columns:minmax(0,1fr)}
+/* Protección anti-spam */
+.spam-log td{font-size:13px}
+.spam-sample{max-width:360px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spam-how{display:grid;gap:10px;padding-left:18px;font-size:13.5px;line-height:1.5}
+.inbox>.note{margin-bottom:12px}
+.spam-split{margin-top:22px}.spam-split h3{margin-bottom:10px}

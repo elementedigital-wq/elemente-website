@@ -98,6 +98,8 @@ class Store {
       CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, created INTEGER, name TEXT, email TEXT, company TEXT, phone TEXT, service TEXT, body TEXT, status TEXT, ip TEXT);
       CREATE TABLE IF NOT EXISTS views (day TEXT, path TEXT, count INTEGER, PRIMARY KEY (day, path));
       CREATE TABLE IF NOT EXISTS traffic (day TEXT, dim TEXT, k TEXT, count INTEGER, PRIMARY KEY (day, dim, k));
+      CREATE TABLE IF NOT EXISTS spamlog (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, form TEXT, action TEXT, reasons TEXT, ip TEXT, email TEXT, sample TEXT);
+      CREATE TABLE IF NOT EXISTS spamstats (day TEXT, form TEXT, action TEXT, reason TEXT, count INTEGER, PRIMARY KEY (day, form, action, reason));
       CREATE TABLE IF NOT EXISTS audit (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, user TEXT, action TEXT, detail TEXT);
       CREATE TABLE IF NOT EXISTS news (id TEXT PRIMARY KEY, url TEXT, title TEXT, summary TEXT, image TEXT, published INTEGER, fetched INTEGER, source TEXT, source_name TEXT, network TEXT, lang TEXT, categories TEXT, type TEXT, level TEXT, free INTEGER DEFAULT 0, score INTEGER DEFAULT 0, clicks INTEGER DEFAULT 0, status TEXT DEFAULT 'visible', checked INTEGER DEFAULT 0, http INTEGER DEFAULT 0, manual INTEGER DEFAULT 0, tnorm TEXT, search TEXT, embed TEXT DEFAULT '', discuss TEXT DEFAULT '', comments INTEGER DEFAULT 0, tags TEXT DEFAULT '');
       CREATE INDEX IF NOT EXISTS news_pub ON news(status, published);
@@ -436,13 +438,13 @@ class Store {
   public function deleteMedia(string $id, string $user): array { $this->exec('DELETE FROM media WHERE id=?', $id); @unlink(self::mediaFile($id)); $this->log($user, 'medio eliminado', $id); return ['ok' => true]; }
 
   /* ---------- comentarios ---------- */
-  public function addComment(array $b, string $ip, bool $moderation): array {
+  public function addComment(array $b, string $ip, bool $moderation, string $forced = ''): array {
     if (!$this->hit("comment:$ip", 5, 10 * 60000)) return ['error' => 'Has enviado varios comentarios seguidos. Espera unos minutos.'];
     $slug = el_clean($b['slug'] ?? '', 120); $name = el_clean($b['name'] ?? '', 80); $body = el_clean($b['body'] ?? '', 2000); $email = el_clean($b['email'] ?? '', 160);
     if (!$slug || !$name || mb_strlen($body) < 2) return ['error' => 'Escribe tu nombre y un comentario.'];
     if ($email && !el_is_email($email)) return ['error' => 'El correo no es válido.'];
     $links = preg_match_all('#https?://#', $body);
-    $status = $links > 2 ? 'spam' : ($moderation ? 'pending' : 'approved');
+    $status = $forced === 'spam' || $links > 2 ? 'spam' : ($moderation ? 'pending' : 'approved');
     $this->exec('INSERT INTO comments (id,slug,name,email,body,status,created,ip,admin) VALUES (?,?,?,?,?,?,?,?,0)', el_random_id(), $slug, $name, $email, $body, $status, el_now(), el_clean($ip, 64));
     return ['ok' => true, 'pending' => $status !== 'approved'];
   }
@@ -465,21 +467,22 @@ class Store {
   }
 
   /* ---------- mensajes ---------- */
-  public function addMessage(array $m, string $ip): array {
+  public function addMessage(array $m, string $ip, string $status = 'new'): array {
     if (!$this->hit("contact:$ip", 5, 10 * 60000)) return ['error' => 'Has enviado varios mensajes seguidos. Espera unos minutos o escríbenos por WhatsApp.'];
     $name = el_clean($m['name'] ?? '', 120); $email = el_clean($m['email'] ?? '', 160); $body = el_clean($m['message'] ?? '', 3000);
     if (!$name || !el_is_email($email) || mb_strlen($body) < 3) return ['error' => 'Completa nombre, correo válido y mensaje.'];
     $id = el_random_id();
-    $this->exec("INSERT INTO messages (id,created,name,email,company,phone,service,body,status,ip) VALUES (?,?,?,?,?,?,?,?,'new',?)", $id, el_now(), $name, $email, el_clean($m['company'] ?? '', 120), el_clean($m['phone'] ?? '', 40), el_clean($m['service'] ?? '', 120), $body, el_clean($ip, 64));
+    $this->exec("INSERT INTO messages (id,created,name,email,company,phone,service,body,status,ip) VALUES (?,?,?,?,?,?,?,?,?,?)", $id, el_now(), $name, $email, el_clean($m['company'] ?? '', 120), el_clean($m['phone'] ?? '', 40), el_clean($m['service'] ?? '', 120), $body, $status === 'spam' ? 'spam' : 'new', el_clean($ip, 64));
     return ['ok' => true, 'id' => $id];
   }
   public function listMessages(): array { return $this->q('SELECT * FROM messages ORDER BY created DESC LIMIT 1000'); }
-  public function setMessageStatus(string $id, $status): array { if (!in_array($status, ['new', 'read', 'replied', 'archived'], true)) return ['error' => 'Estado no válido.']; $this->exec('UPDATE messages SET status=? WHERE id=?', $status, $id); return ['ok' => true]; }
+  public function setMessageStatus(string $id, $status): array { if (!in_array($status, ['new', 'read', 'replied', 'archived', 'spam'], true)) return ['error' => 'Estado no válido.']; $this->exec('UPDATE messages SET status=? WHERE id=?', $status, $id); return ['ok' => true]; }
   public function deleteMessage(string $id, string $user): array { $this->exec('DELETE FROM messages WHERE id=?', $id); $this->log($user, 'mensaje eliminado', $id); return ['ok' => true]; }
 
   /* ---------- estadísticas ---------- */
   /* $hit: solo al iniciar una sesión (canal, fuente, dispositivo… como en Google Analytics) */
-  public function recordView(string $path, ?array $hit = null): void {
+  public function recordView(string $path, ?array $hit = null, string $ip = ''): void {
+    if ($ip !== '' && !$this->hit("t:$ip", 300, 3600000)) return; /* evita inflar las visitas desde una sola IP */
     $day = gmdate('Y-m-d');
     $this->exec('INSERT INTO views (day,path,count) VALUES (?,?,1) ON CONFLICT(day,path) DO UPDATE SET count=count+1', $day, el_clean($path, 200));
     if (!$hit) return;
@@ -756,7 +759,7 @@ class Store {
   }
   public function addQuote(array $q): array {
     $t = el_now();
-    $this->exec('INSERT INTO quotes (created,name,email,phone,company,message,answers,result,status,ip) VALUES (?,?,?,?,?,?,?,?,?,?)', $t, el_clean($q['name'] ?? '', 120), mb_strtolower(el_clean($q['email'] ?? '', 160)), el_clean($q['phone'] ?? '', 40), el_clean($q['company'] ?? '', 120), el_clean($q['message'] ?? '', 2000), el_json($q['answers'] ?: new stdClass()), el_json($q['result'] ?: new stdClass()), 'nueva', el_clean($q['ip'] ?? '', 64));
+    $this->exec('INSERT INTO quotes (created,name,email,phone,company,message,answers,result,status,ip) VALUES (?,?,?,?,?,?,?,?,?,?)', $t, el_clean($q['name'] ?? '', 120), mb_strtolower(el_clean($q['email'] ?? '', 160)), el_clean($q['phone'] ?? '', 40), el_clean($q['company'] ?? '', 120), el_clean($q['message'] ?? '', 2000), el_json($q['answers'] ?: new stdClass()), el_json($q['result'] ?: new stdClass()), ($q['status'] ?? '') === 'spam' ? 'spam' : 'nueva', el_clean($q['ip'] ?? '', 64));
     $id = (int) $this->db->lastInsertId();
     $number = 'COT-' . gmdate('Y', intdiv($t, 1000)) . '-' . str_pad((string) $id, 4, '0', STR_PAD_LEFT);
     $this->exec('UPDATE quotes SET number=? WHERE id=?', $number, $id);
@@ -767,7 +770,7 @@ class Store {
   public function listQuotes(array $o = []): array {
     $w = []; $b = [];
     $status = $o['status'] ?? '';
-    if ($status && $status !== 'all') { $w[] = 'status=?'; $b[] = $status; }
+    if ($status && $status !== 'all') { $w[] = 'status=?'; $b[] = $status; } else $w[] = "status<>'spam'"; /* el spam solo se ve en su carpeta */
     $term = mb_strtolower(el_clean($o['q'] ?? '', 80));
     if ($term !== '') { $w[] = '(lower(name) LIKE ? OR lower(email) LIKE ? OR lower(company) LIKE ? OR number LIKE ?)'; array_push($b, "%$term%", "%$term%", "%$term%", '%' . mb_strtoupper($term) . '%'); }
     $sql = $w ? 'WHERE ' . implode(' AND ', $w) : '';
@@ -783,7 +786,7 @@ class Store {
     $it = $this->one('SELECT * FROM quotes WHERE id=?', (int) $id);
     if (!$it) return ['error' => 'Cotización no encontrada.'];
     $status = array_key_exists('status', $patch) && $patch['status'] !== null ? (string) $patch['status'] : $it['status'];
-    if (!in_array($status, ['nueva', 'contactado', 'enviada', 'aceptada', 'rechazada'], true)) return ['error' => 'Estado no válido.'];
+    if (!in_array($status, ['nueva', 'contactado', 'enviada', 'aceptada', 'rechazada', 'spam'], true)) return ['error' => 'Estado no válido.'];
     $fin = $it['final_total'] !== null ? $it['final_total'] + 0 : null;
     if (array_key_exists('finalTotal', $patch)) {
       $v = $patch['finalTotal'];
@@ -804,9 +807,55 @@ class Store {
   public function deleteQuote($id, string $user): array { $it = $this->one('SELECT number FROM quotes WHERE id=?', (int) $id); $this->exec('DELETE FROM quotes WHERE id=?', (int) $id); $this->log($user, 'cotización eliminada', $it['number'] ?? (string) $id); return ['ok' => true]; }
   public function quoteStats(): array {
     $t = el_now();
-    $row = $this->one("SELECT count(*) AS n, sum(CASE WHEN status='aceptada' THEN 1 ELSE 0 END) AS won FROM quotes WHERE created>?", $t - 30 * DAY_MS) ?? [];
-    return ['last30' => ['n' => (int) ($row['n'] ?? 0), 'won' => $row['won'] !== null ? (int) $row['won'] : null], 'total' => (int) $this->one('SELECT count(*) AS n FROM quotes')['n'], 'pending' => (int) $this->one("SELECT count(*) AS n FROM quotes WHERE status='nueva'")['n']];
+    $row = $this->one("SELECT count(*) AS n, sum(CASE WHEN status='aceptada' THEN 1 ELSE 0 END) AS won FROM quotes WHERE created>? AND status<>'spam'", $t - 30 * DAY_MS) ?? [];
+    return ['last30' => ['n' => (int) ($row['n'] ?? 0), 'won' => $row['won'] !== null ? (int) $row['won'] : null], 'total' => (int) $this->one("SELECT count(*) AS n FROM quotes WHERE status<>'spam'")['n'], 'pending' => (int) $this->one("SELECT count(*) AS n FROM quotes WHERE status='nueva'")['n']];
   }
+
+  /* ---------- escudo anti-spam ---------- */
+  private function guardKey(): string {
+    $k = $this->getKV('guard:secret');
+    if (!$k) { $k = el_random_token(32); $this->setKV('guard:secret', $k); }
+    return (string) $k;
+  }
+  public function guardIssue(string $form, $difficulty, string $ip): array {
+    if ($ip !== '' && !$this->hit("gi:$ip", 120, 3600000)) return ['error' => 'Demasiadas solicitudes. Espera unos minutos.'];
+    if (random_int(1, 100) <= 3) $this->exec("DELETE FROM attempts WHERE (key LIKE 'g:%' OR key LIKE 'gi:%' OR key LIKE 'dup:%' OR key LIKE 't:%') AND first<?", el_now() - DAY_MS);
+    return el_guard_issue($this->guardKey(), $form, $difficulty);
+  }
+  public function guardVerify(string $form, string $token): array {
+    $r = el_guard_verify($this->guardKey(), $form, $token);
+    if (in_array($r['status'], ['ok', 'expired'], true) && !$this->hit('g:' . $r['salt'], 1, EL_GUARD_TTL + DAY_MS)) return ['status' => 'reused'];
+    return ['status' => $r['status'], 'ageMs' => $r['ageMs'] ?? 0];
+  }
+  public function isSeen(string $key): bool { return (bool) $this->one('SELECT key FROM attempts WHERE key=? AND first>?', "dup:$key", el_now() - DAY_MS); }
+  public function markSeen(string $key): void { $this->exec('INSERT OR REPLACE INTO attempts (key,count,first,locked_until) VALUES (?,?,?,0)', "dup:$key", 1, el_now()); }
+  public function turnstileSecret(): string { return (string) ($this->getKV('antispam:turnstile') ?? ''); }
+  public function setTurnstileSecret(string $secret, string $user): array {
+    $v = el_clean($secret, 200);
+    if ($v !== '' && !preg_match('/^[\w.-]{20,200}$/', $v)) return ['error' => 'La clave secreta de Turnstile no tiene un formato válido.'];
+    if ($v !== '') $this->setKV('antispam:turnstile', $v); else $this->delKV('antispam:turnstile');
+    $this->log($user, $v !== '' ? 'clave de Turnstile guardada' : 'clave de Turnstile eliminada');
+    return ['ok' => true, 'turnstile' => $v !== ''];
+  }
+  public function recordSpam(array $e): void {
+    $reasons = (array) ($e['reasons'] ?? []);
+    $this->exec('INSERT INTO spamstats (day,form,action,reason,count) VALUES (?,?,?,?,1) ON CONFLICT(day,form,action,reason) DO UPDATE SET count=count+1', gmdate('Y-m-d'), el_clean($e['form'] ?? '', 20), el_clean($e['action'] ?? '', 10), el_clean($reasons[0] ?? '', 40));
+    $this->exec('INSERT INTO spamlog (ts,form,action,reasons,ip,email,sample) VALUES (?,?,?,?,?,?,?)', el_now(), el_clean($e['form'] ?? '', 20), el_clean($e['action'] ?? '', 10), el_clean(implode(',', $reasons), 200), el_clean($e['ip'] ?? '', 64), el_clean($e['email'] ?? '', 160), el_clean($e['sample'] ?? '', 300));
+    $this->exec('DELETE FROM spamlog WHERE id NOT IN (SELECT id FROM spamlog ORDER BY id DESC LIMIT 500)');
+  }
+  public function spamStats($days = 30): array {
+    $days = min(365, max(1, (int) $days ?: 30));
+    $since = gmdate('Y-m-d', intdiv(el_now() - ($days - 1) * DAY_MS, 1000));
+    return [
+      'days' => $days,
+      'byDay' => $this->q('SELECT day, action, sum(count) AS n FROM spamstats WHERE day>=? GROUP BY day, action ORDER BY day', $since),
+      'byForm' => $this->q('SELECT form, action, sum(count) AS n FROM spamstats WHERE day>=? GROUP BY form, action', $since),
+      'byReason' => $this->q('SELECT reason, sum(count) AS n FROM spamstats WHERE day>=? GROUP BY reason ORDER BY n DESC', $since),
+      'log' => $this->q('SELECT * FROM spamlog ORDER BY id DESC LIMIT 150'),
+      'turnstile' => $this->turnstileSecret() !== '',
+    ];
+  }
+  public function clearSpamLog(string $user): array { $this->exec('DELETE FROM spamlog'); $this->log($user, 'registro anti-spam vaciado'); return ['ok' => true]; }
 
   public function listAudit(): array { return $this->q('SELECT * FROM audit ORDER BY id DESC LIMIT 100'); }
 }
