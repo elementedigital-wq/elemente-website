@@ -155,10 +155,10 @@ export function renderFields(fields, obj, opts = {}) {
 
 function renderField(f, obj, opts) {
   const C = state.draft;
-  const set = (v, silent) => { obj[f.key] = v; changed({ silent }); opts.onChange && opts.onChange(f.key, v); };
+  const set = (v, silent) => { obj[f.key] = v; if (!opts.noDraft) changed({ silent }); opts.onChange && opts.onChange(f.key, v); };
   const val = obj[f.key];
   switch (f.type) {
-    case 'html': return h('p.note.small', f.html || '');
+    case 'html': return h('p.note.small', { html: f.html || '' });
     case 'text': case 'slug': {
       const inp = h('input.input', { type: 'text', value: val ?? '', placeholder: f.placeholder || '', oninput: () => { set(f.slug ? inp.value : inp.value); cnt && (cnt.textContent = `${inp.value.length}`); } });
       if (f.type === 'slug' || f.slug) inp.addEventListener('change', () => { inp.value = slugify(inp.value) || (val ?? ''); set(inp.value); });
@@ -200,8 +200,8 @@ function renderField(f, obj, opts) {
       return wrap(f, h('div.range-wrap', inp, out, reset));
     }
     case 'color': {
-      const txt = h('input.input.input--hex', { value: val || '#000000', maxlength: 9, onchange: () => { if (/^#[0-9a-f]{3,8}$/i.test(txt.value)) { pick.value = txt.value.slice(0, 7); set(txt.value); } else txt.value = val; } });
-      const pick = h('input.color', { type: 'color', value: String(val || '#000000').slice(0, 7), oninput: () => { txt.value = pick.value; set(pick.value); } });
+      const txt = h('input.input.input--hex', { value: val || f.default || '#000000', maxlength: 9, onchange: () => { if (/^#[0-9a-f]{3,8}$/i.test(txt.value)) { pick.value = txt.value.slice(0, 7); set(txt.value); } else txt.value = val; } });
+      const pick = h('input.color', { type: 'color', value: String(val || f.default || '#000000').slice(0, 7), oninput: () => { txt.value = pick.value; set(pick.value); } });
       return wrap(f, h('div.color-wrap', pick, txt));
     }
     case 'toggle': {
@@ -335,11 +335,12 @@ function listField(f, obj, opts) {
       const head = h('div.list__head',
         h('button.list__toggle', { type: 'button', 'aria-expanded': String(isOpen), onclick: () => { isOpen ? open.delete(i) : open.add(i); paint(); } }, icon(isOpen ? 'down' : 'right'), thumb, h('span.list__label', label)),
         h('div.list__actions',
+          f.eyeKey ? h(`button.iconbtn.list__eye${item[f.eyeKey] === false ? '.is-off' : ''}`, { type: 'button', title: item[f.eyeKey] === false ? 'Oculto: clic para incluirlo' : 'Visible: clic para ocultarlo', 'aria-pressed': String(item[f.eyeKey] !== false), onclick: () => { item[f.eyeKey] = item[f.eyeKey] === false; changed(); paint(); } }, icon(item[f.eyeKey] === false ? 'eyeoff' : 'eye')) : null,
           h('button.iconbtn', { type: 'button', title: 'Subir', disabled: i === 0, onclick: () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; changed(); paint(); } }, icon('up')),
           h('button.iconbtn', { type: 'button', title: 'Bajar', disabled: i === list.length - 1, onclick: () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; changed(); paint(); } }, icon('down')),
           h('button.iconbtn', { type: 'button', title: 'Duplicar', disabled: f.max && list.length >= f.max, onclick: () => { list.splice(i + 1, 0, JSON.parse(JSON.stringify(item))); changed(); paint(); } }, icon('copy')),
           h('button.iconbtn.iconbtn--danger', { type: 'button', title: 'Eliminar', onclick: async () => { if (await confirmDialog('Eliminar elemento', `¿Eliminar “${label}”?`, { okLabel: 'Eliminar', danger: true })) { list.splice(i, 1); open.clear(); changed(); paint(); } } }, icon('trash'))));
-      box.append(h(`div.list__item${isOpen ? '.is-open' : ''}`, head, body));
+      box.append(h(`div.list__item${isOpen ? '.is-open' : ''}${f.eyeKey && item[f.eyeKey] === false ? '.is-hidden' : ''}`, head, body));
     });
     const full = f.max && list.length >= f.max;
     box.append(h('button.btn.btn--sm.btn--ghost.add', { type: 'button', disabled: full, onclick: () => { list.push(f.newItem ? f.newItem(C) : {}); open.add(list.length - 1); changed(); paint(); } }, icon('plus'), full ? `Máximo ${f.max}` : f.addLabel || 'Añadir'));

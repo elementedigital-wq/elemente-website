@@ -106,6 +106,21 @@ function quote_mail($C, $q, $origin, $final = false): array {
   $taxNote = quote_js_truthy($rate) && !$incl;
   $sumHtml = '';
   foreach ($sum as [$k, $v]) $sumHtml .= '<tr><td style="padding:7px 0;border-bottom:1px dashed #d5dde6;font:14px Arial,Helvetica,sans-serif;color:#4b6377">' . quote_mail_esc($k) . '</td><td align="right" style="padding:7px 0;border-bottom:1px dashed #d5dde6;font:700 14px Arial,Helvetica,sans-serif;color:#071c30;white-space:nowrap">' . quote_mail_esc($v) . '</td></tr>';
+  /* Bloque «Detalle de la cotización» y plantillas editables (CMS → Mailing) */
+  $boxLabel = $hasFinal ? 'Precio final' : ($display === 'exact' ? 'Inversión estimada' : 'Rango de inversión estimado');
+  $quoteRows = '<tr><td style="padding:8px 32px"><div style="padding:22px 24px;border-radius:14px;background:#050d18"><div style="font:700 11px Arial,Helvetica,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#94abbd">' . $boxLabel . '</div>' . "\n"
+    . '<div style="margin-top:6px;font:700 30px/1.15 Arial,Helvetica,sans-serif;color:#00e5e3">' . quote_mail_esc($main) . '</div>' . "\n"
+    . '<div style="margin-top:6px;font:13px Arial,Helvetica,sans-serif;color:#c7d4df">' . ($taxNote ? '+ ' . quote_mail_esc($taxLabel) . ' ' . $rateStr . ' %' : '') . (quote_js_truthy($monthly) ? ($taxNote ? ' · ' : '') . '+ ' . quote_mail_esc(quote_money($cfg, $monthly)) . '/mes' : '') . '</div></div></td></tr>' . "\n"
+    . '<tr><td style="padding:8px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' . $rows . '</table></td></tr>' . "\n"
+    . '<tr><td style="padding:14px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">' . $sumHtml . '</table></td></tr>' . "\n"
+    . (quote_js_truthy($message) ? '<tr><td style="padding:6px 32px;font:13px/1.6 Arial,Helvetica,sans-serif;color:#4b6377"><strong>Comentario:</strong> ' . quote_mail_esc($message) . '</td></tr>' : '');
+  $tpl = function_exists('mail_template') ? mail_template($C, $final ? 'quoteFinal' : 'quoteClient') : null;
+  if ($tpl) {
+    $vars = mail_quote_vars($C, $q, $origin, $main);
+    $subj = mail_fill_text($tpl['subject'] ?? '', $vars) ?: $subject;
+    $out = mail_fill((string) $tpl['html'], $vars + ['asunto' => $subj], ['cotizacion' => $quoteRows, 'nota' => $note, 'origen' => $origin, 'preheader' => mail_esc(mail_fill_text($tpl['preheader'] ?? '', $vars))]);
+    return ['subject' => $subj, 'html' => $out, 'text' => mail_to_text($out), 'total' => quote_js_out($total), 'tax' => quote_js_out($tax), 'deposit' => quote_js_out($deposit), 'main' => $main, 'quoteRows' => $quoteRows];
+  }
   $html = strtr(<<<'HTML'
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>@@0@@</title></head>
 <body style="margin:0;background:#eef2f6"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef2f6"><tr><td align="center" style="padding:24px 12px">
@@ -154,7 +169,7 @@ HTML, [
     . "\n\n" . implode("\n", array_map(fn($l) => '• ' . quote_mail_tpl($l, 'question') . ': ' . quote_mail_tpl($l, 'option') . ' — ' . quote_js_string($lineAmount($l)), $lines))
     . "\n\n" . implode("\n", array_map(fn($p) => $p[0] . ': ' . $p[1], $sum))
     . "\n\n" . $fill(quote_get($E, 'footer')) . "\n" . quote_js_string($ctaLabel) . ': ' . $cta;
-  return ['subject' => $subject, 'html' => $html, 'text' => $text, 'total' => quote_js_out($total), 'tax' => quote_js_out($tax), 'deposit' => quote_js_out($deposit), 'main' => $main];
+  return ['subject' => $subject, 'html' => $html, 'text' => $text, 'total' => quote_js_out($total), 'tax' => quote_js_out($tax), 'deposit' => quote_js_out($deposit), 'main' => $main, 'quoteRows' => $quoteRows];
 }
 
 /* Aviso interno al equipo cuando llega una cotización: ['subject', 'text'] */
@@ -174,5 +189,13 @@ function quote_notice($C, $q, $origin): array {
     . "\n\n" . implode("\n", array_map(fn($l) => '• ' . quote_mail_tpl($l, 'question') . ': ' . quote_mail_tpl($l, 'option'), array_values(quote_arr(quote_get($r, 'lines')))))
     . (quote_js_truthy($message) ? "\n\nComentario: " . quote_js_string($message) : '')
     . "\n\nRevísala, ajusta el precio final y envíala desde el CMS: " . quote_js_string($origin) . '/admin/#/cotizador/cotizaciones/' . quote_mail_tpl($q, 'id');
+  $tpl = function_exists('mail_template') ? mail_template($C, 'quoteTeam') : null;
+  if ($tpl) {
+    $m = quote_mail($C, $q, $origin);
+    $vars = mail_quote_vars($C, $q, quote_js_string($origin), $m['main']);
+    $subj = mail_fill_text($tpl['subject'] ?? '', $vars) ?: $subject;
+    $html = mail_fill((string) $tpl['html'], $vars + ['asunto' => $subj], ['cotizacion' => $m['quoteRows'], 'nota' => '', 'origen' => quote_js_string($origin), 'preheader' => mail_esc(mail_fill_text($tpl['preheader'] ?? '', $vars))]);
+    return ['subject' => $subj, 'text' => $text, 'html' => $html];
+  }
   return ['subject' => $subject, 'text' => $text];
 }

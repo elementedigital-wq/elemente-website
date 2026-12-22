@@ -9,6 +9,8 @@ import { extractHtml, heuristicSuggest, phraseIn } from '../src/site/seo.js';
 import { i18nOn, splitLang, langPath } from '../src/site/i18n.js';
 import { computeQuote, missingRequired, priceText } from '../src/site/quote.js';
 import { quoteMail, quoteNotice } from './quote-mail.js';
+import { withTemplates, sampleQuote, sign, unsubPage, GIF, TEMPLATE_KEYS, cleanDesign, campaignMail } from './mailing.js';
+import { mailToText } from '../src/site/mailer.js';
 import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
 import { classifyHit } from './traffic.js';
@@ -142,15 +144,16 @@ async function publicApi(req, env, ctx, url) {
     if (sh.action === 'spam') return json({ ok: true, number: q.number, emailed: false, summary: result.lines.map((l) => ({ step: l.step, question: l.question, option: l.option })) });
     const origin = originOf(env, url);
     let emailed = false;
+    const CM = withTemplates(C, await s.mailTemplates());
     if (C.quote.autoEmail !== false) {
-      const m = quoteMail(C, q, origin);
+      const m = quoteMail(CM, q, origin);
       const r2 = await sendMailFull(env, { to: email, subject: m.subject, html: m.html, text: m.text, replyTo: (C.settings || {}).email });
       emailed = r2.ok;
       await s.setQuoteEmail(q.id, { status: r2.status, error: r2.error, sent: r2.ok });
     }
-    const n = quoteNotice(C, q, origin);
+    const n = quoteNotice(CM, q, origin);
     const team = String(C.quote.notify || (C.settings || {}).email || '').split(/[,;\s]+/).filter((e) => /@/.test(e)).slice(0, 5);
-    if (team.length) ctx.waitUntil(sendMailFull(env, { to: team, subject: n.subject, text: n.text, replyTo: email }));
+    if (team.length) ctx.waitUntil(sendMailFull(env, { to: team, subject: n.subject, text: n.text, ...(n.html ? { html: n.html } : {}), replyTo: email }));
     /* Con precios ocultos, el navegador solo recibe el resumen de lo elegido (el precio llega por correo) */
     if (C.quote.showResultPrice === false) return json({ ok: true, number: q.number, emailed, summary: result.lines.map((l) => ({ step: l.step, question: l.question, option: l.option })) });
     return json({ ok: true, number: q.number, result, emailed });
@@ -172,6 +175,21 @@ async function publicApi(req, env, ctx, url) {
     return html(callbackPage(r), 200, { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
   }
   /* Reto de la verificación invisible (un solo uso, firmado) */
+  /* Mailing: baja de campañas (con confirmación; POST para «un clic» desde el cliente de correo) y aperturas */
+  if (url.pathname === '/api/mail/baja') {
+    const C = await publishedContent(env);
+    const e = String(url.searchParams.get('e') || '').toLowerCase().slice(0, 200);
+    const ok = e && (await sign(await s.mailSecret(), e)) === String(url.searchParams.get('t') || '');
+    const noindex = { 'X-Robots-Tag': 'noindex', 'Cache-Control': 'no-store' };
+    if (!ok) return html(unsubPage(C, { state: 'bad' }), 400, noindex);
+    if (req.method === 'POST') { await s.mailUnsubscribe(e); return html(unsubPage(C, { state: 'done', email: e }), 200, noindex); }
+    return html(unsubPage(C, { state: 'ask', email: e, action: url.pathname + url.search }), 200, noindex);
+  }
+  let om;
+  if ((om = url.pathname.match(/^\/api\/mail\/o\/(\d+)\/([a-f0-9]{16})\.gif$/))) {
+    if ((await sign(await s.mailSecret(), `o${om[1]}`, 16)) === om[2]) ctx.waitUntil(s.mailOpen(om[1]));
+    return new Response(GIF, { headers: { 'Content-Type': 'image/gif', 'Cache-Control': 'no-store, private' } });
+  }
   if (url.pathname === '/api/guard' && req.method === 'GET') {
     const f = url.searchParams.get('f') || '';
     if (!SPAM_FORMS[f]) return fail('Formulario no válido.', 400);
@@ -365,7 +383,7 @@ async function adminApi(req, env, url, session) {
   /* cotizador: cotizaciones recibidas, precio final y envío al cliente */
   if (p.startsWith('/quotes')) {
     if ((r = need('quotes'))) return r;
-    const C = await publishedContent(env);
+    const C = withTemplates(await publishedContent(env), await s.mailTemplates());
     const origin = originOf(env, url);
     if (p === '/quotes' && m === 'GET') {
       const sp = url.searchParams;
@@ -441,6 +459,68 @@ async function adminApi(req, env, url, session) {
     if ((nm = p.match(/^\/news\/([a-f0-9]+)$/))) {
       if (m === 'PATCH') { r = await s.updateNews(nm[1], await readBody(req), who); return r.error ? fail(r.error) : json(r); }
       if (m === 'DELETE') return json(await s.deleteNews(nm[1], who));
+    }
+    return fail('Ruta no encontrada.', 404);
+  }
+  /* Mailing: plantillas de correo, contactos y campañas */
+  if (p.startsWith('/mailing')) {
+    if ((r = need('mailing'))) return r;
+    const C = await publishedContent(env);
+    const origin = originOf(env, url);
+    let mm2;
+    if (p === '/mailing/templates' && m === 'GET') return json({ ok: true, templates: await s.mailTemplates(), emailEnabled: !!env.RESEND_API_KEY });
+    if (p === '/mailing/templates' && m === 'PUT') { r = await s.setMailTemplates((await readBody(req)).templates, who); return r.error ? fail(r.error) : json(r); }
+    /* Vista previa o prueba de una plantilla del cotizador con la última cotización (o una de ejemplo) */
+    if (p === '/mailing/templates/render' && m === 'POST') {
+      const b = await readBody(req);
+      if (!TEMPLATE_KEYS.includes(b.key)) return fail('Plantilla no válida.');
+      let d; try { d = cleanDesign(b.design); } catch (e) { return fail(e.message); }
+      const CM = withTemplates(C, { [b.key]: d });
+      const last = (await s.listQuotes({ size: 1, page: 1, status: '' })).items[0];
+      const q = last ? await s.getQuote(last.id) : sampleQuote(C);
+      if (b.key === 'quoteFinal' && (q.final_total === null || q.final_total === undefined || q.final_total === '')) q.final_total = q.result.oneTime;
+      const mail = b.key === 'quoteTeam' ? quoteNotice(CM, q, origin) : quoteMail(CM, q, origin, { final: b.key === 'quoteFinal' });
+      if (!b.to) return json({ ok: true, subject: mail.subject, html: mail.html || '', sample: !last });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.to))) return fail('Correo de prueba no válido.');
+      if (!(await s.hit(`mailtest:${who}`, 30, 3600000))) return fail('Demasiadas pruebas. Espera un momento.', 429);
+      const r2 = await sendMailFull(env, { to: String(b.to), subject: `[Prueba] ${mail.subject}`, html: mail.html, text: mail.text || mailToText(mail.html) });
+      return r2.ok ? json({ ok: true, sent: true }) : fail(r2.error || 'No se pudo enviar.');
+    }
+    if (p === '/mailing/contacts' && m === 'GET') {
+      const f = Object.fromEntries(url.searchParams.entries());
+      return json({ ok: true, ...(await s.mailContacts({ ...f, all: f.all === '1' })) });
+    }
+    if (p === '/mailing/contacts' && m === 'POST') { r = await s.mailContactSave(await readBody(req), who); return r.error ? fail(r.error) : json(r); }
+    if (p === '/mailing/contacts/import' && m === 'POST') { const b = await readBody(req); return json(await s.mailImport(b.rows, b.tags, who)); }
+    if (p === '/mailing/contacts/delete' && m === 'POST') return json(await s.mailContactDelete((await readBody(req)).email, who));
+    if (p === '/mailing/audience' && m === 'POST') return json({ ok: true, ...(await s.mailAudience((await readBody(req)).segment)) });
+    if (p === '/mailing/campaigns' && m === 'GET') return json({ ok: true, items: await s.mailCampaigns(), emailEnabled: !!env.RESEND_API_KEY });
+    if (p === '/mailing/campaigns' && m === 'POST') { r = await s.mailCampaignSave(null, await readBody(req), who); return r.error ? fail(r.error) : json(r); }
+    if (p === '/mailing/tick' && m === 'POST') return json(await s.mailTick());
+    if ((mm2 = p.match(/^\/mailing\/campaigns\/(\d+)(\/\w+)?$/))) {
+      const id = mm2[1];
+      const act = mm2[2] || '';
+      if (!act && m === 'GET') { const c = await s.mailCampaign(id); return c ? json({ ok: true, item: c }) : fail('No encontrada', 404); }
+      if (!act && m === 'PUT') { r = await s.mailCampaignSave(id, await readBody(req), who); return r.error ? fail(r.error) : json(r); }
+      if (!act && m === 'DELETE') return json(await s.mailCampaignDelete(id, who));
+      if (act === '/duplicate' && m === 'POST') { r = await s.mailCampaignDuplicate(id, who); return r.error ? fail(r.error) : json(r); }
+      if (act === '/send' && m === 'POST') {
+        if (!env.RESEND_API_KEY) return fail('Para enviar campañas desde Cloudflare falta RESEND_API_KEY (Cloudflare → Workers → Variables y secretos).');
+        r = await s.mailCampaignStart(id, (await readBody(req)).segment, origin, who); return r.error ? fail(r.error) : json(r);
+      }
+      if (act === '/pause' && m === 'POST') { r = await s.mailCampaignPause(id, true, who); return r.error ? fail(r.error) : json(r); }
+      if (act === '/resume' && m === 'POST') { r = await s.mailCampaignPause(id, false, who); return r.error ? fail(r.error) : json(r); }
+      if (act === '/recipients' && m === 'GET') return json({ ok: true, items: await s.mailRecipients(id, url.searchParams.get('status') || '') });
+      if (act === '/test' && m === 'POST') {
+        const b = await readBody(req);
+        const c = await s.mailCampaign(id);
+        if (!c) return fail('No encontrada', 404);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.to || ''))) return fail('Correo de prueba no válido.');
+        if (!(await s.hit(`mailtest:${who}`, 30, 3600000))) return fail('Demasiadas pruebas. Espera un momento.', 429);
+        const mail = await campaignMail(C, c, { email: String(b.to), name: b.name || 'Nombre' }, origin, await s.mailSecret());
+        const r2 = await sendMailFull(env, { to: mail.to, subject: `[Prueba] ${mail.subject}`, html: mail.html, text: mail.text, replyTo: (C.settings || {}).email });
+        return r2.ok ? json({ ok: true, sent: true }) : fail(r2.error || 'No se pudo enviar.');
+      }
     }
     return fail('Ruta no encontrada.', 404);
   }

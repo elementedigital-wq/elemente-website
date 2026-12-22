@@ -427,6 +427,51 @@ Si Cloudflare no responde, el envío no se castiga y las demás capas siguen pro
 
 **Ajustes recomendados**: deja todo activado. Si recibes clientes que escriben en otro alfabeto, desactiva «Marcar textos escritos en otros alfabetos». Si un robot insiste, sube la dificultad a 16 o activa Turnstile.
 
+## 5o. Mailing: campañas, contactos y plantillas de correo (menú «Mailing»)
+
+**Campañas** (Mailing → Campañas → «Nueva campaña»):
+
+1. Escribe el **asunto**, el **texto de vista previa** y, si quieres, el **nombre del remitente**. Puedes personalizarlos con `{nombre}`.
+2. Arma el correo con el **editor visual de bloques**:
+   - Bloques disponibles: cabecera, título, texto, imagen, imagen + texto, botón, separador, espacio, pie y HTML libre.
+   - Para añadir un bloque, haz clic en él o arrástralo a «Estructura».
+   - Haz clic en cualquier parte de la vista previa para editar ese bloque en el panel derecho: textos, colores, tamaños, alineación, enlaces e imágenes de la biblioteca.
+   - El ojo oculta un bloque sin borrarlo.
+   - Para reordenar, arrastra los bloques en «Estructura» o usa las flechas.
+   - El botón del celular muestra cómo se ve en móvil.
+3. Elige los **destinatarios**: todos los contactos activos, o solo los que vienen del cotizador, del formulario de contacto, de los comentarios, de los añadidos a mano o de los importados. También puedes filtrar por etiquetas.
+4. Usa **«Enviar prueba»** para recibirla en tu correo y después **«Enviar campaña»**.
+   - El envío se hace por lotes y sigue en segundo plano.
+   - En Hostinger avanza mientras la pantalla de Mailing está abierta, con el cron o con las visitas al sitio.
+   - La pantalla de la campaña muestra el avance, los enviados, las aperturas (aproximadas), los errores y la lista de destinatarios. Puedes pausar, reanudar o duplicar la campaña.
+
+**Contactos** (Mailing → Contactos):
+
+- Se reúnen solos desde el cotizador, el formulario de contacto y los comentarios. Los mensajes marcados como spam no entran.
+- Puedes **añadir**, **editar** (nombre, etiquetas, baja), **importar un CSV** (correo, nombre, etiquetas) y **exportar**.
+- **Consentimiento:** envía campañas solo a personas que aceptaron recibir tus correos.
+  - Cada campaña incluye siempre el enlace **«Darme de baja»**. Si quitas el pie, el enlace se añade igual.
+  - También lleva la cabecera de baja con un clic que usan Gmail y Outlook.
+  - Quien se da de baja no vuelve a recibir campañas, aunque vuelva a escribir por el sitio. Sí sigue recibiendo las respuestas a sus cotizaciones o mensajes.
+  - Los correos no se comparten con terceros: solo se usan para enviar.
+
+**Plantillas del cotizador** (Mailing → Plantillas del cotizador):
+
+- Hay tres plantillas, que se editan con el mismo editor de bloques: **Estimación al cliente**, **Propuesta final al cliente** y **Aviso al equipo**.
+- El bloque **«Detalle de la cotización»** inserta el precio, las opciones elegidas, el IVA, el anticipo y la mensualidad. El bloque **«Nota del equipo»** inserta la nota que escribes al enviar la propuesta final.
+- Variables disponibles: `{nombre}`, `{email}`, `{telefono}`, `{empresa}`, `{mensaje}`, `{numero}`, `{precio}`, `{dias}`, `{anticipo}`, `{sitio}`, `{correo_sitio}`, `{telefono_sitio}`, `{whatsapp}` y `{enlace_cms}`.
+- «Ver con datos reales» usa la última cotización recibida. Si apagas «Usar esta plantilla», vuelve el diseño integrado de siempre.
+- Las plantillas se guardan en la base de datos y se aplican de inmediato: no hace falta «Publicar».
+
+**Envío:**
+
+- En Cloudflare se necesita `RESEND_API_KEY`. Las campañas se mandan en lotes de 40 con la API de lotes de Resend.
+- En Hostinger se usa Resend si está configurado. Si no, se usa `mail()` del hosting, de 15 en 15.
+- Revisa los límites diarios de tu plan de Resend o de Hostinger antes de enviar a listas grandes.
+- Imágenes: para la mejor compatibilidad con Outlook usa JPG o PNG de la biblioteca.
+
+**Cotizador — ocultar opciones con el ojo:** en Cotizador → Precios, pasos y textos, cada paso, pregunta y opción tiene un ojo. Ciérralo para ocultar ese elemento del cotizador sin borrarlo. Tampoco cuenta en el precio. Ábrelo para volver a incluirlo. Se aplica al publicar.
+
 ## 5e. Cotizador de sitios web (botón «Cotizador» del menú)
 Página `/cotizador.html` («Cotiza tu proyecto»). El primer paso muestra las 7 soluciones web (se pueden elegir varias) y
 las preguntas siguientes se adaptan a lo elegido. Con *Mostrar el precio al terminar* y *estimación en vivo* desactivados

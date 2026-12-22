@@ -19,6 +19,7 @@ require __DIR__ . '/lib/http.php';
 require __DIR__ . '/lib/mail.php';
 require __DIR__ . '/lib/quote.php';
 require __DIR__ . '/lib/quote_mail.php';
+require __DIR__ . '/lib/mailing.php';
 require __DIR__ . '/lib/news.php';
 require __DIR__ . '/lib/news_view.php';
 require __DIR__ . '/lib/ai.php';
@@ -73,6 +74,10 @@ function el_handle(): void {
     try {
       $next = (int) ($s->getKV('cron:next') ?: 0);
       if ($next && $next <= el_now()) el_after_response(fn() => el_run_cron($s));
+      elseif ((int) ($s->getKV('mail:nextTick') ?: 0) <= el_now() && $s->mailSending()) {
+        $s->setKV('mail:nextTick', el_now() + 60000);
+        el_after_response(fn() => el_mail_cron($s, 20));
+      }
     } catch (Throwable $e) { }
   }
 }

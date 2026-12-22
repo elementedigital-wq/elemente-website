@@ -36,6 +36,8 @@ copyFileSync(join(ROOT, 'src/site/i18n.js'), join(OUT, 'admin/i18n.js'));
 /* Hosting PHP (Hostinger): el CMS genera las páginas en el navegador y aplica las novedades del contenido */
 copyFileSync(join(ROOT, 'src/site/upgrade.js'), join(OUT, 'admin/upgrade.js'));
 copyFileSync(join(ROOT, 'src/site/spam.js'), join(OUT, 'admin/spam.js'));
+/* motor de correos por bloques (editor de Mailing del CMS) */
+copyFileSync(join(ROOT, 'src/site/mailer.js'), join(OUT, 'admin/mailer.js'));
 copyFileSync(join(ROOT, 'src/content.json'), join(OUT, 'admin/default-content.json'));
 
 let robots = 'User-agent: *\nAllow: /\nDisallow: /admin/\n';

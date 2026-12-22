@@ -85,6 +85,7 @@ function el_public_api(Store $s, string $p, string $m): void {
     if ($sh['action'] === 'spam') el_send_json(['ok' => true, 'number' => $q['number'], 'emailed' => false, 'summary' => array_map(fn($l) => ['step' => $l['step'] ?? null, 'question' => $l['question'] ?? null, 'option' => $l['option'] ?? null], $result['lines'] ?? [])]);
     $origin = el_origin();
     $emailed = false;
+    $C = mail_with_templates($C, $s->mailTemplates());
     if (($C['quote']['autoEmail'] ?? true) !== false) {
       $mail = quote_mail($C, $q, $origin);
       $r2 = el_send_mail_full(['to' => $email, 'subject' => $mail['subject'], 'html' => $mail['html'], 'text' => $mail['text'], 'replyTo' => $C['settings']['email'] ?? '']);
@@ -93,7 +94,7 @@ function el_public_api(Store $s, string $p, string $m): void {
     }
     $n = quote_notice($C, $q, $origin);
     $team = array_slice(array_values(array_filter(preg_split('/[,;\s]+/', (string) (($C['quote']['notify'] ?? '') ?: ($C['settings']['email'] ?? ''))), fn($e) => str_contains($e, '@'))), 0, 5);
-    if ($team) el_after_response(fn() => el_send_mail_full(['to' => $team, 'subject' => $n['subject'], 'text' => $n['text'], 'replyTo' => $email]));
+    if ($team) el_after_response(fn() => el_send_mail_full(['to' => $team, 'subject' => $n['subject'], 'text' => $n['text'], 'html' => $n['html'] ?? '', 'replyTo' => $email]));
     if (($C['quote']['showResultPrice'] ?? true) === false) {
       el_send_json(['ok' => true, 'number' => $q['number'], 'emailed' => $emailed, 'summary' => array_map(fn($l) => ['step' => $l['step'] ?? null, 'question' => $l['question'] ?? null, 'option' => $l['option'] ?? null], $result['lines'] ?? [])]);
     }
@@ -106,6 +107,19 @@ function el_public_api(Store $s, string $p, string $m): void {
     el_send_json(['ok' => true, 'total' => $res['total'], 'page' => $res['page'], 'pages' => $res['pages'], 'html' => news_cards($C, $res['items'])], 200, ['Cache-Control' => 'public, max-age=60']);
   }
   /* Reto de la verificación invisible (un solo uso, firmado) */
+  /* Mailing: baja de campañas (confirmación + «un clic» por POST) y aperturas */
+  if ($p === '/api/mail/baja') {
+    $C = $s->publishedArray();
+    $e = mb_strtolower(mb_substr(el_qs('e'), 0, 200));
+    $noindex = ['X-Robots-Tag' => 'noindex', 'Cache-Control' => 'no-store'];
+    if ($e === '' || !hash_equals(mail_sign($s->mailSecret(), $e), el_qs('t'))) el_send_html(mail_unsub_page($C, 'bad'), 400, $noindex);
+    if ($m === 'POST') { $s->mailUnsubscribe($e); el_send_html(mail_unsub_page($C, 'done', $e), 200, $noindex); }
+    el_send_html(mail_unsub_page($C, 'ask', $e, '/api/mail/baja?' . http_build_query(['e' => $e, 't' => el_qs('t')], '', '&', PHP_QUERY_RFC3986)), 200, $noindex);
+  }
+  if (preg_match('#^/api/mail/o/(\d+)/([a-f0-9]{16})\.gif$#', $p, $om)) {
+    if (hash_equals(mail_sign($s->mailSecret(), 'o' . $om[1], 16), $om[2])) $s->mailOpen((int) $om[1]);
+    el_send_text(base64_decode('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'), 'image/gif', 200, ['Cache-Control' => 'no-store, private']);
+  }
   if ($p === '/api/guard' && $m === 'GET') {
     $f = el_qs('f');
     if (!in_array($f, EL_SPAM_FORMS, true)) el_fail('Formulario no válido.', 400);
@@ -314,7 +328,7 @@ function el_admin_api(Store $s, string $p, string $m, array $session): void {
   /* cotizaciones */
   if (str_starts_with($p, '/quotes')) {
     $need('quotes');
-    $C = $s->publishedArray();
+    $C = mail_with_templates($s->publishedArray(), $s->mailTemplates());
     $origin = el_origin();
     if ($p === '/quotes' && $m === 'GET') {
       el_send_json(['ok' => true] + $s->listQuotes(['status' => el_qs('status'), 'q' => el_qs('q'), 'page' => el_qs('page', '1'), 'size' => el_qs('size', '30')]) + ['stats' => $s->quoteStats(), 'emailEnabled' => el_mail_enabled(), 'customFrom' => (bool) el_config('MAIL_FROM')]);
@@ -391,6 +405,65 @@ function el_admin_api(Store $s, string $p, string $m, array $session): void {
     if (preg_match('#^/news/([a-f0-9]+)$#', $p, $mm)) {
       if ($m === 'PATCH') { $r = $s->updateNews($mm[1], el_body(), $who); if (!empty($r['error'])) el_fail($r['error']); el_send_json($r); }
       if ($m === 'DELETE') el_send_json($s->deleteNews($mm[1], $who));
+    }
+    el_fail('Ruta no encontrada.', 404);
+  }
+  /* Mailing: plantillas de correo, contactos y campañas */
+  if (str_starts_with($p, '/mailing')) {
+    $need('mailing');
+    $C = $s->publishedArray();
+    $origin = el_origin();
+    $isMail = fn($v) => el_is_email((string) $v);
+    if ($p === '/mailing/templates' && $m === 'GET') el_send_json(['ok' => true, 'templates' => (object) $s->mailTemplates(), 'emailEnabled' => el_mail_enabled()]);
+    if ($p === '/mailing/templates' && $m === 'PUT') { $r = $s->setMailTemplates(el_body()['templates'] ?? [], $who); if (!empty($r['error'])) el_fail($r['error']); el_send_json($r); }
+    if ($p === '/mailing/templates/render' && $m === 'POST') {
+      $b = el_body();
+      if (!in_array($b['key'] ?? '', MAIL_TEMPLATE_KEYS, true)) el_fail('Plantilla no válida.');
+      try { $d = mail_clean_design($b['design'] ?? []); } catch (Throwable $e) { el_fail($e->getMessage()); }
+      $CM = mail_with_templates($C, [$b['key'] => $d]);
+      $last = $s->listQuotes(['size' => 1, 'page' => 1, 'status' => ''])['items'][0] ?? null;
+      $q = $last ? $s->getQuote($last['id']) : mail_sample_quote($C);
+      if ($b['key'] === 'quoteFinal' && (($q['final_total'] ?? null) === null || $q['final_total'] === '')) $q['final_total'] = $q['result']['oneTime'] ?? 0;
+      $mail = $b['key'] === 'quoteTeam' ? quote_notice($CM, $q, $origin) : quote_mail($CM, $q, $origin, $b['key'] === 'quoteFinal');
+      if (empty($b['to'])) el_send_json(['ok' => true, 'subject' => $mail['subject'], 'html' => $mail['html'] ?? '', 'sample' => !$last]);
+      if (!$isMail($b['to'])) el_fail('Correo de prueba no válido.');
+      if (!$s->hit('mailtest:' . $who, 30, 3600000)) el_fail('Demasiadas pruebas. Espera un momento.', 429);
+      $r2 = el_send_mail_full(['to' => (string) $b['to'], 'subject' => '[Prueba] ' . $mail['subject'], 'html' => $mail['html'] ?? '', 'text' => $mail['text'] ?? mail_to_text($mail['html'] ?? '')]);
+      $r2['ok'] ? el_send_json(['ok' => true, 'sent' => true]) : el_fail($r2['error'] ?: 'No se pudo enviar.');
+    }
+    if ($p === '/mailing/contacts' && $m === 'GET') el_send_json(['ok' => true] + $s->mailContacts(['q' => el_qs('q'), 'status' => el_qs('status'), 'source' => el_qs('source'), 'tag' => el_qs('tag'), 'page' => el_qs('page', '1'), 'all' => el_qs('all') === '1']));
+    if ($p === '/mailing/contacts' && $m === 'POST') { $r = $s->mailContactSave(el_body(), $who); if (!empty($r['error'])) el_fail($r['error']); el_send_json($r); }
+    if ($p === '/mailing/contacts/import' && $m === 'POST') { $b = el_body(); el_send_json($s->mailImport($b['rows'] ?? [], $b['tags'] ?? '', $who)); }
+    if ($p === '/mailing/contacts/delete' && $m === 'POST') el_send_json($s->mailContactDelete((string) (el_body()['email'] ?? ''), $who));
+    if ($p === '/mailing/audience' && $m === 'POST') el_send_json(['ok' => true] + $s->mailAudience(el_body()['segment'] ?? []));
+    if ($p === '/mailing/campaigns' && $m === 'GET') el_send_json(['ok' => true, 'items' => $s->mailCampaigns(), 'emailEnabled' => el_mail_enabled()]);
+    if ($p === '/mailing/campaigns' && $m === 'POST') { $r = $s->mailCampaignSave(null, el_body(), $who); if (!empty($r['error'])) el_fail($r['error']); el_send_json($r); }
+    if ($p === '/mailing/tick' && $m === 'POST') el_send_json($s->mailTick($C, $origin));
+    if (preg_match('#^/mailing/campaigns/(\d+)(/\w+)?$#', $p, $cm)) {
+      $id = (int) $cm[1];
+      $act = $cm[2] ?? '';
+      $done = function ($r) { if (!empty($r['error'])) el_fail($r['error']); el_send_json($r); };
+      if ($act === '' && $m === 'GET') { $c = $s->mailCampaign($id); $c ? el_send_json(['ok' => true, 'item' => $c]) : el_fail('No encontrada', 404); }
+      if ($act === '' && $m === 'PUT') $done($s->mailCampaignSave($id, el_body(), $who));
+      if ($act === '' && $m === 'DELETE') el_send_json($s->mailCampaignDelete($id, $who));
+      if ($act === '/duplicate' && $m === 'POST') $done($s->mailCampaignDuplicate($id, $who));
+      if ($act === '/send' && $m === 'POST') {
+        if (!el_mail_enabled()) el_fail('El envío de correos no está configurado (CMS → Servidor).');
+        $done($s->mailCampaignStart($id, el_body()['segment'] ?? null, $origin, $who));
+      }
+      if ($act === '/pause' && $m === 'POST') $done($s->mailCampaignPause($id, true, $who));
+      if ($act === '/resume' && $m === 'POST') $done($s->mailCampaignPause($id, false, $who));
+      if ($act === '/recipients' && $m === 'GET') el_send_json(['ok' => true, 'items' => $s->mailRecipients($id, el_qs('status'))]);
+      if ($act === '/test' && $m === 'POST') {
+        $b = el_body();
+        $c = $s->mailCampaign($id);
+        if (!$c) el_fail('No encontrada', 404);
+        if (!$isMail($b['to'] ?? '')) el_fail('Correo de prueba no válido.');
+        if (!$s->hit('mailtest:' . $who, 30, 3600000)) el_fail('Demasiadas pruebas. Espera un momento.', 429);
+        $mail = mail_campaign_mail($C, $c, ['email' => (string) $b['to'], 'name' => (string) ($b['name'] ?? 'Nombre')], $origin, $s->mailSecret());
+        $r2 = el_send_mail_full(['to' => $mail['to'], 'subject' => '[Prueba] ' . $mail['subject'], 'html' => $mail['html'], 'text' => $mail['text'], 'replyTo' => (string) ($C['settings']['email'] ?? '')]);
+        $r2['ok'] ? el_send_json(['ok' => true, 'sent' => true]) : el_fail($r2['error'] ?: 'No se pudo enviar.');
+      }
     }
     el_fail('Ruta no encontrada.', 404);
   }
