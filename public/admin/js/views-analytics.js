@@ -173,6 +173,7 @@ const scLink = (path = '') => `https://search.google.com/search-console${path}?r
 /* ============================================================
    VISTA
    ============================================================ */
+export { lineChart, bars };
 export async function viewAnalytics(main, params, query) {
   if (!can('settings')) { put(main, h('div.empty.empty--big', icon('shield'), h('h2', 'Sin permiso'), h('p', 'La analítica requiere el permiso «Ajustes del sitio».'))); return; }
   const tab = params.tab === 'conexion' ? 'conexion' : 'panel';

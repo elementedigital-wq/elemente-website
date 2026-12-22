@@ -17,6 +17,35 @@
   const T = (s) => I18N[s] || s;
   const LOCALE = CFG.lang === 'en' ? 'en-US' : 'es-EC';
   try { if (CFG.lang) localStorage.setItem('el-lang', CFG.lang); } catch (e) { /* sin almacenamiento */ }
+  /* ---------- verificación invisible anti-spam ----------
+     Al empezar a escribir en un formulario se pide un reto firmado al servidor y se resuelve en
+     segundo plano con una pequeña prueba de trabajo (SHA-256). Sin cookies ni datos personales. */
+  const guard = (() => {
+    const jobs = {};
+    const te = new TextEncoder();
+    const zero = (b) => { let n = 0; for (const x of b) { if (x === 0) { n += 8; continue; } n += Math.clz32(x) - 24; break; } return n; };
+    async function solve(salt, d) {
+      const sub = window.crypto && crypto.subtle;
+      if (!sub) throw new Error('sin-crypto');
+      for (let base = 0; base < 5e7; base += 256) {
+        const tries = [];
+        for (let i = base; i < base + 256; i++) tries.push(sub.digest('SHA-256', te.encode(salt + i)).then((h) => (zero(new Uint8Array(h)) >= d ? i : -1)));
+        const hit = (await Promise.all(tries)).find((v) => v >= 0);
+        if (hit !== undefined) return hit;
+      }
+      throw new Error('sin-solucion');
+    }
+    const get = (f) => (jobs[f] = jobs[f] || fetch(`/api/guard?f=${f}`, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then((r) => r.json()).then(async (g) => { if (!g.ok) throw new Error('guard'); return `${g.c}.${await solve(g.s, g.d)}`; })
+      .catch((e) => { delete jobs[f]; throw e; }));
+    const api = {
+      prime(f) { if (CFG.api === false || CFG.preview) return; get(f).catch(() => {}); },
+      async token(f) { if (CFG.api === false || CFG.preview) return ''; try { return await get(f); } catch (e) { return ''; } finally { delete jobs[f]; } },
+    };
+    $$('[data-guard]').forEach((fm) => { const go = () => api.prime(fm.dataset.guard); ['focusin', 'pointerdown', 'keydown'].forEach((ev) => fm.addEventListener(ev, go, { once: true, passive: true })); });
+    return api;
+  })();
+  window.ElementeGuard = guard;
   const FX = CFG.effects || {};
   const on = (k) => FX[k] !== false;
   const anim = html.classList.contains('js-anim') && !!gsap && !!window.ScrollTrigger && !!window.SplitText;
@@ -219,7 +248,8 @@
         status(T('Enviando…'));
         try {
           if (CFG.api === false) throw new Error('static');
-          const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(f.entries())) });
+          const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(f.entries()), _g: await guard.token('contact') }) });
+          if (window.turnstile) try { window.turnstile.reset($('.cf-turnstile', form)); } catch (x) { /* sin widget */ }
           const data = await res.json().catch(() => ({}));
           if (!res.ok || !data.ok) throw new Error(data.error || 'error');
           form.reset();
@@ -247,7 +277,8 @@
       b.disabled = true;
       fb.className = 'form__feedback'; fb.textContent = T('Enviando…');
       try {
-        const res = await fetch('/api/comments', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(cf).entries())) });
+        const res = await fetch('/api/comments', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...Object.fromEntries(new FormData(cf).entries()), _g: await guard.token('comments') }) });
+        if (window.turnstile) try { window.turnstile.reset($('.cf-turnstile', cf)); } catch (x) { /* sin widget */ }
         const data = await res.json().catch(() => ({}));
         if (!res.ok || !data.ok) throw new Error(T(data.error || 'No pudimos enviar tu comentario. Intenta de nuevo.'));
         cf.reset();

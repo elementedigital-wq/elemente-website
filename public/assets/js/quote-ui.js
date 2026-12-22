@@ -229,7 +229,10 @@ if (root) {
     btnSubmit.classList.add('is-loading');
     err.textContent = '';
     try {
-      const res = await fetch('/api/quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, answers }) });
+      const g = window.ElementeGuard ? await window.ElementeGuard.token('quote') : '';
+      const ts = String(fd.get('cf-turnstile-response') || '');
+      const res = await fetch('/api/quote', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ ...data, answers, _g: g, 'cf-turnstile-response': ts }) });
+      if (window.turnstile) try { window.turnstile.reset(form.querySelector('.cf-turnstile')); } catch (x) { /* sin widget */ }
       const out = await res.json().catch(() => ({}));
       if (!res.ok || !out.ok) throw new Error(L(out.error || 'No se pudo enviar. Inténtalo de nuevo.'));
       document.dispatchEvent(new CustomEvent('el:lead', { detail: { form: 'cotizador' } }));

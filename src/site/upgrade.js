@@ -270,6 +270,14 @@ export function upgradeContent(content, defaults) {
     }
     c.meta.rev = 18;
   }
+  if (Number(c.meta.rev) < 19) {
+    /* rev 19: escudo anti-spam (ajustes por defecto; no pisa lo ya configurado) */
+    c.settings = c.settings || {};
+    const dA = ((defaults || {}).settings || {}).antispam || {};
+    const A = (c.settings.antispam = c.settings.antispam && typeof c.settings.antispam === 'object' ? c.settings.antispam : {});
+    for (const [k, v] of Object.entries(dA)) if (!(k in A)) A[k] = v;
+    c.meta.rev = 19;
+  }
   return c;
 }
 

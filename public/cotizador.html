@@ -16,7 +16,7 @@
 <link rel="preload" href="assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/MonumentExtended-Ultrabold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300..700;1,400&display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=4.5.0">
+<link rel="stylesheet" href="assets/css/site.css?v=4.6.0">
 <style id="theme">:root{--navy-950:#03070c;--navy-900:#0a1622;--paper:#eef2f6;--white:#ffffff;--mint:#00e5e3;--blue-brand:#004e8c;--c-on-dark:#eaf3f8;--c-muted-dark:#94abbd;--c-on-light:#071c30;--c-muted-light:#4b6377;--c-btn-text:#050d18;--f-display:'Monument Extended','Space Grotesk',system-ui,sans-serif;--f-body:Inter,system-ui,sans-serif;--f-serif:'Monument Extended','Space Grotesk',system-ui,sans-serif;--f-mono:'JetBrains Mono',ui-monospace,monospace;--em-style:normal;--type-scale:1;--h-weight:800;--h-track:-0.01em;--r-md:14px;--r-lg:28px;--btn-r:0px;--btn-h:58px;--btn-case:uppercase}</style>
 <script>window.__EL={"effects":{"preloader":true,"cursor":true,"grain":true,"smoothScroll":true,"pageTransitions":true,"webgl":true,"magnetic":true,"themeSwitch":true,"parallax":true,"textReveal":true,"whatsappFloat":true,"lens":true,"marquees":true,"eyeCursor":true,"particles":true,"glitch":true,"hud":true,"crt":true},"page":"cotizador.html","preview":false,"api":false,"comments":true,"lang":"es"};(function(d,w){var h=d.documentElement,s,e=w.__EL.effects||{};h.className=h.className.replace('no-js','js');try{s=w.sessionStorage}catch(x){}if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches&&e.textReveal!==false){h.classList.add('js-anim');try{if(e.pageTransitions!==false&&s&&s.getItem('el-nav')==='1'){h.classList.add('is-entering');s.removeItem('el-nav')}if(false&&s&&!s.getItem('el-seen'))h.classList.add('show-preloader')}catch(x){}w.setTimeout(function(){if(!h.classList.contains('is-ready'))h.classList.remove('js-anim','is-entering','show-preloader')},3500)}})(document,window)</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ProfessionalService","@id":"/#organizacion","name":"Elemente","url":"/","slogan":"Marketing Visual Inteligente","description":"Estudio web en Ecuador: diseñamos y desarrollamos sitios web, tiendas en línea, catálogos digitales, landing pages, CRM, ERP y web apps que venden.","email":"elemente.digital@gmail.com","sameAs":["https://www.facebook.com/share/1ELhCWuN2U/","https://www.tiktok.com/@elemente.mk"],"contactPoint":{"@type":"ContactPoint","contactType":"sales","telephone":"+593984301392","availableLanguage":["es","en"]},"logo":"/assets/branding/isotipo-192.webp","address":{"@type":"PostalAddress","addressLocality":"Ecuador","addressCountry":"EC"},"image":"/assets/branding/isotipo-192.webp","areaServed":{"@type":"Country","name":"Ecuador"}},{"@type":"WebSite","@id":"/#sitio","url":"/","name":"Elemente","inLanguage":["es-EC","en"],"publisher":{"@id":"/#organizacion"}}]}</script>
@@ -84,8 +84,8 @@
       <ol class="qz-steps" data-quote-steps>
         <li class="is-current" aria-current="step"><button type="button" data-goto="0"><span class="qz-steps__n">1</span><span class="qz-steps__t">¿Qué necesitas?</span></button></li><li><button type="button" data-goto="1" disabled><span class="qz-steps__n">2</span><span class="qz-steps__t">Alcance</span></button></li><li><button type="button" data-goto="2" disabled><span class="qz-steps__n">3</span><span class="qz-steps__t">Diseño y contenido</span></button></li><li><button type="button" data-goto="3" disabled><span class="qz-steps__n">4</span><span class="qz-steps__t">Crecimiento y soporte</span></button></li><li><button type="button" data-goto="4" disabled><span class="qz-steps__n">5</span><span class="qz-steps__t">Plazo y presupuesto</span></button></li><li><button type="button" data-goto="5" disabled><span class="qz-steps__n">6</span><span class="qz-steps__t">Recibe tu cotización</span></button></li>
       </ol>
-      <form class="qz-form" data-quote-form novalidate>
-        <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div>
+      <form class="qz-form" data-quote-form data-guard="quote" novalidate>
+        <div class="hp" aria-hidden="true"><label>Sitio web<input name="website" tabindex="-1" autocomplete="off"></label></div><input type="hidden" name="_g" value="">
         <fieldset class="qz-step" data-step="0">
           <legend class="qz-step__title">¿Qué necesitas?</legend>
           <p class="qz-step__meta">Paso 1 de 6 · Elige una o varias soluciones</p>
@@ -252,6 +252,7 @@
           </div>
           <label class="check"><input type="checkbox" name="consent" required><span>Acepto que Elemente use mis datos para enviarme esta cotización y contactarme sobre mi proyecto, según la política de privacidad. <a href="privacidad.html">Ver política</a> *</span></label>
         </fieldset>
+        
         <div class="qz-nav">
           <button type="button" class="btn btn--ghost qz-nav__prev" data-quote-prev hidden aria-label="Paso anterior"><span class="qz-nav__back" aria-hidden="true"><svg class="i-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m6-6-6 6 6 6"/></svg></span><span class="btn__label"><span data-text="Paso anterior">Paso anterior</span></span></button>
           <p class="qz-nav__error" role="alert" data-quote-error></p>
@@ -339,7 +340,7 @@
 <script src="assets/vendor/ScrollTrigger.min.js" defer></script>
 <script src="assets/vendor/SplitText.min.js" defer></script>
 <script src="assets/vendor/lenis.min.js" defer></script>
-<script src="assets/js/app.js?v=4.5.0" defer></script>
-<script type="module" src="assets/js/quote-ui.js?v=4.5.0"></script>
+<script src="assets/js/app.js?v=4.6.0" defer></script>
+<script type="module" src="assets/js/quote-ui.js?v=4.6.0"></script>
 </body>
 </html>

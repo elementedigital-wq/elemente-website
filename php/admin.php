@@ -105,7 +105,7 @@ function el_migration_api(Store $s, string $p, string $m, string $who, array $se
     $db = $s->db;
     $db->beginTransaction();
     try {
-      foreach (['revisions', 'users', 'sessions', 'attempts', 'resets', 'media', 'comments', 'messages', 'views', 'traffic', 'audit', 'news', 'news_sources', 'quotes', 'digests', 'kv', 'content'] as $t) $db->exec("DELETE FROM $t");
+      foreach (['revisions', 'users', 'sessions', 'attempts', 'resets', 'media', 'comments', 'messages', 'views', 'traffic', 'spamstats', 'audit', 'news', 'news_sources', 'quotes', 'digests', 'kv', 'content'] as $t) $db->exec("DELETE FROM $t");
       $ins = function (string $table, array $list, array $cols) use ($s) {
         foreach ($list as $r) {
           $use = array_values(array_filter($cols, fn($c) => array_key_exists($c, $r) && $r[$c] !== null));
@@ -127,6 +127,7 @@ function el_migration_api(Store $s, string $p, string $m, string $who, array $se
       $n['messages'] = $ins('messages', $rows('messages'), ['id', 'created', 'name', 'email', 'company', 'phone', 'service', 'body', 'status', 'ip']);
       $n['views'] = $ins('views', $rows('views'), ['day', 'path', 'count']);
       $n['traffic'] = $ins('traffic', $rows('traffic'), ['day', 'dim', 'k', 'count']);
+      $n['spamstats'] = $ins('spamstats', $rows('spamstats'), ['day', 'form', 'action', 'reason', 'count']);
       $n['audit'] = $ins('audit', $rows('audit'), ['id', 'ts', 'user', 'action', 'detail']);
       $n['news'] = $ins('news', $rows('news'), ['id', 'url', 'title', 'summary', 'image', 'published', 'fetched', 'source', 'source_name', 'network', 'lang', 'categories', 'type', 'level', 'free', 'score', 'clicks', 'status', 'checked', 'http', 'manual', 'tnorm', 'search', 'embed', 'discuss', 'comments', 'tags']);
       $n['news_sources'] = $ins('news_sources', $rows('news_sources'), ['id', 'ok', 'fetched', 'found', 'added', 'error', 'total', 'clicks', 'boost', 'fails', 'orig', 'resolved']);

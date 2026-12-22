@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 18
+  "rev": 19
  },
  "settings": {
   "siteName": "Elemente",
@@ -164,6 +164,21 @@
    "gtmId": "",
    "tagIds": "",
    "events": true
+  },
+  "antispam": {
+   "enabled": true,
+   "pow": true,
+   "difficulty": 14,
+   "minSeconds": 3,
+   "maxLinks": 1,
+   "noJs": "spam",
+   "builtinWords": true,
+   "latinOnly": true,
+   "disposable": true,
+   "blockWords": "",
+   "blockEmails": "",
+   "blockIps": "",
+   "turnstileSiteKey": ""
   }
  },
  "theme": {

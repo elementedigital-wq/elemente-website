@@ -413,15 +413,22 @@ async function refreshCounts() {
 export async function viewMessages(main) {
   if (!can('messages')) return noAccess(main, 'messages');
   const list = h('div.inbox');
+  const tabs = h('div.tabs');
   let items = [];
-  put(main, pageHead('Mensajes', 'Solicitudes recibidas desde el formulario de contacto.', [h('button.btn', { type: 'button', onclick: () => exportCsv() }, icon('download'), 'Exportar CSV')]), list);
+  let folder = 'inbox';
+  put(main, pageHead('Mensajes', 'Solicitudes recibidas desde el formulario de contacto.', [h('button.btn', { type: 'button', onclick: () => exportCsv() }, icon('download'), 'Exportar CSV')]), tabs, list);
   const svcName = (slug) => ((C().services || []).find((s) => s.slug === slug) || {}).title || slug || '—';
-  const labels = { new: 'Nuevo', read: 'Leído', replied: 'Respondido', archived: 'Archivado' };
+  const labels = { new: 'Nuevo', read: 'Leído', replied: 'Respondido', archived: 'Archivado', spam: 'Spam' };
   async function paint() {
     clear(list).append(h('p.muted', 'Cargando…'));
-    try { items = (await api('/api/admin/messages')).items; } catch (e) { clear(list).append(h('p.error', e.message)); return; }
+    let all;
+    try { all = (await api('/api/admin/messages')).items; } catch (e) { clear(list).append(h('p.error', e.message)); return; }
+    const nSpam = all.filter((m) => m.status === 'spam').length;
+    items = all.filter((m) => (folder === 'spam' ? m.status === 'spam' : m.status !== 'spam'));
+    clear(tabs).append(...[['inbox', 'Bandeja'], ['spam', `Spam${nSpam ? ` (${nSpam})` : ''}`]].map(([k, l]) => h(`button.tab${k === folder ? '.is-active' : ''}`, { type: 'button', onclick: () => { folder = k; paint(); } }, l)));
     clear(list);
-    if (!items.length) list.append(h('div.empty', icon('mail'), h('p', 'Aún no hay mensajes. Cuando alguien escriba desde la página de contacto aparecerá aquí.')));
+    if (folder === 'spam') list.append(h('p.note.small', icon('shield'), ' Mensajes que el escudo anti-spam puso en cuarentena. No se envió ningún aviso por correo. Si alguno es legítimo, pulsa «No es spam». ', h('a', { href: '#/antispam' }, 'Ver protección anti-spam')));
+    if (!items.length) list.append(h('div.empty', icon('mail'), h('p', folder === 'spam' ? 'No hay mensajes en cuarentena.' : 'Aún no hay mensajes. Cuando alguien escriba desde la página de contacto aparecerá aquí.')));
     items.forEach((m) => {
       const set = async (s) => { await api(`/api/admin/messages/${m.id}`, { method: 'PATCH', body: { status: s } }); refreshCounts(); paint(); };
       const wa = String(m.phone || '').replace(/\D/g, '');
@@ -433,7 +440,9 @@ export async function viewMessages(main) {
           h('a.btn.btn--sm.btn--primary', { href: `mailto:${m.email}?subject=${encodeURIComponent(`Re: tu proyecto con ${C().settings.siteName}`)}&body=${encodeURIComponent(`Hola ${m.name},\n\n`)}`, onclick: () => set('replied') }, icon('mail'), 'Responder por correo'),
           wa ? h('a.btn.btn--sm', { href: `https://wa.me/${wa}`, target: '_blank', rel: 'noopener', onclick: () => set('replied') }, 'WhatsApp') : null,
           m.status === 'new' ? h('button.btn.btn--sm', { type: 'button', onclick: () => set('read') }, 'Marcar leído') : null,
-          m.status !== 'archived' ? h('button.btn.btn--sm', { type: 'button', onclick: () => set('archived') }, 'Archivar') : null,
+          m.status === 'spam' ? h('button.btn.btn--sm', { type: 'button', onclick: () => set('new') }, 'No es spam') : null,
+          m.status !== 'archived' && m.status !== 'spam' ? h('button.btn.btn--sm', { type: 'button', onclick: () => set('archived') }, 'Archivar') : null,
+          m.status !== 'spam' ? h('button.btn.btn--sm', { type: 'button', onclick: () => set('spam') }, 'Spam') : null,
           h('button.btn.btn--sm.btn--danger', { type: 'button', onclick: async () => { if (await confirmDialog('Eliminar mensaje', 'Esta acción no se puede deshacer.', { okLabel: 'Eliminar', danger: true })) { await api(`/api/admin/messages/${m.id}`, { method: 'DELETE' }); refreshCounts(); paint(); } } }, 'Eliminar'))));
     });
   }

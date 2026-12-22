@@ -8,6 +8,7 @@ import { viewI18n } from './views-i18n.js';
 import { isPhp, rebuildSite, upgradeStoredContent, buildOutdated } from './static-build.js';
 import { viewServer } from './views-server.js';
 import { viewAnalytics } from './views-analytics.js';
+import { viewSpam } from './views-spam.js';
 import { SETTINGS } from './schema.js';
 
 const app = $('#app');
@@ -39,6 +40,7 @@ route('/idiomas', viewI18n);
 route('/servidor', viewServer);
 route('/analitica', viewAnalytics);
 route('/analitica/:tab', viewAnalytics);
+route('/antispam', viewSpam);
 route('/cotizador', viewQuote);
 route('/cotizador/:tab', viewQuote);
 route('/cotizador/:tab/:id', viewQuote);
@@ -57,6 +59,7 @@ const NAV = () => [
   { label: 'Comentarios', icon: 'chat', href: '/comentarios', perm: 'comments', badge: () => state.counts.pendingComments },
   { label: 'Mensajes', icon: 'mail', href: '/mensajes', perm: 'messages', badge: () => state.counts.newMessages },
   { label: 'Medios', icon: 'image', href: '/medios', perm: 'media' },
+  { label: 'Protección anti-spam', icon: 'shield', href: '/antispam', perm: 'settings' },
   { label: 'Apariencia', icon: 'palette', perm: 'design', children: [['Estilo del sitio', '/apariencia/estilo'], ['Colores', '/apariencia/colores'], ['Tipografía', '/apariencia/tipografia'], ['Botones y formas', '/apariencia/botones'], ['Efectos y animaciones', '/apariencia/efectos'], ['Logo e identidad', '/apariencia/logo'], ['Iconos', '/apariencia/iconos'], ['CSS personalizado', '/apariencia/css']] },
   { label: 'Ajustes', icon: 'settings', perm: 'settings', children: Object.entries(SETTINGS).map(([k, s]) => [s.label, `/ajustes/${k}`]) },
   { label: 'Usuarios y permisos', icon: 'users', href: '/usuarios', perm: 'users' },

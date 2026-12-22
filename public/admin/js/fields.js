@@ -169,7 +169,7 @@ function renderField(f, obj, opts) {
       return wrap(f, inp, cnt);
     }
     case 'textarea': case 'code': {
-      const ta = h(`textarea.input${f.type === 'code' ? '.input--code' : ''}`, { rows: f.rows || (f.type === 'code' ? 14 : 3), spellcheck: f.type !== 'code', oninput: () => { set(ta.value); auto(); if (cnt) { cnt.textContent = `${ta.value.length}/${f.counter}`; cnt.classList.toggle('is-over', ta.value.length > f.counter); } } }, val ?? '');
+      const ta = h(`textarea.input${f.type === 'code' ? '.input--code' : ''}`, { rows: f.rows || (f.type === 'code' ? 14 : 3), placeholder: f.placeholder || null, spellcheck: f.type !== 'code', oninput: () => { set(ta.value); auto(); if (cnt) { cnt.textContent = `${ta.value.length}/${f.counter}`; cnt.classList.toggle('is-over', ta.value.length > f.counter); } } }, val ?? '');
       const auto = () => { if (f.type === 'code') return; ta.style.height = 'auto'; ta.style.height = `${Math.min(520, ta.scrollHeight + 2)}px`; };
       requestAnimationFrame(auto);
       const cnt = f.counter ? h('span.counter', `${String(val || '').length}/${f.counter}`) : null;

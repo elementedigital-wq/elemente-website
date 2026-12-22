@@ -12,6 +12,8 @@ import { quoteMail, quoteNotice } from './quote-mail.js';
 import { digestHtml, fetchMeta, classify, hashId, cleanUrl, clip, videoRef, resolveUrl, tagsFor, DEFAULT_ORIGIN } from './news.js';
 import { CmsStore, PERMISSIONS } from './store.js';
 import { classifyHit } from './traffic.js';
+import { turnstileOk } from './guard.js';
+import { spamCheck, spamConfig, contentKey, SPAM_FORMS } from '../src/site/spam.js';
 import { GOOGLE_KEY, CALLBACK_PATH, publicConn, googleConnect, googleDisconnect, googleQuery, googleSetApp, googleAppInfo, googleOauthStart, googleOauthCallback, callbackPage } from './google.js';
 
 export { CmsStore };
@@ -78,19 +80,40 @@ async function sendMailFull(env, { to, subject, html, text, replyTo }) {
   return { ok: false, status: 'error', error: (await res.text().catch(() => '')).slice(0, 300) };
 }
 
+/* ---------- escudo anti-spam ----------
+   Devuelve { action: ok|spam|block, reasons, key }. «block» se responde como un éxito falso;
+   «spam» se guarda en la carpeta de spam sin enviar correos. */
+async function shield(req, s, C, ctx, form, b, fields) {
+  const cfg = spamConfig(C);
+  const ipv = ip(req);
+  const on = cfg.enabled !== false;
+  const guard = on && cfg.pow !== false ? await s.guardVerify(form, String(b._g || '')) : { status: 'ok', ageMs: 1e9 };
+  let turnstile = null;
+  if (on && cfg.turnstileSiteKey) { const sec = await s.turnstileSecret(); if (sec) turnstile = await turnstileOk(sec, b['cf-turnstile-response'], ipv); }
+  const key = contentKey(form, fields.email, fields.text);
+  const duplicate = on ? await s.isSeen(key) : false;
+  const r = spamCheck({ form, cfg, honeypot: b.website, guard, turnstile, ip: ipv, duplicate, ...fields });
+  if (r.action !== 'ok') ctx.waitUntil(s.recordSpam({ form, action: r.action, reasons: r.reasons, ip: ipv, email: fields.email, sample: `${fields.name || ''}: ${fields.text || ''}`.slice(0, 300) }));
+  return { ...r, key };
+}
+
 /* ---------- API pública ---------- */
 async function publicApi(req, env, ctx, url) {
   const s = store(env);
   const wantsJson = (req.headers.get('Accept') || '').includes('application/json');
   if (url.pathname === '/api/comments' && req.method === 'POST') {
     const b = await readBody(req);
-    if (b.website) return wantsJson ? json({ ok: true, pending: true }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug || '')}.html?comentario=enviado#comentarios`, url), 303);
+    if (b.website) { ctx.waitUntil(s.recordSpam({ form: 'comments', action: 'block', reasons: ['trampa'], ip: ip(req), email: String(b.email || ''), sample: `${b.name || ''}: ${b.body || ''}`.slice(0, 300) })); return wantsJson ? json({ ok: true, pending: true }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug || '')}.html?comentario=enviado#comentarios`, url), 303); }
     const C = await publishedContent(env);
     const CS = C.settings.comments || {};
     const article = (C.articles || []).find((a) => a.slug === b.slug);
     if (!CS.enabled || !article || article.comments === false) return fail('Los comentarios no están disponibles en este artículo.', 403);
-    const r = await s.addComment(b, ip(req), CS.moderation !== false);
+    const sh = await shield(req, s, C, ctx, 'comments', b, { name: b.name, email: b.email, text: b.body });
+    if (sh.action === 'block') return wantsJson ? json({ ok: true, pending: true }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug)}.html?comentario=enviado#comentarios`, url), 303);
+    const r = await s.addComment(b, ip(req), CS.moderation !== false, sh.action);
     if (r.error) return wantsJson ? fail(r.error, 429) : html(`<p>${r.error}</p>`, 429);
+    ctx.waitUntil(s.markSeen(sh.key));
+    if (sh.action === 'spam') return wantsJson ? json({ ok: true, pending: true }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug)}.html?comentario=enviado#comentarios`, url), 303);
     if (r.pending) ctx.waitUntil(sendMail(env, C.settings.email, `Nuevo comentario en “${article.title}”`, `${b.name} escribió:\n\n${b.body}\n\nModéralo en ${url.origin}/admin/#/comentarios`));
     cache.at = 0;
     return wantsJson ? json({ ok: true, pending: r.pending }) : Response.redirect(new URL(`/insights/${encodeURIComponent(b.slug)}.html?comentario=enviado#comentarios`, url), 303);
@@ -101,7 +124,7 @@ async function publicApi(req, env, ctx, url) {
     if (!quoteOn(C)) return fail('El cotizador no está disponible en este momento.', 404);
     const b = await readBody(req);
     const answers = b.answers && typeof b.answers === 'object' ? b.answers : {};
-    if (b.website) return json({ ok: true, number: '', emailed: false, summary: [] });
+    if (b.website) { ctx.waitUntil(s.recordSpam({ form: 'quote', action: 'block', reasons: ['trampa'], ip: ip(req), email: String(b.email || ''), sample: `${b.name || ''}: ${b.message || ''}`.slice(0, 300) })); return json({ ok: true, number: '', emailed: false, summary: [] }); }
     const name = String(b.name || '').trim().slice(0, 120);
     const email = String(b.email || '').trim().slice(0, 160);
     if (!name) return fail('Escribe tu nombre.');
@@ -109,8 +132,14 @@ async function publicApi(req, env, ctx, url) {
     if (!b.consent) return fail('Debes aceptar la política de privacidad.');
     if (missingRequired(C.quote, answers).length) return fail('Faltan respuestas en el cotizador. Revisa los pasos marcados.');
     if (!(await s.hit(`quote:${ip(req)}`, 8, 3600000))) return fail('Has enviado varias cotizaciones seguidas. Espera un momento o escríbenos por WhatsApp.', 429);
+    const sh = await shield(req, s, C, ctx, 'quote', b, { name, email, text: [b.company, b.message].filter(Boolean).join('\n') });
+    const fake = () => json({ ok: true, number: '', emailed: false, summary: [] });
+    if (sh.action === 'block') return fake();
     const result = computeQuote(C.quote, answers);
-    const q = await s.addQuote({ name, email, phone: b.phone, company: b.company, message: b.message, answers: result.answers, result, ip: ip(req) });
+    const q = await s.addQuote({ name, email, phone: b.phone, company: b.company, message: b.message, answers: result.answers, result, ip: ip(req), status: sh.action === 'spam' ? 'spam' : '' });
+    ctx.waitUntil(s.markSeen(sh.key));
+    /* En cuarentena: no se envía ningún correo (evita usar el cotizador para enviar correos a terceros) */
+    if (sh.action === 'spam') return json({ ok: true, number: q.number, emailed: false, summary: result.lines.map((l) => ({ step: l.step, question: l.question, option: l.option })) });
     const origin = originOf(env, url);
     let emailed = false;
     if (C.quote.autoEmail !== false) {
@@ -142,6 +171,14 @@ async function publicApi(req, env, ctx, url) {
     if (r.ok) await s.log(r.who || 'google', 'Google conectado (inicio de sesión)', r.email || '');
     return html(callbackPage(r), 200, { 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' });
   }
+  /* Reto de la verificación invisible (un solo uso, firmado) */
+  if (url.pathname === '/api/guard' && req.method === 'GET') {
+    const f = url.searchParams.get('f') || '';
+    if (!SPAM_FORMS[f]) return fail('Formulario no válido.', 400);
+    const C = await publishedContent(env);
+    const r = await s.guardIssue(f, spamConfig(C).difficulty, ip(req));
+    return r.error ? fail(r.error, 429) : json({ ok: true, ...r }, 200, { 'Cache-Control': 'no-store' });
+  }
   if (url.pathname === '/api/track' && req.method === 'POST') {
     const b = await readBody(req);
     const ua = req.headers.get('User-Agent') || '';
@@ -149,16 +186,20 @@ async function publicApi(req, env, ctx, url) {
     if (!/bot|crawl|spider|slurp|preview|lighthouse/i.test(ua) && /^\/[\w\-./]*$/.test(path) && !path.startsWith('/admin') && !path.startsWith('/api')) {
       const clean = path.replace(/\/index\.html$/, '/');
       const hit = b.s ? { ...classifyHit({ ref: b.r, utmSource: b.us, utmMedium: b.um, ua, country: (req.cf || {}).country || req.headers.get('CF-IPCountry') || '' }), entry: clean, newUser: !!b.u } : null;
-      ctx.waitUntil(s.recordView(clean, hit));
+      ctx.waitUntil(s.recordView(clean, hit, ip(req)));
     }
     return new Response(null, { status: 204 });
   }
   if (url.pathname === '/api/contact' && req.method === 'POST') {
     const b = await readBody(req);
-    if (b.website) return wantsJson ? json({ ok: true }) : Response.redirect(new URL('/contacto.html?enviado=1', url), 303);
-    const r = await s.addMessage(b, ip(req));
-    if (r.error) return wantsJson ? fail(r.error, 429) : html(`<p>${r.error}</p>`, 429);
+    if (b.website) { ctx.waitUntil(s.recordSpam({ form: 'contact', action: 'block', reasons: ['trampa'], ip: ip(req), email: String(b.email || ''), sample: `${b.name || ''}: ${b.message || ''}`.slice(0, 300) })); return wantsJson ? json({ ok: true }) : Response.redirect(new URL('/contacto.html?enviado=1', url), 303); }
     const C = await publishedContent(env);
+    const sh = await shield(req, s, C, ctx, 'contact', b, { name: b.name, email: b.email, text: [b.company, b.message].filter(Boolean).join('\n') });
+    if (sh.action === 'block') return wantsJson ? json({ ok: true }) : Response.redirect(new URL('/contacto.html?enviado=1', url), 303);
+    const r = await s.addMessage(b, ip(req), sh.action === 'spam' ? 'spam' : 'new');
+    if (r.error) return wantsJson ? fail(r.error, 429) : html(`<p>${r.error}</p>`, 429);
+    ctx.waitUntil(s.markSeen(sh.key));
+    if (sh.action === 'spam') return wantsJson ? json({ ok: true }) : Response.redirect(new URL('/contacto.html?enviado=1', url), 303);
     ctx.waitUntil(sendMail(env, C.settings.email, `Nuevo mensaje de ${b.name}`, `Nombre: ${b.name}\nEmpresa: ${b.company || '-'}\nCorreo: ${b.email}\nTeléfono: ${b.phone || '-'}\nServicio: ${b.service || '-'}\n\n${b.message}\n\nVer en ${url.origin}/admin/#/mensajes`));
     return wantsJson ? json({ ok: true }) : Response.redirect(new URL('/contacto.html?enviado=1', url), 303);
   }
@@ -404,6 +445,13 @@ async function adminApi(req, env, url, session) {
     return fail('Ruta no encontrada.', 404);
   }
   /* Analítica: conexión con Google (Analytics 4, Search Console y Tag Manager) */
+  if (p.startsWith('/antispam')) {
+    if ((r = need('settings'))) return r;
+    if (p === '/antispam/stats' && m === 'GET') return json({ ok: true, ...(await s.spamStats(url.searchParams.get('days'))) });
+    if (p === '/antispam/turnstile' && m === 'POST') { const b = await readBody(req); r = await s.setTurnstileSecret(b.secret || '', who); return r.error ? fail(r.error) : json(r); }
+    if (p === '/antispam/log' && m === 'DELETE') return json(await s.clearSpamLog(who));
+    return fail('No encontrado.', 404);
+  }
   if (p.startsWith('/google')) {
     if ((r = need('settings'))) return r;
     const kv = gkv(s);
