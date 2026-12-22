@@ -8,6 +8,7 @@ import { upgradeContent } from '../src/site/upgrade.js';
 import { ingest, checkLinks, sendDigest, tagsFor, trendsSig, DEFAULT_ORIGIN } from './news.js';
 import { hashPassword, newSalt, randomId, randomToken, sha256, safeEqual, recoveryCode, PBKDF2_ITER } from './crypto.js';
 import { issueGuard, verifyGuard, GUARD_TTL } from './guard.js';
+import { MAIL_SOURCES, TEMPLATE_KEYS, BATCH, cleanDesign, campaignMail, sendBatch } from './mailing.js';
 
 /* Super usuario inicial. La contraseña solo existe como hash PBKDF2. */
 const SEED_ADMIN = {
@@ -31,6 +32,7 @@ export const PERMISSIONS = {
   backups: 'Copias de seguridad y revisiones',
   news: 'Radar de noticias (fuentes, moderación y resumen diario)',
   quotes: 'Cotizador (precios, cotizaciones recibidas y envío al cliente)',
+  mailing: 'Mailing (plantillas de correo, contactos y campañas)',
 };
 const DEFAULT_ROLES = {
   superadmin: { label: 'Super administrador', perms: Object.keys(PERMISSIONS), locked: true },
@@ -85,6 +87,10 @@ export class CmsStore extends DurableObject {
       CREATE TABLE IF NOT EXISTS quotes (id INTEGER PRIMARY KEY AUTOINCREMENT, number TEXT, created INTEGER, name TEXT, email TEXT, phone TEXT, company TEXT, message TEXT, answers TEXT, result TEXT, status TEXT DEFAULT 'nueva', final_total REAL, admin_note TEXT, email_status TEXT, email_error TEXT, sent_at INTEGER, ip TEXT);
       CREATE INDEX IF NOT EXISTS quotes_created ON quotes(created);
       CREATE TABLE IF NOT EXISTS digests (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, recipients TEXT, status TEXT, error TEXT, count INTEGER, subject TEXT, html TEXT);
+      CREATE TABLE IF NOT EXISTS mail_contacts (email TEXT PRIMARY KEY, name TEXT DEFAULT '', sources TEXT DEFAULT ',', tags TEXT DEFAULT ',', created INTEGER, updated INTEGER, unsub INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS mail_campaigns (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, subject TEXT, preheader TEXT, design TEXT, html TEXT, segment TEXT, from_name TEXT DEFAULT '', status TEXT DEFAULT 'borrador', created INTEGER, updated INTEGER, started INTEGER, finished INTEGER, total INTEGER DEFAULT 0, sent INTEGER DEFAULT 0, failed INTEGER DEFAULT 0, opens INTEGER DEFAULT 0, author TEXT, origin TEXT DEFAULT '', last_error TEXT DEFAULT '');
+      CREATE TABLE IF NOT EXISTS mail_queue (id INTEGER PRIMARY KEY AUTOINCREMENT, campaign INTEGER, email TEXT, name TEXT, status TEXT DEFAULT 'pendiente', error TEXT DEFAULT '', ts INTEGER, opened INTEGER DEFAULT 0, UNIQUE (campaign, email));
+      CREATE INDEX IF NOT EXISTS mail_queue_st ON mail_queue(campaign, status);
     `);
     /* columnas añadidas en versiones posteriores */
     const addCols = (table, cols) => {
@@ -102,6 +108,13 @@ export class CmsStore extends DurableObject {
       this.setKV('content:draft', { content: DEFAULT_CONTENT, version: 1, updated: now(), by: 'sistema' });
     }
     if (!this.getKV('roles')) this.setKV('roles', DEFAULT_ROLES);
+    /* El permiso «mailing» llega al rol administrador una sola vez */
+    if (!this.getKV('maint:perm-mailing')) {
+      const roles = this.getKV('roles') || {};
+      if (roles.admin && !(roles.admin.perms || []).includes('mailing')) roles.admin.perms = [...(roles.admin.perms || []), 'mailing'];
+      this.setKV('roles', roles);
+      this.setKV('maint:perm-mailing', { ts: now() });
+    }
     /* El permiso «quotes» llega a los roles ya guardados (administrador) una sola vez */
     if (!this.getKV('maint:perm-quotes')) {
       const roles = this.getKV('roles') || {};
@@ -556,6 +569,11 @@ export class CmsStore extends DurableObject {
     return { error: 'Tarea desconocida.' };
   }
   async alarm() {
+    /* Campañas en curso: un lote cada pocos segundos; las noticias siguen su propio horario */
+    if (this.mailSending()) {
+      await this.mailTick().catch((e) => console.error('Mailing:', e));
+      if (Date.now() < (this.getKV('alarm:newsAt') || 0)) { await this.ctx.storage.setAlarm(Date.now() + (this.mailSending() ? 4000 : Math.max(5000, this.getKV('alarm:newsAt') - Date.now()))); return; }
+    }
     const now = Date.now();
     let next = this.getKV('news:nextDigest') || this.nextDigestAt(now);
     try {
@@ -580,7 +598,9 @@ export class CmsStore extends DurableObject {
     } finally {
       const N = (this.getPublished().content || {}).news || {};
       const every = N.enabled === false ? 6 * 3600000 : Math.min(120, Math.max(10, Number(N.intervalMin) || 20)) * 60000;
-      await this.ctx.storage.setAlarm(Math.min(Date.now() + every, next + 5000));
+      const at = Math.min(Date.now() + every, next + 5000);
+      this.setKV('alarm:newsAt', at);
+      await this.ctx.storage.setAlarm(this.mailSending() ? Math.min(at, Date.now() + 4000) : at);
     }
   }
   newsSchedule() { return { enabled: this.newsEnabled(), nextDigest: this.getKV('news:nextDigest') || this.nextDigestAt(), lastRun: this.getKV('news:lastRun') }; }
@@ -825,4 +845,191 @@ export class CmsStore extends DurableObject {
   clearSpamLog(user) { this.sql.exec('DELETE FROM spamlog'); this.log(user, 'registro anti-spam vaciado'); return { ok: true }; }
 
   listAudit() { return this.q('SELECT * FROM audit ORDER BY id DESC LIMIT 100'); }
+
+  /* ---------- Mailing: plantillas, contactos, campañas y cola de envío ---------- */
+  mailTemplates() { return this.getKV('mail:templates') || {}; }
+  setMailTemplates(t, user) {
+    const out = {};
+    try { for (const k of TEMPLATE_KEYS) if (t && t[k] && Array.isArray(t[k].blocks) && t[k].blocks.length) out[k] = cleanDesign(t[k]); } catch (e) { return { error: e.message }; }
+    this.setKV('mail:templates', out);
+    this.log(user, 'plantillas de correo guardadas', Object.keys(out).join(', ') || 'diseño integrado');
+    return { ok: true, templates: out };
+  }
+  mailSecret() { let k = this.getKV('mail:secret'); if (!k) { k = randomToken(32); this.setKV('mail:secret', k); } return k; }
+  /* Reúne en la libreta los correos de cotizaciones, mensajes y comentarios (sin spam) */
+  mailSync() {
+    const up = (src, sql) => this.sql.exec(`INSERT INTO mail_contacts (email,name,sources,tags,created,updated,unsub) ${sql}
+      ON CONFLICT(email) DO UPDATE SET name=CASE WHEN coalesce(mail_contacts.name,'')='' THEN excluded.name ELSE mail_contacts.name END,
+      sources=CASE WHEN instr(mail_contacts.sources, ',${src},')>0 THEN mail_contacts.sources ELSE mail_contacts.sources || '${src},' END`);
+    const now_ = now();
+    up('cotizador', `SELECT lower(trim(email)), max(coalesce(name,'')), ',cotizador,', ',', min(created), ${now_}, 0 FROM quotes WHERE coalesce(status,'')<>'spam' AND email LIKE '%_@_%._%' GROUP BY lower(trim(email))`);
+    up('contacto', `SELECT lower(trim(email)), max(coalesce(name,'')), ',contacto,', ',', min(created), ${now_}, 0 FROM messages WHERE coalesce(status,'')<>'spam' AND email LIKE '%_@_%._%' GROUP BY lower(trim(email))`);
+    up('comentarios', `SELECT lower(trim(email)), max(coalesce(name,'')), ',comentarios,', ',', min(created), ${now_}, 0 FROM comments WHERE coalesce(status,'')<>'spam' AND coalesce(admin,0)=0 AND email LIKE '%_@_%._%' GROUP BY lower(trim(email))`);
+  }
+  mailWhere(f = {}) {
+    const w = []; const b = [];
+    if (f.q) { w.push('(email LIKE ? OR name LIKE ? OR tags LIKE ?)'); const l = `%${clean(f.q, 80)}%`; b.push(l, l, l); }
+    if (f.status === 'activos') w.push('unsub=0'); else if (f.status === 'baja') w.push('unsub>0');
+    const sources = [].concat(f.sources || (f.source ? [f.source] : [])).filter((x) => MAIL_SOURCES[x]);
+    if (sources.length) { w.push(`(${sources.map(() => 'sources LIKE ?').join(' OR ')})`); b.push(...sources.map((x) => `%,${x},%`)); }
+    const tags = [].concat(f.tags || (f.tag ? [f.tag] : [])).map((x) => clean(x, 40).toLowerCase()).filter(Boolean);
+    if (tags.length) { w.push(`(${tags.map(() => 'tags LIKE ?').join(' OR ')})`); b.push(...tags.map((x) => `%,${x},%`)); }
+    return { sql: w.length ? `WHERE ${w.join(' AND ')}` : '', b };
+  }
+  mailContacts(f = {}) {
+    this.mailSync();
+    const { sql, b } = this.mailWhere(f);
+    const per = f.all ? 20000 : 50;
+    const page = Math.max(1, Number(f.page) || 1);
+    const total = this.one(`SELECT count(*) AS n FROM mail_contacts ${sql}`, ...b).n;
+    const items = this.q(`SELECT * FROM mail_contacts ${sql} ORDER BY updated DESC, email LIMIT ? OFFSET ?`, ...b, per, (page - 1) * per);
+    const counts = { all: this.one('SELECT count(*) AS n FROM mail_contacts').n, activos: this.one('SELECT count(*) AS n FROM mail_contacts WHERE unsub=0').n, baja: this.one('SELECT count(*) AS n FROM mail_contacts WHERE unsub>0').n, sources: {} };
+    for (const k of Object.keys(MAIL_SOURCES)) counts.sources[k] = this.one('SELECT count(*) AS n FROM mail_contacts WHERE unsub=0 AND sources LIKE ?', `%,${k},%`).n;
+    const tags = {};
+    for (const r of this.q("SELECT tags FROM mail_contacts WHERE tags<>','")) for (const t of String(r.tags).split(',').filter(Boolean)) tags[t] = (tags[t] || 0) + 1;
+    return { items, total, page, per, counts, tags };
+  }
+  normTags(t) { const a = (Array.isArray(t) ? t : String(t || '').split(/[,;]+/)).map((x) => clean(x, 40).toLowerCase().replace(/,/g, '')).filter(Boolean); return `,${[...new Set(a)].slice(0, 20).join(',')}${a.length ? ',' : ''}`; }
+  mailContactSave(b, user, source = 'manual') {
+    const email = clean(b.email, 200).toLowerCase();
+    if (!isEmail(email)) return { error: 'Correo no válido.' };
+    const prev = this.one('SELECT * FROM mail_contacts WHERE email=?', email);
+    const tags = b.tags !== undefined ? this.normTags(b.tags) : prev ? prev.tags : ',';
+    const name = b.name !== undefined ? clean(b.name, 120) : prev ? prev.name : '';
+    const unsub = b.unsub === undefined ? (prev ? prev.unsub : 0) : b.unsub ? (prev && prev.unsub) || now() : 0;
+    if (prev) this.sql.exec('UPDATE mail_contacts SET name=?, tags=?, unsub=?, updated=? WHERE email=?', name, tags, unsub, now(), email);
+    else this.sql.exec('INSERT INTO mail_contacts (email,name,sources,tags,created,updated,unsub) VALUES (?,?,?,?,?,?,?)', email, name, `,${source},`, tags, now(), now(), unsub);
+    if (user) this.log(user, prev ? 'contacto de mailing editado' : 'contacto de mailing añadido', email);
+    return { ok: true, item: this.one('SELECT * FROM mail_contacts WHERE email=?', email) };
+  }
+  mailImport(rows, tags, user) {
+    let added = 0; let updated = 0; let invalid = 0;
+    for (const r of (Array.isArray(rows) ? rows : []).slice(0, 5000)) {
+      const email = clean(r.email, 200).toLowerCase();
+      if (!isEmail(email)) { invalid += 1; continue; }
+      const prev = this.one('SELECT * FROM mail_contacts WHERE email=?', email);
+      const t = this.normTags([...(prev ? prev.tags.split(',') : []), ...String(r.tags || '').split(/[,;|]+/), ...String(tags || '').split(/[,;]+/)]);
+      if (prev) { this.sql.exec('UPDATE mail_contacts SET name=CASE WHEN coalesce(name,\'\')=\'\' THEN ? ELSE name END, tags=?, sources=CASE WHEN instr(sources, \',importado,\')>0 THEN sources ELSE sources || \'importado,\' END, updated=? WHERE email=?', clean(r.name, 120), t, now(), email); updated += 1; }
+      else { this.sql.exec('INSERT INTO mail_contacts (email,name,sources,tags,created,updated,unsub) VALUES (?,?,?,?,?,?,0)', email, clean(r.name, 120), ',importado,', t, now(), now()); added += 1; }
+    }
+    this.log(user, 'contactos importados', `${added} nuevos, ${updated} actualizados`);
+    return { ok: true, added, updated, invalid };
+  }
+  mailContactDelete(email, user) { this.sql.exec('DELETE FROM mail_contacts WHERE email=?', String(email).toLowerCase()); this.log(user, 'contacto de mailing eliminado', email); return { ok: true }; }
+  mailUnsubscribe(email) {
+    const e = clean(email, 200).toLowerCase();
+    if (!isEmail(e)) return { ok: false };
+    if (this.one('SELECT email FROM mail_contacts WHERE email=?', e)) this.sql.exec('UPDATE mail_contacts SET unsub=?, updated=? WHERE email=? AND unsub=0', now(), now(), e);
+    else this.sql.exec('INSERT INTO mail_contacts (email,name,sources,tags,created,updated,unsub) VALUES (?,?,?,?,?,?,?)', e, '', ',', ',', now(), now(), now());
+    this.sql.exec("UPDATE mail_queue SET status='omitido', error='Se dio de baja' WHERE email=? AND status='pendiente'", e);
+    return { ok: true };
+  }
+  mailOpen(id) {
+    const r = this.one('SELECT id,campaign,opened FROM mail_queue WHERE id=?', Number(id));
+    if (!r || r.opened) return;
+    this.sql.exec('UPDATE mail_queue SET opened=? WHERE id=?', now(), r.id);
+    this.sql.exec('UPDATE mail_campaigns SET opens=opens+1 WHERE id=?', r.campaign);
+  }
+  mailCampaigns() { return this.q('SELECT id,name,subject,status,created,updated,started,finished,total,sent,failed,opens,author,last_error,segment FROM mail_campaigns ORDER BY id DESC LIMIT 200'); }
+  mailCampaign(id) { return this.one('SELECT * FROM mail_campaigns WHERE id=?', Number(id)); }
+  mailCampaignSave(id, b, user) {
+    const prev = id ? this.mailCampaign(id) : null;
+    if (id && !prev) return { error: 'Campaña no encontrada.' };
+    if (prev && ['enviando', 'enviada'].includes(prev.status)) return { error: 'Esta campaña ya se envió o se está enviando. Duplícala para hacer cambios.' };
+    let d;
+    try { d = cleanDesign({ ...(b.design || {}), subject: b.subject, preheader: b.preheader }); } catch (e) { return { error: e.message }; }
+    const name = clean(b.name, 120) || clean(b.subject, 120) || 'Campaña sin título';
+    const segment = JSON.stringify(b.segment && typeof b.segment === 'object' ? b.segment : {});
+    const fields = [name, d.subject, d.preheader, JSON.stringify({ style: d.style, blocks: d.blocks }), d.html, segment, clean(b.from_name, 60), now()];
+    if (prev) this.sql.exec('UPDATE mail_campaigns SET name=?, subject=?, preheader=?, design=?, html=?, segment=?, from_name=?, updated=? WHERE id=?', ...fields, prev.id);
+    else this.sql.exec("INSERT INTO mail_campaigns (name,subject,preheader,design,html,segment,from_name,updated,created,author,status) VALUES (?,?,?,?,?,?,?,?,?,?,'borrador')", ...fields, now(), clean(user, 120));
+    const row = prev ? this.mailCampaign(prev.id) : this.one('SELECT * FROM mail_campaigns ORDER BY id DESC LIMIT 1');
+    if (!prev) this.log(user, 'campaña creada', name);
+    return { ok: true, item: row };
+  }
+  mailCampaignDuplicate(id, user) {
+    const c = this.mailCampaign(id);
+    if (!c) return { error: 'Campaña no encontrada.' };
+    this.sql.exec("INSERT INTO mail_campaigns (name,subject,preheader,design,html,segment,from_name,updated,created,author,status) VALUES (?,?,?,?,?,?,?,?,?,?,'borrador')", `${c.name} (copia)`.slice(0, 120), c.subject, c.preheader, c.design, c.html, c.segment, c.from_name || '', now(), now(), clean(user, 120));
+    return { ok: true, item: this.one('SELECT * FROM mail_campaigns ORDER BY id DESC LIMIT 1') };
+  }
+  mailCampaignDelete(id, user) {
+    const c = this.mailCampaign(id);
+    if (!c) return { ok: true };
+    this.sql.exec('DELETE FROM mail_queue WHERE campaign=?', c.id);
+    this.sql.exec('DELETE FROM mail_campaigns WHERE id=?', c.id);
+    this.log(user, 'campaña eliminada', c.name);
+    return { ok: true };
+  }
+  mailAudience(segment) {
+    this.mailSync();
+    const s = segment || {};
+    const { sql, b } = this.mailWhere({ status: 'activos', sources: s.all ? [] : s.sources || [], tags: s.tags || [] });
+    if (!s.all && !(s.sources || []).length && !(s.tags || []).length) return { count: 0 };
+    return { count: this.one(`SELECT count(*) AS n FROM mail_contacts ${sql}`, ...b).n };
+  }
+  async mailCampaignStart(id, segment, origin, user) {
+    const c = this.mailCampaign(id);
+    if (!c) return { error: 'Campaña no encontrada.' };
+    if (c.status !== 'borrador') return { error: 'La campaña ya se envió.' };
+    if (!c.subject) return { error: 'Escribe el asunto antes de enviar.' };
+    const s = segment || JSON.parse(c.segment || '{}');
+    if (!s.all && !(s.sources || []).length && !(s.tags || []).length) return { error: 'Elige a quién enviar (origen o etiquetas).' };
+    this.mailSync();
+    const { sql, b } = this.mailWhere({ status: 'activos', sources: s.all ? [] : s.sources || [], tags: s.tags || [] });
+    const list = this.q(`SELECT email,name FROM mail_contacts ${sql} LIMIT 20000`, ...b);
+    if (!list.length) return { error: 'No hay destinatarios activos en ese segmento.' };
+    for (const r of list) this.sql.exec("INSERT OR IGNORE INTO mail_queue (campaign,email,name,status,ts) VALUES (?,?,?,'pendiente',?)", c.id, r.email, r.name || '', now());
+    this.sql.exec("UPDATE mail_campaigns SET status='enviando', segment=?, started=?, total=?, origin=?, last_error='' WHERE id=?", JSON.stringify(s), now(), list.length, String(origin || this.origin()), c.id);
+    this.log(user, 'campaña enviada', `${c.name} → ${list.length}`);
+    await this.mailWake();
+    return { ok: true, total: list.length };
+  }
+  async mailCampaignPause(id, pause, user) {
+    const c = this.mailCampaign(id);
+    if (!c) return { error: 'Campaña no encontrada.' };
+    if (pause && c.status === 'enviando') this.sql.exec("UPDATE mail_campaigns SET status='pausada' WHERE id=?", c.id);
+    if (!pause && c.status === 'pausada') { this.sql.exec("UPDATE mail_campaigns SET status='enviando', last_error='' WHERE id=?", c.id); await this.mailWake(); }
+    this.log(user, pause ? 'campaña pausada' : 'campaña reanudada', c.name);
+    return { ok: true, item: this.mailCampaign(c.id) };
+  }
+  mailRecipients(id, status) {
+    const w = status ? 'AND status=?' : '';
+    return this.q(`SELECT id,email,name,status,error,ts,opened FROM mail_queue WHERE campaign=? ${w} ORDER BY id LIMIT 1000`, Number(id), ...(status ? [status] : []));
+  }
+  mailSending() { return !!this.one("SELECT id FROM mail_campaigns WHERE status='enviando' LIMIT 1"); }
+  async mailWake() { const a = await this.ctx.storage.getAlarm(); if (!a || a > Date.now() + 3000) await this.ctx.storage.setAlarm(Date.now() + 1500); }
+  /* Envía el siguiente lote de la campaña en curso (lo llama la alarma y la pantalla de Mailing) */
+  async mailTick() {
+    const t = now();
+    this.sql.exec("UPDATE mail_queue SET status='pendiente' WHERE status='enviando' AND ts<?", t - 120000);
+    const c = this.one("SELECT * FROM mail_campaigns WHERE status='enviando' ORDER BY started LIMIT 1");
+    if (!c) return { ok: true, idle: true };
+    const rows = this.q("SELECT id,email,name FROM mail_queue WHERE campaign=? AND status='pendiente' ORDER BY id LIMIT ?", c.id, BATCH);
+    if (rows.length) {
+      const ids = rows.map((r) => r.id);
+      const ph = ids.map(() => '?').join(',');
+      this.sql.exec(`UPDATE mail_queue SET status='enviando', ts=? WHERE id IN (${ph})`, t, ...ids);
+      const off = new Set(this.q(`SELECT email FROM mail_contacts WHERE unsub>0 AND email IN (${rows.map(() => '?').join(',')})`, ...rows.map((r) => r.email)).map((r) => r.email));
+      const C = (this.getPublished() || {}).content || {};
+      const secret = this.mailSecret();
+      const go = rows.filter((r) => !off.has(r.email));
+      const mails = [];
+      for (const r of go) mails.push(await campaignMail(C, c, r, c.origin || this.origin(), secret));
+      const res = await sendBatch(this.env, mails, (C.settings || {}).email);
+      for (const r of rows) {
+        if (off.has(r.email)) this.sql.exec("UPDATE mail_queue SET status='omitido', error='Se dio de baja', ts=? WHERE id=?", now(), r.id);
+        else if (res.ok) this.sql.exec("UPDATE mail_queue SET status='enviado', error='', ts=? WHERE id=?", now(), r.id);
+        else if (res.status === 'sin-clave' || res.status === 'limite') this.sql.exec("UPDATE mail_queue SET status='pendiente', ts=? WHERE id=?", now(), r.id);
+        else this.sql.exec("UPDATE mail_queue SET status='error', error=?, ts=? WHERE id=?", clean(res.error, 300), now(), r.id);
+      }
+      if (res.status === 'sin-clave') this.sql.exec("UPDATE mail_campaigns SET status='pausada', last_error=? WHERE id=?", res.error, c.id);
+      else if (!res.ok) this.sql.exec('UPDATE mail_campaigns SET last_error=? WHERE id=?', clean(res.error, 300), c.id);
+    }
+    const n = (st) => this.one('SELECT count(*) AS n FROM mail_queue WHERE campaign=? AND status=?', c.id, st).n;
+    const pending = n('pendiente') + n('enviando');
+    this.sql.exec('UPDATE mail_campaigns SET sent=?, failed=?, updated=? WHERE id=?', n('enviado'), n('error'), now(), c.id);
+    if (!pending) this.sql.exec("UPDATE mail_campaigns SET status='enviada', finished=? WHERE id=? AND status='enviando'", now(), c.id);
+    return { ok: true, item: this.mailCampaign(c.id), pending };
+  }
 }

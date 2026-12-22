@@ -17,9 +17,12 @@ function el_send_mail_full(array $o): array {
   $html = (string) ($o['html'] ?? '');
   $text = (string) ($o['text'] ?? '');
   $replyTo = (string) ($o['replyTo'] ?? '');
+  $extra = is_array($o['headers'] ?? null) ? $o['headers'] : [];
+  $fromName = (string) ($o['fromName'] ?? '');
   $key = (string) el_config('RESEND_API_KEY', '');
   if ($key) {
-    $payload = ['from' => el_mail_from(), 'to' => $to, 'subject' => $subject];
+    $payload = ['from' => $fromName !== '' && function_exists('mail_from_with') ? mail_from_with($fromName) : el_mail_from(), 'to' => $to, 'subject' => $subject];
+    if ($extra) $payload['headers'] = $extra;
     if ($html !== '') $payload['html'] = $html;
     if ($text !== '') $payload['text'] = $text;
     if ($replyTo && el_is_email($replyTo)) $payload['reply_to'] = $replyTo;
@@ -34,10 +37,11 @@ function el_send_mail_full(array $o): array {
     return ['ok' => false, 'status' => 'error', 'error' => mb_substr($err ?: (string) $body, 0, 300)];
   }
   if (el_config('MAIL_DRIVER', 'mail') !== 'mail' || !function_exists('mail')) return ['ok' => false, 'status' => 'sin-clave', 'error' => 'El envío de correos no está configurado (CMS → Servidor).'];
-  $from = el_mail_from();
+  $from = $fromName !== '' && function_exists('mail_from_with') ? mail_from_with($fromName) : el_mail_from();
   $boundary = 'el_' . bin2hex(random_bytes(8));
   $headers = ['MIME-Version: 1.0', 'From: ' . el_mail_header($from)];
   if ($replyTo && el_is_email($replyTo)) $headers[] = 'Reply-To: ' . $replyTo;
+  foreach ($extra as $hk => $hv) if (preg_match('/^[A-Za-z-]{2,40}$/', (string) $hk)) $headers[] = $hk . ': ' . preg_replace('/[\r\n]+/', ' ', (string) $hv);
   if ($html !== '') {
     $headers[] = 'Content-Type: multipart/alternative; boundary="' . $boundary . '"';
     $plain = $text !== '' ? $text : trim(html_entity_decode(strip_tags(preg_replace('#<br\s*/?>|</p>#i', "\n", $html)), ENT_QUOTES, 'UTF-8'));

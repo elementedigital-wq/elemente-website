@@ -230,7 +230,24 @@ function el_server_api(Store $s, string $p, string $m, string $who): void {
 }
 
 /* ---------- tareas programadas ---------- */
+/* Mailing: envía lotes pendientes (cron de Hostinger cada minuto o visitas, como máximo uno por minuto) */
+function el_mail_cron(Store $s, int $seconds = 50): void {
+  $lock = el_path('mail.lock');
+  $fp = fopen($lock, 'c');
+  if (!$fp || !flock($fp, LOCK_EX | LOCK_NB)) return;
+  try {
+    @set_time_limit($seconds + 30);
+    $C = $s->publishedArray();
+    $end = microtime(true) + $seconds;
+    while ($s->mailSending() && microtime(true) < $end) {
+      $r = $s->mailTick($C, el_origin());
+      if (!empty($r['idle']) || (($r['item']['status'] ?? '') !== 'enviando')) break;
+      usleep(600000);
+    }
+  } finally { flock($fp, LOCK_UN); fclose($fp); }
+}
 function el_run_cron(Store $s, bool $force = false): void {
+  try { if ($s->mailSending()) el_mail_cron($s, PHP_SAPI === 'cli' ? 50 : 20); } catch (Throwable $e) { }
   $lock = el_path('cron.lock');
   $fp = fopen($lock, 'c');
   if (!$fp || !flock($fp, LOCK_EX | LOCK_NB)) return;

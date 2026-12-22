@@ -9,6 +9,7 @@ import { isPhp, rebuildSite, upgradeStoredContent, buildOutdated } from './stati
 import { viewServer } from './views-server.js';
 import { viewAnalytics } from './views-analytics.js';
 import { viewSpam } from './views-spam.js';
+import { viewMailing } from './views-mailing.js';
 import { SETTINGS } from './schema.js';
 
 const app = $('#app');
@@ -41,6 +42,9 @@ route('/servidor', viewServer);
 route('/analitica', viewAnalytics);
 route('/analitica/:tab', viewAnalytics);
 route('/antispam', viewSpam);
+route('/mailing', viewMailing);
+route('/mailing/:tab', viewMailing);
+route('/mailing/:tab/:id', viewMailing);
 route('/cotizador', viewQuote);
 route('/cotizador/:tab', viewQuote);
 route('/cotizador/:tab/:id', viewQuote);
@@ -56,6 +60,7 @@ const NAV = () => [
   { label: 'SEO', icon: 'search', perm: 'content', children: [['Páginas y análisis', '/seo/paginas'], ['Redirecciones', '/seo/redirecciones'], ['Ajustes globales', '/ajustes/seo']] },
   { label: 'Idiomas', icon: 'translate', href: '/idiomas', perm: 'content' },
   { label: 'Noticias', icon: 'globe', perm: 'news', children: [['Publicaciones', '/noticias/publicaciones'], ['Fuentes', '/noticias/fuentes'], ['Resumen diario', '/noticias/resumen'], ['Ajustes y categorías', '/noticias/ajustes']] },
+  { label: 'Mailing', icon: 'mail', perm: 'mailing', children: [['Campañas', '/mailing/campanas'], ['Contactos', '/mailing/contactos'], ['Plantillas del cotizador', '/mailing/plantillas']] },
   { label: 'Comentarios', icon: 'chat', href: '/comentarios', perm: 'comments', badge: () => state.counts.pendingComments },
   { label: 'Mensajes', icon: 'mail', href: '/mensajes', perm: 'messages', badge: () => state.counts.newMessages },
   { label: 'Medios', icon: 'image', href: '/medios', perm: 'media' },

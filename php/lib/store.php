@@ -17,6 +17,7 @@ const PERMISSIONS = [
   'backups' => 'Copias de seguridad y revisiones',
   'news' => 'Radar de noticias (fuentes, moderación y resumen diario)',
   'quotes' => 'Cotizador (precios, cotizaciones recibidas y envío al cliente)',
+  'mailing' => 'Mailing (plantillas de correo, contactos y campañas)',
 ];
 const DAY_MS = 86400000;
 const MAX_CONTENT = 2000000;
@@ -76,7 +77,7 @@ class Store {
     }
     return $row;
   }
-  const INT_COLS = ['id', 'created', 'updated', 'version', 'size', 'width', 'height', 'chunks', 'count', 'n', 'c', 't', 'won', 'ts', 'views', 'total', 'expires', 'last_login', 'last_seen', 'must_change', 'active', 'iter', 'admin', 'published', 'fetched', 'free', 'score', 'clicks', 'checked', 'http', 'manual', 'comments', 'ok', 'found', 'added', 'boost', 'fails', 'sent_at', 'first', 'locked_until', 'idx', 'pending', 'last30'];
+  const INT_COLS = ['id', 'created', 'updated', 'version', 'size', 'width', 'height', 'chunks', 'count', 'n', 'c', 't', 'won', 'ts', 'views', 'total', 'expires', 'last_login', 'last_seen', 'must_change', 'active', 'iter', 'admin', 'published', 'fetched', 'free', 'score', 'clicks', 'checked', 'http', 'manual', 'comments', 'ok', 'found', 'added', 'boost', 'fails', 'sent_at', 'first', 'locked_until', 'idx', 'pending', 'last30', 'unsub', 'started', 'finished', 'sent', 'failed', 'opens', 'opened', 'campaign'];
   const NUM_COLS = ['final_total'];
 
   public function getKV(string $k) { $r = $this->one('SELECT v FROM kv WHERE k=?', $k); return $r ? json_decode($r['v'], true) : null; }
@@ -107,6 +108,10 @@ class Store {
       CREATE TABLE IF NOT EXISTS quotes (id INTEGER PRIMARY KEY AUTOINCREMENT, number TEXT, created INTEGER, name TEXT, email TEXT, phone TEXT, company TEXT, message TEXT, answers TEXT, result TEXT, status TEXT DEFAULT 'nueva', final_total REAL, admin_note TEXT, email_status TEXT, email_error TEXT, sent_at INTEGER, ip TEXT);
       CREATE INDEX IF NOT EXISTS quotes_created ON quotes(created);
       CREATE TABLE IF NOT EXISTS digests (id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER, recipients TEXT, status TEXT, error TEXT, count INTEGER, subject TEXT, html TEXT);
+      CREATE TABLE IF NOT EXISTS mail_contacts (email TEXT PRIMARY KEY, name TEXT DEFAULT '', sources TEXT DEFAULT ',', tags TEXT DEFAULT ',', created INTEGER, updated INTEGER, unsub INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS mail_campaigns (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT, subject TEXT, preheader TEXT, design TEXT, html TEXT, segment TEXT, from_name TEXT DEFAULT '', status TEXT DEFAULT 'borrador', created INTEGER, updated INTEGER, started INTEGER, finished INTEGER, total INTEGER DEFAULT 0, sent INTEGER DEFAULT 0, failed INTEGER DEFAULT 0, opens INTEGER DEFAULT 0, author TEXT, origin TEXT DEFAULT '', last_error TEXT DEFAULT '');
+      CREATE TABLE IF NOT EXISTS mail_queue (id INTEGER PRIMARY KEY AUTOINCREMENT, campaign INTEGER, email TEXT, name TEXT, status TEXT DEFAULT 'pendiente', error TEXT DEFAULT '', ts INTEGER, opened INTEGER DEFAULT 0, UNIQUE (campaign, email));
+      CREATE INDEX IF NOT EXISTS mail_queue_st ON mail_queue(campaign, status);
     SQL);
     if (!$this->one('SELECT id FROM users LIMIT 1')) {
       $this->exec('INSERT INTO users (id,email,name,role,hash,salt,iter,created,must_change,active) VALUES (?,?,?,?,?,?,?,?,1,1)', el_random_id(), SEED_ADMIN['email'], SEED_ADMIN['name'], 'superadmin', SEED_ADMIN['hash'], SEED_ADMIN['salt'], PBKDF2_ITER, el_now());
@@ -119,6 +124,13 @@ class Store {
       $this->exec('INSERT OR REPLACE INTO content (k,content,version,updated,author) VALUES (?,?,1,?,?)', 'draft', $def, el_now(), 'sistema');
     }
     if (!$this->getKV('roles')) $this->setKV('roles', el_default_roles());
+    /* El permiso «mailing» llega al rol administrador una sola vez */
+    if (!$this->getKV('maint:perm-mailing')) {
+      $roles = $this->getKV('roles') ?: [];
+      if (isset($roles['admin']) && !in_array('mailing', $roles['admin']['perms'] ?? [], true)) $roles['admin']['perms'][] = 'mailing';
+      $this->setKV('roles', $roles);
+      $this->setKV('maint:perm-mailing', ['ts' => el_now()]);
+    }
   }
 
   public function log(?string $user, string $action, $detail = ''): void {
@@ -858,4 +870,204 @@ class Store {
   public function clearSpamLog(string $user): array { $this->exec('DELETE FROM spamlog'); $this->log($user, 'registro anti-spam vaciado'); return ['ok' => true]; }
 
   public function listAudit(): array { return $this->q('SELECT * FROM audit ORDER BY id DESC LIMIT 100'); }
+
+  /* ---------- Mailing: plantillas, contactos, campañas y cola de envío ---------- */
+  public function mailTemplates(): array { $t = $this->getKV('mail:templates'); return is_array($t) ? $t : []; }
+  public function setMailTemplates($t, string $user): array {
+    $out = [];
+    try { foreach (MAIL_TEMPLATE_KEYS as $k) if (is_array($t[$k] ?? null) && !empty($t[$k]['blocks'])) $out[$k] = mail_clean_design($t[$k]); } catch (Throwable $e) { return ['error' => $e->getMessage()]; }
+    $this->setKV('mail:templates', (object) $out);
+    $this->log($user, 'plantillas de correo guardadas', implode(', ', array_keys($out)) ?: 'diseño integrado');
+    return ['ok' => true, 'templates' => (object) $out];
+  }
+  public function mailSecret(): string { $k = $this->getKV('mail:secret'); if (!$k) { $k = bin2hex(random_bytes(24)); $this->setKV('mail:secret', $k); } return (string) $k; }
+  public function mailSync(): void {
+    $now = el_now();
+    $up = function (string $src, string $sql) {
+      $this->db->exec("INSERT INTO mail_contacts (email,name,sources,tags,created,updated,unsub) $sql
+        ON CONFLICT(email) DO UPDATE SET name=CASE WHEN coalesce(mail_contacts.name,'')='' THEN excluded.name ELSE mail_contacts.name END,
+        sources=CASE WHEN instr(mail_contacts.sources, ',$src,')>0 THEN mail_contacts.sources ELSE mail_contacts.sources || '$src,' END");
+    };
+    $up('cotizador', "SELECT lower(trim(email)), max(coalesce(name,'')), ',cotizador,', ',', min(created), $now, 0 FROM quotes WHERE coalesce(status,'')<>'spam' AND email LIKE '%_@_%._%' GROUP BY lower(trim(email))");
+    $up('contacto', "SELECT lower(trim(email)), max(coalesce(name,'')), ',contacto,', ',', min(created), $now, 0 FROM messages WHERE coalesce(status,'')<>'spam' AND email LIKE '%_@_%._%' GROUP BY lower(trim(email))");
+    $up('comentarios', "SELECT lower(trim(email)), max(coalesce(name,'')), ',comentarios,', ',', min(created), $now, 0 FROM comments WHERE coalesce(status,'')<>'spam' AND coalesce(admin,0)=0 AND email LIKE '%_@_%._%' GROUP BY lower(trim(email))");
+  }
+  private function mailWhere(array $f): array {
+    $w = []; $b = [];
+    if (!empty($f['q'])) { $w[] = '(email LIKE ? OR name LIKE ? OR tags LIKE ?)'; $l = '%' . el_clean($f['q'], 80) . '%'; array_push($b, $l, $l, $l); }
+    if (($f['status'] ?? '') === 'activos') $w[] = 'unsub=0'; elseif (($f['status'] ?? '') === 'baja') $w[] = 'unsub>0';
+    $sources = array_values(array_filter((array) ($f['sources'] ?? (!empty($f['source']) ? [$f['source']] : [])), fn($x) => isset(MAIL_SOURCES[$x])));
+    if ($sources) { $w[] = '(' . implode(' OR ', array_fill(0, count($sources), 'sources LIKE ?')) . ')'; foreach ($sources as $x) $b[] = "%,$x,%"; }
+    $tags = array_values(array_filter(array_map(fn($x) => mb_strtolower(el_clean($x, 40)), (array) ($f['tags'] ?? (!empty($f['tag']) ? [$f['tag']] : [])))));
+    if ($tags) { $w[] = '(' . implode(' OR ', array_fill(0, count($tags), 'tags LIKE ?')) . ')'; foreach ($tags as $x) $b[] = "%,$x,%"; }
+    return [$w ? 'WHERE ' . implode(' AND ', $w) : '', $b];
+  }
+  public function mailContacts(array $f): array {
+    $this->mailSync();
+    [$sql, $b] = $this->mailWhere($f);
+    $per = !empty($f['all']) ? 20000 : 50;
+    $page = max(1, (int) ($f['page'] ?? 1));
+    $total = (int) $this->one("SELECT count(*) AS n FROM mail_contacts $sql", ...$b)['n'];
+    $items = $this->q("SELECT * FROM mail_contacts $sql ORDER BY updated DESC, email LIMIT ? OFFSET ?", ...array_merge($b, [$per, ($page - 1) * $per]));
+    $counts = ['all' => (int) $this->one('SELECT count(*) AS n FROM mail_contacts')['n'], 'activos' => (int) $this->one('SELECT count(*) AS n FROM mail_contacts WHERE unsub=0')['n'], 'baja' => (int) $this->one('SELECT count(*) AS n FROM mail_contacts WHERE unsub>0')['n'], 'sources' => []];
+    foreach (array_keys(MAIL_SOURCES) as $k) $counts['sources'][$k] = (int) $this->one('SELECT count(*) AS n FROM mail_contacts WHERE unsub=0 AND sources LIKE ?', "%,$k,%")['n'];
+    $tags = [];
+    foreach ($this->q("SELECT tags FROM mail_contacts WHERE tags<>','") as $r) foreach (array_filter(explode(',', (string) $r['tags'])) as $t) $tags[$t] = ($tags[$t] ?? 0) + 1;
+    return ['items' => $items, 'total' => $total, 'page' => $page, 'per' => $per, 'counts' => $counts, 'tags' => (object) $tags];
+  }
+  private function normTags($t): string {
+    $a = array_values(array_filter(array_map(fn($x) => str_replace(',', '', mb_strtolower(el_clean($x, 40))), is_array($t) ? $t : preg_split('/[,;]+/', (string) $t))));
+    $a = array_slice(array_values(array_unique($a)), 0, 20);
+    return ',' . implode(',', $a) . ($a ? ',' : '');
+  }
+  public function mailContactSave(array $b, string $user, string $source = 'manual'): array {
+    $email = mb_strtolower(el_clean($b['email'] ?? '', 200));
+    if (!el_is_email($email)) return ['error' => 'Correo no válido.'];
+    $prev = $this->one('SELECT * FROM mail_contacts WHERE email=?', $email);
+    $tags = array_key_exists('tags', $b) ? $this->normTags($b['tags']) : ($prev ? $prev['tags'] : ',');
+    $name = array_key_exists('name', $b) ? el_clean($b['name'], 120) : ($prev ? $prev['name'] : '');
+    $unsub = !array_key_exists('unsub', $b) ? ($prev ? (int) $prev['unsub'] : 0) : (!empty($b['unsub']) ? (($prev && $prev['unsub']) ? (int) $prev['unsub'] : el_now()) : 0);
+    if ($prev) $this->exec('UPDATE mail_contacts SET name=?, tags=?, unsub=?, updated=? WHERE email=?', $name, $tags, $unsub, el_now(), $email);
+    else $this->exec('INSERT INTO mail_contacts (email,name,sources,tags,created,updated,unsub) VALUES (?,?,?,?,?,?,?)', $email, $name, ",$source,", $tags, el_now(), el_now(), $unsub);
+    if ($user) $this->log($user, $prev ? 'contacto de mailing editado' : 'contacto de mailing añadido', $email);
+    return ['ok' => true, 'item' => $this->one('SELECT * FROM mail_contacts WHERE email=?', $email)];
+  }
+  public function mailImport($rows, $tags, string $user): array {
+    $added = 0; $updated = 0; $invalid = 0;
+    $this->db->beginTransaction();
+    foreach (array_slice(is_array($rows) ? $rows : [], 0, 5000) as $r) {
+      $email = mb_strtolower(el_clean($r['email'] ?? '', 200));
+      if (!el_is_email($email)) { $invalid++; continue; }
+      $prev = $this->one('SELECT * FROM mail_contacts WHERE email=?', $email);
+      $t = $this->normTags(array_merge($prev ? explode(',', (string) $prev['tags']) : [], preg_split('/[,;|]+/', (string) ($r['tags'] ?? '')), preg_split('/[,;]+/', (string) $tags)));
+      if ($prev) { $this->exec("UPDATE mail_contacts SET name=CASE WHEN coalesce(name,'')='' THEN ? ELSE name END, tags=?, sources=CASE WHEN instr(sources, ',importado,')>0 THEN sources ELSE sources || 'importado,' END, updated=? WHERE email=?", el_clean($r['name'] ?? '', 120), $t, el_now(), $email); $updated++; }
+      else { $this->exec('INSERT INTO mail_contacts (email,name,sources,tags,created,updated,unsub) VALUES (?,?,?,?,?,?,0)', $email, el_clean($r['name'] ?? '', 120), ',importado,', $t, el_now(), el_now()); $added++; }
+    }
+    $this->db->commit();
+    $this->log($user, 'contactos importados', "$added nuevos, $updated actualizados");
+    return ['ok' => true, 'added' => $added, 'updated' => $updated, 'invalid' => $invalid];
+  }
+  public function mailContactDelete(string $email, string $user): array { $this->exec('DELETE FROM mail_contacts WHERE email=?', mb_strtolower($email)); $this->log($user, 'contacto de mailing eliminado', $email); return ['ok' => true]; }
+  public function mailUnsubscribe(string $email): array {
+    $e = mb_strtolower(el_clean($email, 200));
+    if (!el_is_email($e)) return ['ok' => false];
+    if ($this->one('SELECT email FROM mail_contacts WHERE email=?', $e)) $this->exec('UPDATE mail_contacts SET unsub=?, updated=? WHERE email=? AND unsub=0', el_now(), el_now(), $e);
+    else $this->exec('INSERT INTO mail_contacts (email,name,sources,tags,created,updated,unsub) VALUES (?,?,?,?,?,?,?)', $e, '', ',', ',', el_now(), el_now(), el_now());
+    $this->exec("UPDATE mail_queue SET status='omitido', error='Se dio de baja' WHERE email=? AND status='pendiente'", $e);
+    return ['ok' => true];
+  }
+  public function mailOpen(int $id): void {
+    $r = $this->one('SELECT id,campaign,opened FROM mail_queue WHERE id=?', $id);
+    if (!$r || $r['opened']) return;
+    $this->exec('UPDATE mail_queue SET opened=? WHERE id=?', el_now(), $r['id']);
+    $this->exec('UPDATE mail_campaigns SET opens=opens+1 WHERE id=?', $r['campaign']);
+  }
+  public function mailCampaigns(): array { return $this->q('SELECT id,name,subject,status,created,updated,started,finished,total,sent,failed,opens,author,last_error,segment FROM mail_campaigns ORDER BY id DESC LIMIT 200'); }
+  public function mailCampaign($id): ?array { return $this->one('SELECT * FROM mail_campaigns WHERE id=?', (int) $id); }
+  public function mailCampaignSave($id, array $b, string $user): array {
+    $prev = $id ? $this->mailCampaign($id) : null;
+    if ($id && !$prev) return ['error' => 'Campaña no encontrada.'];
+    if ($prev && in_array($prev['status'], ['enviando', 'enviada'], true)) return ['error' => 'Esta campaña ya se envió o se está enviando. Duplícala para hacer cambios.'];
+    try { $d = mail_clean_design(array_merge(is_array($b['design'] ?? null) ? $b['design'] : [], ['subject' => $b['subject'] ?? '', 'preheader' => $b['preheader'] ?? ''])); } catch (Throwable $e) { return ['error' => $e->getMessage()]; }
+    $name = el_clean($b['name'] ?? '', 120) ?: (el_clean($b['subject'] ?? '', 120) ?: 'Campaña sin título');
+    $segment = el_json(is_array($b['segment'] ?? null) ? $b['segment'] : (object) []);
+    $fields = [$name, $d['subject'], $d['preheader'], el_json(['style' => $d['style'], 'blocks' => $d['blocks']]), $d['html'], $segment, el_clean($b['from_name'] ?? '', 60), el_now()];
+    if ($prev) $this->exec('UPDATE mail_campaigns SET name=?, subject=?, preheader=?, design=?, html=?, segment=?, from_name=?, updated=? WHERE id=?', ...array_merge($fields, [$prev['id']]));
+    else $this->exec("INSERT INTO mail_campaigns (name,subject,preheader,design,html,segment,from_name,updated,created,author,status) VALUES (?,?,?,?,?,?,?,?,?,?,'borrador')", ...array_merge($fields, [el_now(), el_clean($user, 120)]));
+    $row = $prev ? $this->mailCampaign($prev['id']) : $this->one('SELECT * FROM mail_campaigns ORDER BY id DESC LIMIT 1');
+    if (!$prev) $this->log($user, 'campaña creada', $name);
+    return ['ok' => true, 'item' => $row];
+  }
+  public function mailCampaignDuplicate($id, string $user): array {
+    $c = $this->mailCampaign($id);
+    if (!$c) return ['error' => 'Campaña no encontrada.'];
+    $this->exec("INSERT INTO mail_campaigns (name,subject,preheader,design,html,segment,from_name,updated,created,author,status) VALUES (?,?,?,?,?,?,?,?,?,?,'borrador')", mb_substr($c['name'] . ' (copia)', 0, 120), $c['subject'], $c['preheader'], $c['design'], $c['html'], $c['segment'], $c['from_name'] ?? '', el_now(), el_now(), el_clean($user, 120));
+    return ['ok' => true, 'item' => $this->one('SELECT * FROM mail_campaigns ORDER BY id DESC LIMIT 1')];
+  }
+  public function mailCampaignDelete($id, string $user): array {
+    $c = $this->mailCampaign($id);
+    if (!$c) return ['ok' => true];
+    $this->exec('DELETE FROM mail_queue WHERE campaign=?', $c['id']);
+    $this->exec('DELETE FROM mail_campaigns WHERE id=?', $c['id']);
+    $this->log($user, 'campaña eliminada', $c['name']);
+    return ['ok' => true];
+  }
+  private function segmentFilter($s): ?array {
+    $s = is_array($s) ? $s : [];
+    if (empty($s['all']) && empty($s['sources']) && empty($s['tags'])) return null;
+    return ['status' => 'activos', 'sources' => !empty($s['all']) ? [] : (array) ($s['sources'] ?? []), 'tags' => (array) ($s['tags'] ?? [])];
+  }
+  public function mailAudience($segment): array {
+    $this->mailSync();
+    $f = $this->segmentFilter($segment);
+    if (!$f) return ['count' => 0];
+    [$sql, $b] = $this->mailWhere($f);
+    return ['count' => (int) $this->one("SELECT count(*) AS n FROM mail_contacts $sql", ...$b)['n']];
+  }
+  public function mailCampaignStart($id, $segment, string $origin, string $user): array {
+    $c = $this->mailCampaign($id);
+    if (!$c) return ['error' => 'Campaña no encontrada.'];
+    if ($c['status'] !== 'borrador') return ['error' => 'La campaña ya se envió.'];
+    if (!$c['subject']) return ['error' => 'Escribe el asunto antes de enviar.'];
+    $s = is_array($segment) ? $segment : (json_decode((string) $c['segment'], true) ?: []);
+    $f = $this->segmentFilter($s);
+    if (!$f) return ['error' => 'Elige a quién enviar (origen o etiquetas).'];
+    $this->mailSync();
+    [$sql, $b] = $this->mailWhere($f);
+    $list = $this->q("SELECT email,name FROM mail_contacts $sql LIMIT 20000", ...$b);
+    if (!$list) return ['error' => 'No hay destinatarios activos en ese segmento.'];
+    $this->db->beginTransaction();
+    foreach ($list as $r) $this->exec("INSERT OR IGNORE INTO mail_queue (campaign,email,name,status,ts) VALUES (?,?,?,'pendiente',?)", $c['id'], $r['email'], $r['name'] ?? '', el_now());
+    $this->exec("UPDATE mail_campaigns SET status='enviando', segment=?, started=?, total=?, origin=?, last_error='' WHERE id=?", el_json($s), el_now(), count($list), $origin, $c['id']);
+    $this->db->commit();
+    $this->log($user, 'campaña enviada', $c['name'] . ' → ' . count($list));
+    return ['ok' => true, 'total' => count($list)];
+  }
+  public function mailCampaignPause($id, bool $pause, string $user): array {
+    $c = $this->mailCampaign($id);
+    if (!$c) return ['error' => 'Campaña no encontrada.'];
+    if ($pause && $c['status'] === 'enviando') $this->exec("UPDATE mail_campaigns SET status='pausada' WHERE id=?", $c['id']);
+    if (!$pause && $c['status'] === 'pausada') $this->exec("UPDATE mail_campaigns SET status='enviando', last_error='' WHERE id=?", $c['id']);
+    $this->log($user, $pause ? 'campaña pausada' : 'campaña reanudada', $c['name']);
+    return ['ok' => true, 'item' => $this->mailCampaign($c['id'])];
+  }
+  public function mailRecipients($id, string $status = ''): array {
+    return $status ? $this->q('SELECT id,email,name,status,error,ts,opened FROM mail_queue WHERE campaign=? AND status=? ORDER BY id LIMIT 1000', (int) $id, $status)
+      : $this->q('SELECT id,email,name,status,error,ts,opened FROM mail_queue WHERE campaign=? ORDER BY id LIMIT 1000', (int) $id);
+  }
+  public function mailSending(): bool { return (bool) $this->one("SELECT id FROM mail_campaigns WHERE status='enviando' LIMIT 1"); }
+  /* Envía el siguiente lote (lo llaman la pantalla de Mailing, el cron y las visitas) */
+  public function mailTick($C, string $fallbackOrigin): array {
+    $t = el_now();
+    $this->exec("UPDATE mail_queue SET status='pendiente' WHERE status='enviando' AND ts<?", $t - 120000);
+    $c = $this->one("SELECT * FROM mail_campaigns WHERE status='enviando' ORDER BY started LIMIT 1");
+    if (!$c) return ['ok' => true, 'idle' => true];
+    $max = el_config('RESEND_API_KEY') ? MAIL_BATCH : 15;
+    $rows = $this->q("SELECT id,email,name FROM mail_queue WHERE campaign=? AND status='pendiente' ORDER BY id LIMIT ?", $c['id'], $max);
+    if ($rows) {
+      $ids = array_column($rows, 'id');
+      $this->exec('UPDATE mail_queue SET status=\'enviando\', ts=? WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')', $t, ...$ids);
+      $off = array_flip(array_column($this->q('SELECT email FROM mail_contacts WHERE unsub>0 AND email IN (' . implode(',', array_fill(0, count($rows), '?')) . ')', ...array_column($rows, 'email')), 'email'));
+      $secret = $this->mailSecret();
+      $go = array_values(array_filter($rows, fn($r) => !isset($off[$r['email']])));
+      $mails = array_map(fn($r) => mail_campaign_mail($C, $c, $r, ($c['origin'] ?? '') ?: $fallbackOrigin, $secret), $go);
+      $res = mail_send_batch($mails, (string) ($C['settings']['email'] ?? ''));
+      $i = 0;
+      foreach ($rows as $r) {
+        if (isset($off[$r['email']])) { $this->exec("UPDATE mail_queue SET status='omitido', error='Se dio de baja', ts=? WHERE id=?", el_now(), $r['id']); continue; }
+        $one = $res['ok'] ? ($res['results'][$i] ?? ['ok' => true]) : $res;
+        $i++;
+        if (!empty($one['ok'])) $this->exec("UPDATE mail_queue SET status='enviado', error='', ts=? WHERE id=?", el_now(), $r['id']);
+        elseif (in_array($one['status'] ?? '', ['sin-clave', 'limite'], true)) $this->exec("UPDATE mail_queue SET status='pendiente', ts=? WHERE id=?", el_now(), $r['id']);
+        else $this->exec("UPDATE mail_queue SET status='error', error=?, ts=? WHERE id=?", el_clean($one['error'] ?? '', 300), el_now(), $r['id']);
+      }
+      if (($res['status'] ?? '') === 'sin-clave') $this->exec("UPDATE mail_campaigns SET status='pausada', last_error=? WHERE id=?", $res['error'], $c['id']);
+      elseif (!$res['ok']) $this->exec('UPDATE mail_campaigns SET last_error=? WHERE id=?', el_clean($res['error'] ?? '', 300), $c['id']);
+    }
+    $n = fn($st) => (int) $this->one('SELECT count(*) AS n FROM mail_queue WHERE campaign=? AND status=?', $c['id'], $st)['n'];
+    $pending = $n('pendiente') + $n('enviando');
+    $this->exec('UPDATE mail_campaigns SET sent=?, failed=?, updated=? WHERE id=?', $n('enviado'), $n('error'), el_now(), $c['id']);
+    if (!$pending) $this->exec("UPDATE mail_campaigns SET status='enviada', finished=? WHERE id=? AND status='enviando'", el_now(), $c['id']);
+    return ['ok' => true, 'item' => $this->mailCampaign($c['id']), 'pending' => $pending];
+  }
 }
