@@ -1,7 +1,7 @@
 {
  "meta": {
   "schema": 2,
-  "rev": 19
+  "rev": 20
  },
  "settings": {
   "siteName": "Elemente",
@@ -1117,7 +1117,9 @@
     }
    ],
    "imageAlt": "Imagen conceptual del diseño de páginas web de Elemente",
-   "photo": "svc-sitios-web"
+   "photo": "sol-sitios-web",
+   "photoPlain": true,
+   "photoAlt": "Laptop y celular mostrando el mismo sitio web corporativo adaptable"
   },
   {
    "num": 2,
@@ -1192,7 +1194,9 @@
      "text": "Hoy, una tienda en línea es mucho más que subir productos. Sobre todo, tu cliente necesita encontrar rápido lo que busca y pagar sin dudar. Por eso diseñamos fichas claras, filtros útiles y un carrito de compras con pocos pasos. Además, cuidamos la velocidad según las métricas de [Core Web Vitals](https://web.dev/articles/vitals), porque una tienda lenta pierde ventas.\n\nPrimero integramos la pasarela de pago que prefieras: Payphone, Kushki, Datafast, PayPal o transferencia. También configuramos envíos, retiro en tienda, cupones y correos automáticos de pedido. Mientras vendes, el panel te muestra stock, pedidos y reportes de ventas. De esta manera, el control de inventario deja de vivir en hojas de Excel. Además, si lo necesitas, hacemos por ti la carga inicial de productos desde un Excel.\n\nPor ejemplo, si aún no necesitas cobrar en línea, un [catálogo digital](servicios/catalogos-digitales.html) con pedidos por WhatsApp puede ser el primer paso. Luego, cuando crezcas, conectamos tu tienda con tu [ERP](servicios/erp.html) y tu facturación. Por lo general, una tienda en línea toma de 4 a 8 semanas, según los productos y los medios de pago. ¿Quieres saber cuánto cuesta? Entonces [cotiza tu tienda](cotizador.html) en 2 minutos."
     }
    ],
-   "photo": "svc-tiendas"
+   "photo": "sol-tiendas",
+   "photoPlain": true,
+   "photoAlt": "Cliente comprando en una tienda en línea desde su celular junto a un datáfono"
   },
   {
    "num": 3,
@@ -1259,7 +1263,9 @@
      "text": "Un PDF queda viejo apenas cambias un precio. En cambio, un catálogo digital se actualiza desde un panel y tus clientes ven siempre la versión correcta. Además, puedes subir cambios en bloque desde Excel. Por eso tu equipo deja de diseñar y reenviar archivos cada semana. Por ejemplo, funciona muy bien para distribuidores, mayoristas y marcas con vendedores en campo.\n\nTu cliente arma su pedido, elige cantidades y lo envía a tu [WhatsApp Business](https://business.whatsapp.com) en un clic. De esta manera, el pedido llega listo para despachar, sin mensajes sueltos. También puedes tener una lista de precios mayorista con acceso privado. Incluso cada pedido puede llegar al vendedor o a la sucursal que elijas.\n\nSobre todo, es fácil de compartir: en redes, por enlace o con un código QR en tus puntos de venta. También puedes descargarlo en PDF cuando un cliente lo pida. Además, ves estadísticas de los productos más vistos, así que sabes qué destacar. Si luego quieres cobrar en línea, tu catálogo puede crecer a una [tienda en línea](servicios/tiendas-en-linea.html). Mientras tanto, [cotiza tu catálogo](cotizador.html) en 2 minutos y recibe el detalle en tu correo."
     }
    ],
-   "photo": "svc-catalogos"
+   "photo": "sol-catalogos",
+   "photoPlain": true,
+   "photoAlt": "Catálogo digital en un celular rodeado de muestras de telas y productos"
   },
   {
    "num": 4,
@@ -1326,7 +1332,9 @@
     }
    ],
    "imageAlt": "Imagen conceptual del diseño de landing pages para campañas",
-   "photo": "svc-landing"
+   "photo": "sol-landing",
+   "photoPlain": true,
+   "photoAlt": "Landing page con formulario y botón de acción en un monitor"
   },
   {
    "num": 5,
@@ -1403,7 +1411,9 @@
     }
    ],
    "imageAlt": "Imagen conceptual de un CRM a medida para equipos de ventas",
-   "photo": "svc-crm"
+   "photo": "sol-crm",
+   "photoPlain": true,
+   "photoAlt": "Laptop con el embudo de ventas de un CRM en una oficina"
   },
   {
    "num": 6,
@@ -1479,7 +1489,9 @@
     }
    ],
    "imageAlt": "Imagen conceptual de un sistema ERP a medida para empresas",
-   "photo": "svc-erp"
+   "photo": "sol-erp",
+   "photoPlain": true,
+   "photoAlt": "Laptop y tablet con tableros de un ERP en una bodega"
   },
   {
    "num": 7,
@@ -1551,7 +1563,9 @@
     }
    ],
    "imageAlt": "Imagen conceptual de aplicaciones web a medida en varios dispositivos",
-   "photo": "svc-webapps"
+   "photo": "sol-webapps",
+   "photoPlain": true,
+   "photoAlt": "Celular con una aplicación web de reservas con calendario y horarios"
   }
  ],
  "explorations": [
@@ -10081,7 +10095,14 @@
    "Soporte después del lanzamiento": "Post-launch support",
    "El dominio, el hosting y el SSL los contratas tú con el proveedor que elijas; te recomendamos opciones.": "You sign up for the domain, hosting and SSL with the provider you choose; we recommend options.",
    "Básico: actualizaciones y correcciones": "Basic: updates and fixes",
-   "Cuentan visitas de forma agregada con Google Analytics para mejorar el sitio. Solo se activan si las aceptas.": "They count visits in aggregate with Google Analytics to improve the site. They only turn on if you accept them."
+   "Cuentan visitas de forma agregada con Google Analytics para mejorar el sitio. Solo se activan si las aceptas.": "They count visits in aggregate with Google Analytics to improve the site. They only turn on if you accept them.",
+   "Laptop y celular mostrando el mismo sitio web corporativo adaptable": "Laptop and phone showing the same responsive corporate website",
+   "Cliente comprando en una tienda en línea desde su celular junto a un datáfono": "Customer shopping in an online store on a phone next to a card terminal",
+   "Catálogo digital en un celular rodeado de muestras de telas y productos": "Digital catalog on a phone surrounded by fabric and product samples",
+   "Landing page con formulario y botón de acción en un monitor": "Landing page with a form and call-to-action button on a monitor",
+   "Laptop con el embudo de ventas de un CRM en una oficina": "Laptop showing a CRM sales pipeline in an office",
+   "Laptop y tablet con tableros de un ERP en una bodega": "Laptop and tablet with ERP dashboards in a warehouse",
+   "Celular con una aplicación web de reservas con calendario y horarios": "Phone with a booking web app showing a calendar and time slots"
   },
   "manual": {}
  }

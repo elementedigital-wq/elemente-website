@@ -221,6 +221,11 @@ function renderField(f, obj, opts) {
       requestAnimationFrame(apply);
       return wrap(f, h('div', sel, sample));
     }
+    case 'servicePhotos': {
+      const list = ((C && C.services) || []).filter((s) => s && s.slug);
+      return h('fieldset.group.svc-photos', h('legend', f.label), f.help ? h('p.field__help', f.help) : null,
+        list.length ? list.map((s) => renderField({ key: 'photo', type: 'image', label: s.short || s.title || s.slug }, s, opts)) : h('p.muted.small', 'Aún no hay servicios.'));
+    }
     case 'image': {
       const thumb = h('div.img-field__thumb');
       const path = h('code.img-field__path');

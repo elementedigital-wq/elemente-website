@@ -14,12 +14,14 @@ let DICT = {};
 const t = (s) => (typeof DICT[s] === 'string' && DICT[s].trim() ? DICT[s] : s);
 const ar = (r) => (LANG === 'es' || r === '/' ? r : `../${r}`);
 
-export const VERSION = '4.6.0';
+export const VERSION = '4.6.1';
 
 /* ---------- bibliotecas editables desde el CMS ---------- */
 export const BUILTIN_IMAGES = ['vision', 'strategy', 'graphic', 'packaging', 'digital', 'structure', 'events', 'branding', 'retail', 'ideas', 'stage', 'process', 'retail-space', 'core',
   /* Tarjetas de soluciones, pasos del proceso y pasos de los micrositios (fotografía editorial) */
   'svc-sitios-web', 'svc-tiendas', 'svc-catalogos', 'svc-landing', 'svc-crm', 'svc-erp', 'svc-webapps',
+  /* Imágenes listas de las tarjetas de soluciones (sin interfaz encima) */
+  'sol-sitios-web', 'sol-tiendas', 'sol-catalogos', 'sol-landing', 'sol-crm', 'sol-erp', 'sol-webapps',
   'paso-diagnostico', 'paso-propuesta', 'paso-diseno', 'paso-desarrollo', 'paso-lanzamiento', 'paso-soporte',
   'pack-concepto', 'pack-estructura', 'pack-grafico', 'pack-visualizacion', 'pack-arte-final',
   'retail-contexto', 'retail-visibilidad', 'retail-diseno', 'retail-simulacion', 'retail-produccion',
@@ -629,11 +631,11 @@ export function mock(kind, { label = '', parallax = 0 } = {}) {
   return `<div class="mk mk--${k}" aria-hidden="true"${label ? ` data-label="${esc(label)}"` : ''}${parallax ? ` data-parallax="${parallax}"` : ''}>${inner}</div>`;
 }
 const svcMock = (s) => s.mock || ({ 'tiendas-en-linea': 'shop', 'catalogos-digitales': 'catalog', 'landing-pages': 'landing', crm: 'crm', erp: 'erp', 'web-apps': 'app' })[s.slug] || 'web';
-/* Tarjeta fotográfica: imagen editorial de fondo + interfaz animada flotando encima + chip, al estilo de las tarjetas de producto */
+/* Tarjeta fotográfica: imagen lista (photoPlain) o imagen de fondo + interfaz animada flotando encima + chip */
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 function photoCard(x, s, { sizes = '(max-width:900px) 92vw, 30vw', eager = false } = {}) {
   const chip = (s.points || []).filter(Boolean)[0] || s.badge || '';
-  return `<span class="pcard__img">${img(x.r, s.photo, { alt: plain(s.photoAlt || ''), sizes, eager })}</span>${s.photoPlain ? '' : `<span class="pcard__ui">${mock(svcMock(s))}</span>`}${chip ? `<span class="pcard__chip">${CHECK}${esc(chip)}</span>` : ''}`;
+  return `<span class="pcard__img">${img(x.r, s.photo, { alt: plain(s.photoAlt || ''), sizes, eager })}</span>${s.photoPlain ? '' : `<span class="pcard__ui">${mock(svcMock(s))}</span>`}${chip && !s.photoPlain ? `<span class="pcard__chip">${CHECK}${esc(chip)}</span>` : ''}`;
 }
 const quoteHref = (x, s) => `${x.r}cotizador.html${s && s.quoteKey ? `?servicio=${encodeURIComponent(s.quoteKey)}` : ''}`;
 
