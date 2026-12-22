@@ -257,6 +257,8 @@ sitio, conservando sus nombres, por lo que **todo lo que ya las usaba se actuali
 - **Micrositios** (*Contenido → Micrositios → Pasos*, campo *Imagen*): una imagen por paso en Packaging, Retail
   y Espacios de marca.
 
+**Imágenes de las tarjetas «¿Qué necesitas?»**: desde la versión 4.6.1 las tarjetas muestran una imagen lista, sin la interfaz animada ni el chip encima. Para cambiarlas, ve a **Constructor de inicio**, haz clic en la sección «Soluciones» y usa **Imágenes de las tarjetas** (una por servicio). También se cambian en Contenido → Servicios → Imágenes. Si quieres volver a mostrar la interfaz animada en un servicio, desactiva allí «Mostrar solo la imagen».
+
 ## 5j-bis. Fuente y tamaño por sección y por página
 Además de la tipografía global (*Apariencia → Tipografía*), ahora puedes cambiar la fuente y el tamaño en una
 parte concreta del sitio:

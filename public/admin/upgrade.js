@@ -278,6 +278,21 @@ export function upgradeContent(content, defaults) {
     for (const [k, v] of Object.entries(dA)) if (!(k in A)) A[k] = v;
     c.meta.rev = 19;
   }
+  if (Number(c.meta.rev) < 20) {
+    /* rev 20: tarjetas de soluciones con imágenes listas (sin interfaz animada ni chip encima).
+       Solo se cambia la foto si sigue siendo la original; si ya elegiste otra en el CMS, se respeta. */
+    for (const s of Array.isArray(c.services) ? c.services : []) {
+      if (!s || typeof s !== 'object') continue;
+      if (typeof s.photo === 'string' && /^svc-(sitios-web|tiendas|catalogos|landing|crm|erp|webapps)$/.test(s.photo)) s.photo = `sol-${s.photo.slice(4)}`;
+      if (s.photoPlain === undefined) s.photoPlain = true;
+      const d = ((defaults || {}).services || []).find((x) => x && x.slug === s.slug);
+      if (d && d.photoAlt && !s.photoAlt && s.photo === d.photo) s.photoAlt = d.photoAlt;
+    }
+    const I = (c.i18n = c.i18n && typeof c.i18n === 'object' ? c.i18n : {});
+    I.en = I.en && typeof I.en === 'object' ? I.en : {};
+    for (const s of ((defaults || {}).services || [])) { const t = s && s.photoAlt && (((defaults.i18n || {}).en) || {})[s.photoAlt]; if (t && !(s.photoAlt in I.en)) I.en[s.photoAlt] = t; }
+    c.meta.rev = 20;
+  }
   return c;
 }
 
